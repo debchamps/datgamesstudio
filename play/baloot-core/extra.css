@@ -1,0 +1,11 @@
+/* Baloot / Belote tweaks on top of /play/play.css */
+.chip-contract { pointer-events: none; }
+.bid-panel .bid-buttons-bb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bid-panel [data-bid-buttons] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bid-panel [data-bid-buttons] .bb-wide { grid-column: span 2; min-height: 48px; }
+.bid-panel [data-bid-buttons] .bid-pass { grid-column: 1 / -1; }
+.turned-up { position: absolute; left: 50%; top: 50%; z-index: 3; display: grid; justify-items: center; gap: 6px; transform: translate(-50%, -62%); pointer-events: none; }
+.turned-up small { color: rgba(255, 255, 255, 0.75); font: 600 12px Inter, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+@media (max-width: 760px) {
+  .table-chips { flex-direction: column; align-items: flex-start; }
+}

@@ -8,7 +8,7 @@
     "com.datgames.spade": "spades", "com.datgames.CallbreakCardGame": "callbreak",
     "com.datgames.bray": "bray", "com.datgames.whist": "whist",
     "debakesh.com.twentynine": "twenty-nine", "com.datgames.tarneeb": "tarneeb",
-    "com.datgames.hokm": "hokm", id6827570630: "bridge", id6826481395: "snake-uncoil",
+    "com.datgames.hokm": "hokm", "com.datgames.baloot": "baloot", "com.datgames.belote": "belote", id6827570630: "bridge", id6826481395: "snake-uncoil",
     id6816377998: "card-adda", id1607650705: "bray", id1606221936: "callbreak",
     id1620761646: "hearts", id6443504649: "spades", id6785555890: "tarneeb",
     id6443517269: "whist",

@@ -62,8 +62,8 @@ test('country profiles change hero copy, catalog order and existing play links t
     assert.equal(p.w.DATRecommendationContext.recommendation_source, 'ip');
     assert.equal(p.w.document.querySelector('[data-recommendations]').dataset.recommendationStatus, 'ready');
     assert.deepEqual([...p.w.document.querySelectorAll('.play-tile')].slice(0, 3).map(el => el.getAttribute('href')), featured.map(slug => `/play/${slug}/`));
-    assert.equal(p.w.document.querySelectorAll('.game-card').length, 11);
-    assert.equal(p.w.document.querySelectorAll('.play-tile').length, 9);
+    assert.equal(p.w.document.querySelectorAll('.game-card').length, 13);
+    assert.equal(p.w.document.querySelectorAll('.play-tile').length, 11);
     assert.deepEqual([...p.w.document.querySelectorAll('[data-regional-screen]')].map(el => el.getAttribute('src')), [pair[1], pair[0], 'snake-uncoil'].map(slug => p.w.DATGameCatalog.games[slug].screen));
     assert.equal(p.events.filter(event => event.name === 'recommendation_view').length, 1);
     for (const game of Object.values(p.w.DATGameCatalog.games)) {
@@ -79,7 +79,7 @@ test('the play hub uses the same regional order without removing rules or puzzle
   const p = page({ file: 'play/index.html', url: 'https://www.datgamesstudio.com/play/', country: 'BD' });
   await flush();
   assert.deepEqual([...p.w.document.querySelectorAll('.phc-main')].slice(0, 3).map(el => el.getAttribute('href')), ['/play/twenty-nine/', '/play/bray/', '/play/snake-uncoil/']);
-  assert.equal(p.w.document.querySelectorAll('.play-hub-card').length, 9);
+  assert.equal(p.w.document.querySelectorAll('.play-hub-card').length, 11);
   assert.ok(p.w.document.querySelector('.phc-daily[data-daily-teaser="twenty-nine"]'));
   p.dom.window.close();
 });
