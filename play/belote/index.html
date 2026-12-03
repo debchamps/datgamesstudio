@@ -31,7 +31,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/styles.css?v=7">
     <link rel="stylesheet" href="/play/play.css?v=7">
-    <link rel="stylesheet" href="/play/baloot-core/extra.css?v=1">
+    <link rel="stylesheet" href="/play/baloot-core/extra.css?v=2">
     <script defer src="/assets/main.js"></script>
     <script type="module" src="/play/belote/app.js"></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Belote", "url": "https://www.datgamesstudio.com/play/belote/", "description": "Free classic French Belote card game against two computer opponents.", "genre": "Card game", "gamePlatform": ["Web browser", "Android"], "playMode": "SinglePlayer", "applicationCategory": "Game", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "DAT Games Studio"}}</script>
@@ -69,7 +69,7 @@
           <h1 class="game-title">Play Belote online, free</h1>
           <div class="bar-left">
             <span class="deal-pill" data-round>Hand 1</span>
-            <span class="score-pill" data-score></span>
+            <div class="bb-score" data-score aria-label="Match score"></div>
           </div>
           <div class="game-bar-actions">
             <button type="button" class="bar-btn" data-hint aria-label="Hint">💡<span class="wide-only"> Hint</span></button>

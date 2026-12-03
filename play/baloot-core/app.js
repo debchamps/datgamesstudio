@@ -17,11 +17,12 @@ const fmtSuit = (s) => `${GLYPH[s]} ${SUIT_NAME[s]}`;
 export function boot(variant) {
   const BALOOT = variant === "BALOOT";
   const GAME = BALOOT ? "Baloot" : "Belote";
+  document.body.dataset.game = variant.toLowerCase();
   const el = {
     score: $("[data-score]"), round: $("[data-round]"), hand: $("[data-hand]"), trick: $("[data-trick]"),
     bid: $("[data-bid]"), bidInfo: $("[data-bid-info]"), bidButtons: $("[data-bid-buttons]"),
     trumpChip: $("[data-trump-chip]"), contract: $("[data-contract]"), status: $("[data-status]"),
-    overlay: $("[data-overlay]"), hint: $("[data-hint]"),
+    overlay: $("[data-overlay]"), hint: $("[data-hint]"), table: $("[data-table]"),
     seats: Object.fromEntries(E.SEATS.map((s) => [s, $(`[data-seat="${s}"]`)])),
   };
 
@@ -30,6 +31,7 @@ export function boot(variant) {
   let hintCard = null;
   let hintCall = null;
   let shownTrick = null;
+  let handsPlayed = 0; // thrown-in deals don't count as rounds
   const seenTrick = new Set();
   const tricksOf = (seat) => state.completedTricks.filter((t) => t.winner === seat).length;
   const teamTricks = (team) => state.completedTricks.filter((t) => E.teamOf(t.winner) === team).length;
@@ -54,7 +56,8 @@ export function boot(variant) {
 
   function render() {
     if (!state) return;
-    el.score.innerHTML = `<span class="sc-us">Us <b>${state.scores[1]}</b></span><span class="sc-them">Them <b>${state.scores[2]}</b></span><small>to ${state.target}</small>`;
+    const pct = (n) => Math.min(100, Math.round((n / state.target) * 100));
+    el.score.innerHTML = [1, 2].map((t) => `<div class="bb-team ${t === 1 ? "us" : "them"}"><span class="bb-name">${t === 1 ? "Us" : "Them"}</span><b>${state.scores[t]}</b><span class="bb-bar"><i style="width:${pct(state.scores[t])}%"></i></span></div>`).join("") + `<span class="bb-target">First to <b>${state.target}</b></span>`;
     el.round.textContent = `Hand ${state.handNumber}`;
     const playing = ["PLAY", "HAND_OVER", "MATCH_OVER"].includes(state.phase);
 
@@ -62,9 +65,11 @@ export function boot(variant) {
       const seat = el.seats[s];
       seat.querySelector("[data-name]").textContent = NAMES[s] + (s === "NORTH" ? " (partner)" : "");
       const label = state.callLog[s];
-      seat.querySelector("[data-call]").textContent = playing
+      const call = seat.querySelector("[data-call]");
+      call.textContent = playing
         ? `${tricksOf(s)} trick${tricksOf(s) === 1 ? "" : "s"}${s === state.dealer ? " · dealer" : ""}`
-        : label ? callText(label) : s === state.dealer ? "Dealer" : "–";
+        : label ? callText(label) : s === state.dealer ? "Dealer" : state.turn === s ? (s === "SOUTH" ? "Your call" : "Thinking…") : "–";
+      call.className = !playing && label ? (label === "PASS" ? "call-bubble is-pass" : "call-bubble is-bid") : "";
       seat.classList.toggle("is-turn", state.turn === s && !["HAND_OVER", "MATCH_OVER"].includes(state.phase) && !shownTrick);
       seat.classList.toggle("is-winner", !!shownTrick && shownTrick.winner === s);
       seat.classList.toggle("is-bidder", playing && state.taker === s);
@@ -74,14 +79,19 @@ export function boot(variant) {
     el.trumpChip.hidden = !playing;
     if (playing) {
       const us = E.teamOf(state.taker) === 1;
-      el.contract.innerHTML = `${contractName()} · ${NAMES[state.taker]}${BALOOT && state.bestBid === "ASHKAL" ? " (Ashkal)" : ""} · tricks <b>${teamTricks(1)}</b>–<b>${teamTricks(2)}</b>`;
+      const pts = { 1: 0, 2: 0 };
+      for (const t of state.completedTricks) pts[E.teamOf(t.winner)] += t.points;
+      el.contract.innerHTML = `<span class="cc-kind ${state.contract === "SUN" ? "sun" : "hokum"}">${state.contract === "SUN" ? "☀ Sun" : "Hokum"}</span><span class="cc-main">${us ? "Your team" : "Them"} · <b>${NAMES[state.taker]}</b>${BALOOT && state.bestBid === "ASHKAL" ? " (Ashkal)" : ""}</span><span class="cc-pts">Points <b>${pts[1]}</b> – <b>${pts[2]}</b> · tricks ${teamTricks(1)}–${teamTricks(2)}</span>`;
       el.contract.title = us ? "Your team took the contract" : "The opponents took the contract";
       el.trumpChip.className = "chip-trump " + (state.trump === "H" || state.trump === "D" ? "red" : "");
-      el.trumpChip.innerHTML = state.trump ? `Trump <b>${GLYPH[state.trump]}</b> ${SUIT_NAME[state.trump]}` : "No trumps";
+      el.trumpChip.innerHTML = state.trump ? `<small>Trump</small><b>${GLYPH[state.trump]}</b><span>${SUIT_NAME[state.trump]}</span>` : `<small>Trump</small><b>☀</b><span>None</span>`;
     }
 
     // Hand
     el.hand.replaceChildren();
+    el.hand.classList.toggle("is-preview", bidding());
+    el.table.classList.toggle("is-bidding", bidding());
+    el.table.classList.toggle("my-call", bidding() && state.turn === "SOUTH");
     const legal = state.phase === "PLAY" && state.turn === "SOUTH" && !shownTrick ? E.legalCards(state, "SOUTH") : [];
     const cards = bidding() ? E.sortHand(state.hands.SOUTH, null) : state.hands.SOUTH;
     cards.forEach((card) => {
@@ -98,12 +108,22 @@ export function boot(variant) {
     // Centre of the table: the turned-up card while bidding, the trick while playing
     el.trick.replaceChildren();
     if (bidding() && state.exposed) {
+      const round2 = state.phase === "BID_ROUND_2" || state.phase === "CHOOSE_TRUMP";
       const wrap = document.createElement("div");
-      wrap.className = "turned-up";
-      wrap.appendChild(cardEl(state.exposed));
-      const cap = document.createElement("small");
-      cap.textContent = state.phase === "BID_ROUND_2" || state.phase === "CHOOSE_TRUMP" ? `Turned: ${GLYPH[state.exposedSuit]} (not available)` : "Turned up";
-      wrap.appendChild(cap);
+      wrap.className = "turned-up" + (round2 ? " is-round2" : "");
+      const pile = document.createElement("div");
+      pile.className = "stock-pile";
+      pile.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 3; i++) pile.appendChild(Object.assign(document.createElement("div"), { className: "pcard pcard-back" }));
+      const face = document.createElement("div");
+      face.className = "turned-face";
+      face.appendChild(cardEl(state.exposed));
+      const cap = document.createElement("p");
+      cap.className = "turned-cap";
+      cap.innerHTML = round2
+        ? `Round 2 · <b class="${isRed(state.exposed) ? "red" : ""}">${GLYPH[state.exposedSuit]}</b> is out`
+        : `Turned card · <b class="${isRed(state.exposed) ? "red" : ""}">${state.exposed.rank}${GLYPH[state.exposedSuit]}</b>`;
+      wrap.append(pile, face, cap);
       el.trick.appendChild(wrap);
     }
     const plays = shownTrick ? shownTrick.plays : state.currentTrick;
@@ -141,18 +161,21 @@ export function boot(variant) {
     if (state.phase === "CHOOSE_TRUMP") info = `You won the Hokum bid. Choose trump (not ${GLYPH[state.exposedSuit]}).`;
     else if (!BALOOT) info = state.phase === "BID_ROUND_1" ? `Take the turned ${turned} and make ${fmtSuit(state.exposedSuit)} trump?` : `Nobody took ${GLYPH[state.exposedSuit]}. Name another suit as trump, or pass.`;
     else if (state.sunWindow) info = "Last chance: overcall with Sun, or pass.";
-    else if (state.phase === "BID_ROUND_1") info = `Turned card ${turned}. Hokum makes ${GLYPH[state.exposedSuit]} trump; Sun has no trumps.`;
+    else if (state.phase === "BID_ROUND_1") info = `Your call on the ${turned}. Bid, or pass.`;
     else info = `Second round. Hokum (you name trump, not ${GLYPH[state.exposedSuit]}) or Sun.`;
     el.bidInfo.textContent = info;
 
     for (const c of calls) {
-      if (c.type === "TAKE" || c.type === "CHOOSE") {
+      if (c.type === "TAKE" && state.phase === "BID_ROUND_1") {
+        el.bidButtons.appendChild(callButton(c, `<strong>Take ${GLYPH[c.suit]}</strong><small>${SUIT_NAME[c.suit]} become trump</small>`, "bid-btn bb-call bb-take" + (isHint(c) ? " is-hint" : "")));
+      } else if (c.type === "TAKE" || c.type === "CHOOSE") {
         const red = c.suit === "H" || c.suit === "D";
         const label = c.type === "TAKE" && state.phase === "BID_ROUND_1" ? `<b>${GLYPH[c.suit]}</b><span>Take ${SUIT_NAME[c.suit]}</span>` : `<b>${GLYPH[c.suit]}</b><span>${SUIT_NAME[c.suit]}</span>`;
         el.bidButtons.appendChild(callButton(c, label, "suit-btn " + (red ? "red" : "") + (isHint(c) ? " is-hint" : "")));
       } else {
-        const text = { PASS: "Pass", HOKUM: "Hokum", SUN: "Sun", ASHKAL: "Ashkal" }[c.type];
-        el.bidButtons.appendChild(callButton(c, text, "bid-btn bb-wide" + (c.type === "PASS" ? " bid-pass" : "") + (isHint(c) ? " is-hint" : "")));
+        const hokumSub = state.phase === "BID_ROUND_1" ? `${GLYPH[state.exposedSuit]} is trump` : "You name trump";
+        const [text, sub] = { PASS: ["Pass", ""], HOKUM: ["Hokum", hokumSub], SUN: ["☀ Sun", "No trumps · worth more"], ASHKAL: ["Ashkal", "Partner plays Sun"] }[c.type];
+        el.bidButtons.appendChild(callButton(c, `<strong>${text}</strong>${sub ? `<small>${sub}</small>` : ""}`, `bid-btn bb-call bb-${c.type.toLowerCase()}` + (c.type === "PASS" ? " bid-pass" : "") + (isHint(c) ? " is-hint" : "")));
       }
     }
   }
@@ -168,7 +191,7 @@ export function boot(variant) {
   };
 
   async function advance() {
-    const token = run;
+    const token = ++run; // only the newest loop drives the table
     while (state && token === run) {
       render();
       if (bidding()) {
@@ -179,6 +202,7 @@ export function boot(variant) {
         setStatus(`${NAMES[state.turn]} is deciding…`);
         await sleep(SPEED.bid);
         if (token !== run) return;
+        if (!bidding() || state.turn === "SOUTH") continue;
         const call = E.chooseCall(state, state.turn);
         const before = state.handNumber;
         state = E.applyCall(state, call);
@@ -203,6 +227,7 @@ export function boot(variant) {
         setStatus(`${NAMES[state.turn]} is thinking…`);
         await sleep(SPEED.play);
         if (token !== run) return;
+        if (state.phase !== "PLAY" || state.turn === "SOUTH") continue;
         await playCard(state.turn, E.chooseCard(state, state.turn), token);
         if (token !== run) return;
       } else {
@@ -274,7 +299,8 @@ export function boot(variant) {
     const r = state.handResult;
     const matchDone = state.phase === "MATCH_OVER";
     const weWon = r.winner === 1;
-    window.DATAnalytics?.roundFinish({ round_number: state.handNumber, result: weWon ? "won" : "lost" });
+    handsPlayed++;
+    window.DATAnalytics?.roundFinish({ round_number: handsPlayed, result: weWon ? "won" : "lost" });
     if (matchDone) window.DATAnalytics?.finishMatch({ result: state.matchWinnerTeam === 1 ? "won" : "lost" });
     const takerUs = E.teamOf(r.taker) === 1;
     const takerName = takerUs ? "Us" : "Them";
@@ -337,6 +363,7 @@ export function boot(variant) {
     el.overlay.hidden = true;
     hintCard = hintCall = null;
     shownTrick = null;
+    handsPlayed = 0;
     state = E.startMatch(variant, E.SEATS[Math.floor(Math.random() * 4)]);
     advance();
   }

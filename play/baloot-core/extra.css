@@ -1,11 +1,165 @@
-/* Baloot / Belote tweaks on top of /play/play.css */
+/* Baloot / Belote table, on top of /play/play.css */
+
+/* Belote plays on blue French baize; Baloot keeps the majlis green. */
+body[data-game="belote"] .play-page { --felt-hi: #2f6fc4; --felt-mid: #1f5199; --felt-lo: #0f2b5a; }
+body[data-game="baloot"] .play-page { --felt-hi: #1f9a5a; --felt-mid: #137a45; --felt-lo: #08452a; }
+body[data-game] .table { border: 2px solid rgba(242, 193, 78, 0.35); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 6px rgba(0, 0, 0, 0.18), inset 0 0 60px rgba(0, 0, 0, 0.25); }
+
+/* ---------- Scoreboard (game bar) ---------- */
+.bb-score {
+  display: inline-grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 7px 14px;
+  background: linear-gradient(180deg, rgba(4, 18, 13, 0.95), rgba(9, 32, 24, 0.95));
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.bb-team { display: grid; grid-template-columns: auto auto; grid-template-rows: auto 6px; align-items: baseline; column-gap: 8px; row-gap: 4px; min-width: 96px; }
+.bb-name { color: rgba(255, 255, 255, 0.82); font: 700 12px/1 Inter, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.bb-team b { justify-self: end; color: #fff; font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.bb-team.us b { color: #8ff5c6; }
+.bb-team.them b { color: #ffb0b0; }
+.bb-bar { grid-column: 1 / -1; height: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+.bb-bar i { display: block; height: 100%; border-radius: inherit; transition: width 600ms ease; }
+.bb-team.us .bb-bar i { background: linear-gradient(90deg, #2fd39a, #8ff5c6); }
+.bb-team.them .bb-bar i { background: linear-gradient(90deg, #e45656, #ffb0b0); }
+.bb-target { padding-left: 12px; color: rgba(255, 255, 255, 0.7); border-left: 1px solid rgba(255, 255, 255, 0.16); font-size: 12px; line-height: 1.25; text-align: center; }
+.bb-target b { display: block; color: var(--gold); font: 800 18px/1.1 var(--display); }
+
+/* ---------- Chips: contract (left) and trump (right) ---------- */
 .chip-contract { pointer-events: none; }
-.bid-panel .bid-buttons-bb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.bid-panel [data-bid-buttons] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.bid-panel [data-bid-buttons] .bb-wide { grid-column: span 2; min-height: 48px; }
-.bid-panel [data-bid-buttons] .bid-pass { grid-column: 1 / -1; }
-.turned-up { position: absolute; left: 50%; top: 50%; z-index: 3; display: grid; justify-items: center; gap: 6px; transform: translate(-50%, -62%); pointer-events: none; }
-.turned-up small { color: rgba(255, 255, 255, 0.75); font: 600 12px Inter, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.table-chips .chip-contract { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 8px; padding: 8px 14px 8px 8px; border-radius: 14px; border-color: var(--gold-soft); }
+.table-chips .cc-kind { grid-row: span 2; padding: 6px 10px; color: #08261b; background: linear-gradient(180deg, #ffe08c, var(--gold)); border: 0; border-radius: 10px; font: 800 13px var(--display); box-shadow: none; }
+.table-chips .cc-kind.sun { background: linear-gradient(180deg, #fff1b8, #ffc94a); }
+.table-chips .cc-main, .table-chips .cc-pts { padding: 0; background: none; border: 0; box-shadow: none; }
+.table-chips .cc-main { font-size: 13px; }
+.table-chips .cc-pts { color: rgba(255, 255, 255, 0.72); font-size: 12px; font-weight: 600; }
+.table-chips .chip-trump { display: grid; justify-items: center; min-width: 74px; padding: 6px 12px 8px; border-radius: 14px; border-color: var(--gold-soft); line-height: 1.05; }
+.table-chips .chip-trump small { color: rgba(255, 255, 255, 0.65); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.table-chips .chip-trump b { color: #fff; font-size: 30px; line-height: 1.05; }
+.table-chips .chip-trump.red b { color: #ff7a7a; }
+.table-chips .chip-trump span { padding: 0; background: none; border: 0; box-shadow: none; font-size: 11.5px; }
+
+/* ---------- Seat call bubbles during bidding ---------- */
+.seat .call-bubble { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; font-weight: 800; font-size: 12px; }
+.seat .call-bubble.is-pass { color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.12); }
+.seat .call-bubble.is-bid { color: #08261b; background: linear-gradient(180deg, #ffe08c, var(--gold)); }
+.seat-south .call-bubble { margin-top: 2px; }
+
+/* ---------- Bidding: turned card and stock in the centre ---------- */
+.turned-up {
+  position: absolute;
+  left: 50%; top: 45%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  gap: 10px 16px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: turned-in 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.turned-up .pcard { --cw: calc(var(--tw) * 1.15); }
+.stock-pile { position: relative; width: calc(var(--tw) * 1.15); aspect-ratio: 54 / 77; }
+.stock-pile .pcard { position: absolute; inset: 0; }
+.stock-pile .pcard:nth-child(2) { transform: translate(-3px, -3px); }
+.stock-pile .pcard:nth-child(3) { transform: translate(-6px, -6px); }
+.pcard-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #a32034, #6e0f1f);
+  box-shadow: inset 0 0 0 1px #111, inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+body[data-game="belote"] .pcard-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #23468f, #0f2557);
+}
+.turned-face { transform: rotate(4deg); }
+.turned-face .pcard { box-shadow: inset 0 0 0 1px #111, 0 0 0 3px var(--gold), 0 0 28px rgba(242, 193, 78, 0.6), 0 12px 24px rgba(0, 0, 0, 0.45); }
+.turned-up.is-round2 .turned-face { opacity: 0.55; filter: grayscale(0.6); }
+.turned-cap {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 12px;
+  color: #fff;
+  background: rgba(4, 18, 13, 0.82);
+  border: 1px solid var(--gold-soft);
+  border-radius: 99px;
+  font: 700 13px Inter, sans-serif;
+  white-space: nowrap;
+}
+.turned-cap b { color: #fff; font-size: 15px; }
+.turned-cap b.red { color: #ff8b8b; }
+@keyframes turned-in { from { opacity: 0; transform: translate(-50%, -44%) scale(0.9); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.table.is-bidding .trick::before { opacity: 0; }
+
+/* When it's your call, the card moves up and the call panel sits below it. */
+.table.my-call .turned-up { top: 43%; }
+.table.my-call .turned-up .pcard, .table.my-call .stock-pile { --cw: var(--tw); width: var(--cw); }
+.table.my-call .turned-cap { display: none; }
+.table.my-call .status { display: none; }
+.table.is-bidding .bid-panel {
+  top: auto;
+  bottom: 40px;
+  width: min(540px, calc(100% - 40px));
+  padding: 14px 16px 16px;
+  transform: translateX(-50%);
+  animation: panel-up 220ms ease-out;
+}
+@keyframes panel-up { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+.bid-panel p[data-bid-info] { margin-bottom: 10px; font-size: 14px; }
+.bid-panel [data-bid-buttons] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.bid-panel [data-bid-buttons]:has(.suit-btn) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+.bid-panel [data-bid-buttons]:has(.suit-btn) .bid-pass { grid-column: 1 / -1; order: 9; }
+.bb-call { display: grid; place-content: center; gap: 2px; min-height: 56px; padding: 6px 8px; }
+.bb-call strong { font: 800 17px/1.1 var(--display); }
+.bb-call small { color: rgba(255, 255, 255, 0.8); font: 600 11px/1.2 Inter, sans-serif; }
+.bb-sun { background: linear-gradient(180deg, #e9a82a, #b97808); box-shadow: 0 3px 0 #7a4f05; }
+.bb-ashkal { background: linear-gradient(180deg, #4f6fd0, #2f4aa0); box-shadow: 0 3px 0 #1d2f6b; }
+.bid-panel .bb-call.bid-pass { grid-column: auto; order: 9; }
+.bb-call.is-hint small { color: rgba(8, 38, 27, 0.75); }
+.suit-btn span { font-size: 12px; }
+
+/* Your cards are face up while bidding, not greyed out. */
+.hand.is-preview .hand-card:disabled .pcard::after { display: none; }
+.hand.is-preview .hand-card { cursor: default; }
+
+/* ---------- Phones ---------- */
 @media (max-width: 760px) {
-  .table-chips { flex-direction: column; align-items: flex-start; }
+  .bar-left { flex: 1 1 auto; }
+  .bb-score { gap: 3px 8px; padding: 5px 9px; }
+  .bb-team { min-width: 62px; column-gap: 5px; }
+  .bb-name { font-size: 10.5px; }
+  .bb-team b { font-size: 17px; }
+  .bb-target { padding-left: 8px; font-size: 10px; }
+  .bb-target b { font-size: 14px; }
+  .table-chips .chip-contract { grid-template-columns: auto; padding: 5px 8px; gap: 2px; }
+  .table-chips .cc-kind { grid-row: auto; justify-self: start; padding: 3px 8px; font-size: 11px; }
+  .table-chips .cc-main { font-size: 11px; }
+  .table-chips .cc-pts { font-size: 10.5px; }
+  .table-chips .chip-trump { min-width: 52px; padding: 4px 8px 5px; }
+  .table-chips .chip-trump b { font-size: 22px; }
+  .table-chips .chip-trump span { display: none; }
+  .turned-up { gap: 8px 10px; top: 47%; }
+  .table.my-call .turned-up { top: 41%; }
+  .table.is-bidding .bid-panel { bottom: 28px; width: calc(100% - 16px); padding: 10px; }
+  .bid-panel p[data-bid-info] { font-size: 12.5px; margin-bottom: 8px; }
+  .bb-call { min-height: 50px; padding: 4px; }
+  .bb-call strong { font-size: 14px; }
+  .bb-call small { font-size: 9.5px; }
+  .seat .call-bubble { font-size: 10.5px; padding: 1px 7px; }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .table.my-call .turned-up { top: 40%; }
+  .bb-call { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turned-up, .table.is-bidding .bid-panel { animation: none; }
 }
