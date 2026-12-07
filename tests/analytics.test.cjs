@@ -160,7 +160,7 @@ async function loadGame(dom, game) {
 const delay = () => new Promise(r => setTimeout(r, 2));
 const visible = el => el && !el.disabled && !el.closest('[hidden]');
 
-for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'bray', 'tarneeb', 'hokm', 'whist', 'baloot', 'belote']) {
+for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'bray', 'tarneeb', 'hokm', 'whist', 'baloot', 'belote', 'estimation']) {
   test(`${game}: real game play emits engagement, round result, and controls`, async () => {
     const { dom, document: d, events } = page(`play/${game}/index.html`, `https://www.datgamesstudio.com/play/${game}/?fast`);
     const errors = [];
