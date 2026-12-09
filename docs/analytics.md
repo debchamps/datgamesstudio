@@ -54,7 +54,7 @@ target GA4 so they are not also routed to the Ads tag.
 | `daily_click` | Internal link to The Daily Trick (`/daily/...`); Game is the destination, Placement is where it was clicked (`hero_pill`, `game_card`, `game_bar`, `under_table`, `side_panel`, `guide_hero`, `guide_sidebar`, `play_hub_card`, `hub_tile`, `other_puzzles`) |
 | `site_click` | Other HTTP(S) links and section anchors |
 | `site_control` | Mobile menu or catalog filter button |
-| `game_control` | New match, play again, next round, hint, reveal trump, or menu |
+| `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked (`/play/premium.js`) |
 | `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again` |
 | `game_engaged` | First successful human card play in each match |
 | `round_finish` | Round/deal/hand result is shown; includes `round_number` and Result |

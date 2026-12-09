@@ -1,0 +1,369 @@
+/* Premium look for every card game under /play/: paper cards with a printed frame and
+   court medallions, woven felts with a stitched rail (plus five velvet felts chosen
+   from the table picker in premium.js), gold-rimmed panels and jewel buttons.
+   Loaded after /play/play.css and each game's own stylesheet. */
+
+.play-page {
+  --pm-gold-rim: linear-gradient(180deg, #fff1b8 0%, #e6c15a 32%, #a8812a 68%, #f3dc95 100%);
+  --pm-gold-foil: linear-gradient(180deg, #fff3c4 0%, #f2d06a 40%, #c8982f 78%, #e9c868 100%);
+  --pm-gold-text: #f6e3a1;
+  --pm-felt-accent: rgba(243, 226, 179, 0.32);
+  --pm-panel-top: rgba(16, 44, 34, 0.97);
+  --pm-panel-bottom: rgba(5, 20, 15, 0.98);
+}
+
+/* ---------- Velvet felts (body[data-felt], set by premium.js) ---------- */
+body[data-felt="emerald"] .play-page { --felt-hi: #1f8f62; --felt-mid: #0e5a3d; --felt-lo: #05301f; --pm-felt-accent: rgba(230, 193, 90, 0.4); }
+body[data-felt="sapphire"] .play-page { --felt-hi: #2a5fae; --felt-mid: #14346c; --felt-lo: #081a3e; --pm-felt-accent: rgba(207, 217, 242, 0.38); --pm-panel-top: rgba(16, 32, 66, 0.97); --pm-panel-bottom: rgba(6, 14, 34, 0.98); }
+body[data-felt="oxblood"] .play-page { --felt-hi: #922a3a; --felt-mid: #611520; --felt-lo: #2a060c; --pm-felt-accent: rgba(230, 193, 90, 0.42); --pm-panel-top: rgba(58, 14, 22, 0.97); --pm-panel-bottom: rgba(26, 5, 9, 0.98); }
+body[data-felt="onyx"] .play-page { --felt-hi: #46464e; --felt-mid: #232327; --felt-lo: #0b0b0d; --pm-felt-accent: rgba(230, 193, 90, 0.5); --pm-panel-top: rgba(34, 34, 38, 0.97); --pm-panel-bottom: rgba(10, 10, 12, 0.98); }
+body[data-felt="teal"] .play-page { --felt-hi: #17948a; --felt-mid: #0e645e; --felt-lo: #03302d; --pm-felt-accent: rgba(243, 226, 179, 0.38); --pm-panel-top: rgba(8, 44, 42, 0.97); --pm-panel-bottom: rgba(3, 20, 19, 0.98); }
+
+/* ---------- Table: woven cloth, spotlight, vignette and a stitched rail ---------- */
+.table {
+  background:
+    radial-gradient(ellipse 60% 48% at 50% 44%, rgba(255, 255, 255, 0.1), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.34) 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 75% 70% at 50% 50%, var(--felt-hi) 0%, var(--felt-mid) 55%, var(--felt-lo) 100%);
+}
+body:not([data-game]) .table {
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(201, 154, 53, 0.55),
+    0 0 0 4px rgba(0, 0, 0, 0.45),
+    0 26px 54px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 0 60px rgba(0, 0, 0, 0.28);
+}
+.table::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  z-index: -1;
+  border: 1.5px dashed var(--pm-felt-accent);
+  border-radius: 18px;
+  pointer-events: none;
+}
+.trick::before { color: rgba(255, 255, 255, 0.07); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+
+/* ---------- Cards: ivory stock, printed gold frame, gloss, court medallions ---------- */
+.pcard:not(.pcard-back) {
+  background:
+    radial-gradient(130% 90% at 25% 10%, rgba(255, 255, 255, 0.95), transparent 55%),
+    linear-gradient(160deg, #fffdf6 0%, #f9f2e2 62%, #efe4cb 100%);
+}
+.pcard:not(.pcard-back)::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * 2.2);
+  border: max(1px, calc(var(--s) * 0.7)) solid rgba(184, 145, 62, 0.42);
+  border-radius: calc(var(--s) * 6.6);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.4) 0%, transparent 38%);
+  pointer-events: none;
+}
+.pcard.black { color: #10182c; }
+.pcard.red { color: #b71c24; }
+.pc-corner, .pc-pip { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.pcard.face .pc-pip, .pcard .pc-pip[data-rank="A"] {
+  display: grid;
+  place-items: center;
+  width: calc(var(--s) * 40);
+  height: calc(var(--s) * 40);
+  right: calc(var(--s) * 4);
+  bottom: calc(var(--s) * 4);
+  font-size: calc(var(--s) * 28);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fffaf0 0%, #f6e3a1 38%, #d7b25a 74%, #a8812a 100%);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--s) * 1.1)) rgba(110, 84, 24, 0.55), inset 0 0 0 calc(var(--s) * 3) rgba(255, 250, 235, 0.55), 0 1px 3px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+/* Card backs (Baloot / Belote stock): onyx with a gold frame and rosette */
+.pcard-back {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 18%, rgba(230, 193, 90, 0.85) 18% 21%, transparent 21%),
+    radial-gradient(circle at 50% 50%, rgba(230, 193, 90, 0.25) 0 30%, transparent 31%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(230, 193, 90, 0.07) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #2c2c32, #0c0c0e);
+  box-shadow: inset 0 0 0 1px #111, inset 0 0 0 4px #1a1a1e, inset 0 0 0 5.5px rgba(230, 193, 90, 0.8), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+body[data-game="belote"] .pcard-back {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 18%, rgba(230, 193, 90, 0.85) 18% 21%, transparent 21%),
+    radial-gradient(circle at 50% 50%, rgba(230, 193, 90, 0.25) 0 30%, transparent 31%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(230, 193, 90, 0.07) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #1d3f86, #0a1b44);
+}
+
+/* ---------- Seats, chips and the status pill: glass with a gold hairline ---------- */
+.seat img { border-color: rgba(246, 227, 161, 0.85); }
+.seat > div, .table-chips span:not(.sub):not([class*="cc-"]), .seat-south, .status {
+  border-color: rgba(230, 193, 90, 0.42);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 55%);
+  backdrop-filter: blur(3px);
+}
+.status { color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.deal-pill, .bar-btn.bar-daily { background: var(--pm-gold-foil); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.28); }
+
+/* ---------- Decision panels (bid, trump, pass, double, calls) ---------- */
+.bid-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 28%) padding-box,
+    linear-gradient(180deg, var(--pm-panel-top), var(--pm-panel-bottom)) padding-box,
+    var(--pm-gold-rim) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 22px;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.bid-panel > p:first-child {
+  position: relative;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  color: var(--pm-gold-text);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.bid-panel > p:first-child::after {
+  /* gold divider with a centre diamond */
+  content: "";
+  position: absolute;
+  left: 16%; right: 16%; bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(230, 193, 90, 0.9) 25%, rgba(230, 193, 90, 0.9) 75%, transparent);
+}
+.bid-panel > p:first-child::before {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: -3.5px;
+  width: 7px; height: 7px;
+  background: linear-gradient(135deg, #fff1b8, #c99a35);
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 6px rgba(242, 193, 78, 0.6);
+}
+
+/* Number and call buttons: emerald jewels with gloss and a gold rim */
+.bid-btn {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #2aa274 0%, #15714f 55%, #0b4a33 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 0 #06301f, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.bid-btn:active { box-shadow: 0 1px 0 #06301f, 0 3px 8px rgba(0, 0, 0, 0.3); }
+.bid-pass, .bid-btn.bid-no {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #c7404d 0%, #8f1e2b 58%, #5c0f18 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  box-shadow: 0 3px 0 #3d0910, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.bid-btn.is-hint, .bid-pass.is-hint {
+  color: #2a1a00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 46%) padding-box,
+    var(--pm-gold-foil) padding-box,
+    linear-gradient(180deg, #fff8dc, #8a6a1e) border-box;
+  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.45), 0 0 18px rgba(242, 193, 78, 0.45), 0 3px 0 #7a5a14;
+}
+
+/* Spades' Nil stays amethyst */
+.bid-btn.bid-nil:not(.is-hint) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #7d62e0 0%, #5238b4 58%, #2f1f78 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  box-shadow: 0 3px 0 #1d1250, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Baloot / Belote calls keep their colours as jewels: Sun amber, Ashkal sapphire */
+.bid-btn.bb-sun:not(.is-hint) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #f2b941 0%, #c98710 58%, #8a5a06 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  box-shadow: 0 3px 0 #5e3d04, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.bid-btn.bb-ashkal:not(.is-hint) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #5b7ddc 0%, #3352ad 58%, #1d2f6b 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  box-shadow: 0 3px 0 #131f4a, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Suit choices read as small playing cards with a gold medallion behind the pip */
+.suit-btn {
+  position: relative;
+  color: #10182c;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(246, 227, 161, 0.65) 0 22%, transparent 23%) padding-box,
+    linear-gradient(160deg, #fffdf6 0%, #f6eddb 100%) padding-box,
+    var(--pm-gold-rim) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: inset 0 0 0 4px rgba(255, 253, 246, 0.9), inset 0 0 0 5px rgba(184, 145, 62, 0.4), 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.suit-btn.red { color: #b71c24; }
+.suit-btn b { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 3px rgba(0, 0, 0, 0.15); }
+.suit-btn:hover { border-color: transparent; box-shadow: inset 0 0 0 4px rgba(255, 253, 246, 0.9), inset 0 0 0 5px rgba(184, 145, 62, 0.6), 0 0 0 2px rgba(242, 193, 78, 0.7), 0 12px 22px rgba(0, 0, 0, 0.45); }
+.suit-btn.is-hint { box-shadow: inset 0 0 0 4px rgba(255, 253, 246, 0.9), 0 0 0 4px rgba(242, 193, 78, 0.6), 0 0 22px rgba(242, 193, 78, 0.5), 0 8px 18px rgba(0, 0, 0, 0.4); }
+
+/* 29's Double / Redouble / Single Hand: a stake medallion above the question */
+.bid-panel[data-challenge] { padding-top: 78px; }
+.bid-buttons-challenge .bid-pass { grid-column: auto; }
+.bid-panel[data-challenge]::before {
+  content: "×2";
+  position: absolute;
+  top: 14px; left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 52px; height: 52px;
+  color: #2a1a00;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff7d6, #f0cf6a 45%, #b98a24 100%);
+  box-shadow: 0 0 0 2px #3a2a08, 0 0 0 4px #e6c15a, 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 22px rgba(242, 193, 78, 0.4);
+  font: 800 20px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.bid-panel[data-challenge][data-step="REDOUBLE"]::before {
+  content: "×4";
+  color: #fff;
+  background: radial-gradient(circle at 35% 28%, #ff9aa2, #c7404d 45%, #6e0f1a 100%);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.bid-panel[data-challenge][data-step="SINGLE_HAND"]::before {
+  content: "1";
+  color: #fff;
+  background: radial-gradient(circle at 35% 28%, #c7b8ff, #6d4bd1 45%, #2c1673 100%);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.bid-panel[data-challenge] .bid-yes {
+  color: #2a1a00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 46%) padding-box,
+    var(--pm-gold-foil) padding-box,
+    linear-gradient(180deg, #fff8dc, #8a6a1e) border-box;
+  box-shadow: 0 3px 0 #7a5a14, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.bid-panel[data-challenge][data-step="REDOUBLE"] .bid-yes:not(.is-hint) {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, #e0474c, #a8161e 58%, #6e0a10) padding-box,
+    var(--pm-gold-rim) border-box;
+  box-shadow: 0 3px 0 #3d0910, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.bid-panel[data-challenge] .bid-pass:not(.is-hint) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 46%) padding-box,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.38)) padding-box,
+    linear-gradient(180deg, rgba(243, 220, 149, 0.8), rgba(184, 145, 62, 0.45)) border-box;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* Show trump, Hearts' pass button and other gold call-to-actions */
+.reveal-btn, .pass-btn {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 46%) padding-box,
+    var(--pm-gold-foil) padding-box,
+    linear-gradient(180deg, #fff8dc, #8a6a1e) border-box;
+  border: 1.5px solid transparent;
+}
+
+/* ---------- Result dialogs: ivory card with a gold rim ---------- */
+.dialog {
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(246, 227, 161, 0.35), transparent 60%) padding-box,
+    linear-gradient(180deg, #fffdf7, #f6eedb) padding-box,
+    var(--pm-gold-rim) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 6px rgba(255, 253, 247, 0.9), inset 0 0 0 7px rgba(184, 145, 62, 0.35);
+}
+.dlg-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+.dlg-eyebrow::before, .dlg-eyebrow::after { content: "◆"; color: #c99a35; font-size: 8px; }
+.dlg-btn {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, transparent 48%),
+    var(--pm-gold-foil);
+  box-shadow: inset 0 0 0 1px rgba(122, 90, 20, 0.5), 0 4px 0 #8a6a1e, 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+.dlg-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 36%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: pm-shine 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pm-shine { 0%, 55% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(380%) skewX(-18deg); } }
+
+/* ---------- Table picker (premium.js) ---------- */
+.felt-picker { position: relative; }
+.felt-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(3, 84px);
+  gap: 10px;
+  padding: 14px;
+  background:
+    linear-gradient(180deg, rgba(16, 30, 24, 0.98), rgba(6, 14, 11, 0.98)) padding-box,
+    var(--pm-gold-rim) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+.felt-menu[hidden] { display: none; }
+.felt-menu p { grid-column: 1 / -1; margin: 0 0 2px; color: var(--pm-gold-text); font: 800 13px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.felt-swatch {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.85);
+  background: none;
+  border: 0;
+  font: 600 11.5px Inter, sans-serif;
+  cursor: pointer;
+}
+.felt-swatch i {
+  width: 72px; height: 46px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.14), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, var(--a), var(--b) 60%, var(--c));
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18), inset 0 0 0 5px rgba(243, 226, 179, 0.3), 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.felt-swatch:hover i { transform: translateY(-2px); }
+.felt-swatch[aria-pressed="true"] { color: var(--pm-gold-text); }
+.felt-swatch[aria-pressed="true"] i { box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18), 0 0 0 2px #e6c15a, 0 0 16px rgba(242, 193, 78, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4); }
+.felt-swatch:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+
+@media (max-width: 760px) {
+  .table::before { inset: 7px; border-radius: 14px; }
+  .bid-panel[data-challenge] { padding-top: 64px; }
+  .bid-panel[data-challenge]::before { width: 44px; height: 44px; top: 10px; font-size: 17px; }
+  .felt-menu { position: fixed; top: auto; bottom: 16px; left: 50%; right: auto; transform: translateX(-50%); grid-template-columns: repeat(3, 76px); }
+  .felt-swatch i { width: 66px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg-btn::after { animation: none; display: none; }
+}

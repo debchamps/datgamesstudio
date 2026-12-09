@@ -174,6 +174,7 @@ function render() {
   el.challengeButtons.replaceChildren();
   if (asking) {
     const step = state.challenge.step;
+    el.challenge.dataset.step = step;
     const stakeNote = { DOUBLE: "Double: stakes ×2 for both sides.", REDOUBLE: `${NAMES[state.doubler]} doubled. Redouble for ×4?`, SINGLE_HAND: "Single Hand: win all 8 tricks alone for +3 (−3 if you lose one). Your partner sits out." }[step];
     el.challengeInfo.textContent = step === "DOUBLE" ? `${NAMES[state.trumpSetter]} bid ${E.winningBid(state.bidding)}. ${stakeNote}` : stakeNote;
     const yes = document.createElement("button");
