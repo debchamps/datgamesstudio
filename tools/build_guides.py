@@ -389,6 +389,7 @@ def head(title: str, desc: str, path: str, ld: list[dict]) -> str:
       }}
     </script>
     <script defer src="/assets/analytics.js?v=3"></script>
+    <script defer src="/assets/stores.js?v=1"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{html.escape(title)}</title>
