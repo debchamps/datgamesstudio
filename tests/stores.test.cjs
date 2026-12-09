@@ -57,11 +57,11 @@ test('desktop keeps both stores and never shows the install prompt', async () =>
   dom.window.close();
 });
 
-test('finishing a match on Android offers that game on Google Play, once per session', async (t) => {
+test('finishing a round on Android offers that game on Google Play, once per session', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { dom, window: w, document: d, events } = page('play/hearts/index.html', 'https://www.datgamesstudio.com/play/hearts/', 'android');
   w.DATAnalytics.startMatch();
-  w.DATAnalytics.finishMatch({ result: 'won' });
+  w.DATAnalytics.roundFinish({ round_number: 1, result: 'won' });
   assert.equal(d.querySelector('.install-sheet'), null, 'waits for the result screen first');
   t.mock.timers.tick(1800);
   const sheet = d.querySelector('.install-sheet');

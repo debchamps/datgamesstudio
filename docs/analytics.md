@@ -60,7 +60,7 @@ target GA4 so they are not also routed to the Ads tag.
 | `round_finish` | Round/deal/hand result is shown; includes `round_number` and Result |
 | `match_finish` | Final round completes, even if the visitor never opens the final result screen |
 | `match_restart` | An engaged, unfinished match is replaced by a new match |
-| `install_prompt` | Post-game app sheet on Android/iOS game pages (`/assets/stores.js`); Action is `shown` or `dismiss`, Store is `google_play` or `app_store`. Its button reports `store_click` with Placement `install_prompt` |
+| `install_prompt` | Post-round app sheet on Android/iOS game pages (`/assets/stores.js`); Action is `shown` or `dismiss`, Store is `google_play` or `app_store`. Its button reports `store_click` with Placement `install_prompt` |
 
 `game_start` includes automatically dealt games, so use **game_engaged** to answer
 which games people actually play. Engagement resets on every match. Results are
@@ -196,8 +196,8 @@ Loaded right after `analytics.js` on every page. It sets `data-platform` on
 links: Android hides App Store links and "iPhone coming soon" placeholders, iOS
 hides Google Play links. Add `data-any-platform` to a link that must always show.
 
-On `/play/<game>/` pages, a phone visitor gets a bottom sheet 1.8 s after
-`match_finish`, linking to that game's app (taken from the page's own store
+On `/play/<game>/` pages, a phone visitor gets a bottom sheet 1.8 s after the
+first `round_finish` (`match_finish` for Snake Uncoil levels), linking to that game's app (taken from the page's own store
 buttons, with `utm_content=post_game` or `ct=web_post_game`). It shows at most
 once per session, is snoozed 7 days after "Not now" and 30 days after a store
 click, and never appears when the game has no app on that platform.

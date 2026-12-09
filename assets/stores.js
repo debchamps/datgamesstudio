@@ -5,7 +5,7 @@
 //    "iPhone coming soon" placeholders), iOS hides Google Play links. Desktop
 //    and tablets we cannot classify keep both, since those visitors usually
 //    install on a phone later.
-// 2. On a browser game page, a phone visitor who finishes a match gets a
+// 2. On a browser game page, a phone visitor who finishes a round gets a
 //    bottom sheet linking to that game's app, if it exists on their platform.
 //    It is not a redirect and never blocks the result screen.
 (() => {
@@ -123,13 +123,13 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
     window.datTrack?.("install_prompt", { action: "shown", store: platform === "android" ? "google_play" : "app_store" });
   }
 
-  // Every game reports completion through window.datTrack (assets/analytics.js),
-  // so wrapping it catches all of them, including Snake Uncoil levels.
+  // Every game reports round_finish (Snake Uncoil: match_finish per level) through
+  // window.datTrack (assets/analytics.js), so wrapping it catches all of them.
   const original = window.datTrack;
   window.datTrack = (name, params) => {
     original?.(name, params);
     // Let the result screen appear first; the sheet then slides in beneath it.
-    if (name === "match_finish" && !timer) timer = setTimeout(() => { timer = null; show(); }, 1800);
+    if ((name === "round_finish" || name === "match_finish") && !timer) timer = setTimeout(() => { timer = null; show(); }, 1800);
   };
   window.DATInstallPrompt = { platform, show, storeLink };
 })();
