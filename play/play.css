@@ -367,7 +367,9 @@
 }
 .hand-card:first-child { margin-left: 0; }
 .hand-card:disabled { cursor: default; }
-.hand-card:disabled .pcard::after { content: ""; position: absolute; inset: 0; background: rgba(27, 35, 48, 0.45); }
+/* Dim unplayable cards only while it is your turn to play (some card is legal). During bidding and
+   the other players' turns the hand stays bright, as in the Android apps. */
+.hand:has(.is-legal) .hand-card:disabled .pcard::after { content: ""; position: absolute; inset: 0; background: rgba(27, 35, 48, 0.45); }
 .hand-card.is-legal { transform: translateY(-8px); }
 .hand-card.is-legal .pcard { box-shadow: inset 0 0 0 1px #111, 0 0 0 2px var(--gold), 0 8px 18px rgba(0, 0, 0, 0.45); }
 .hand-card.is-legal:hover, .hand-card.is-legal:focus-visible { transform: translateY(-26px); z-index: 20; }
@@ -596,3 +598,11 @@
 .side-promo .daily-teaser .dtz-sub, .side-promo .daily-teaser .dtz-fan { display: none; }
 .side-promo .daily-teaser .dtz-go { padding: 6px 10px; font-size: 12.5px; }
 @media (min-width: 1180px) { .play-daily { display: none; } }
+
+/* "Get the app" button in the game bar, beside the Daily puzzle (added by /play/premium.js) */
+.bar-btn.bar-store { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: #fff; background: #0b0f14; border-color: rgba(242, 193, 78, 0.7); font-weight: 800; text-decoration: none; }
+.bar-btn.bar-store:hover { background: #151b23; border-color: var(--gold); }
+.bar-btn.bar-store svg { width: 18px; height: 18px; flex: none; }
+html:not([data-platform="ios"]) .bar-btn.bar-store-ios { display: none; }
+html[data-platform="ios"] .bar-btn.bar-store-play { display: none; }
+@media (max-width: 760px) { .bar-btn.bar-store { padding: 6px 9px; gap: 5px; } }

@@ -79,3 +79,76 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+// Shared phone fixes for every card game page under /play/ (loaded by each page):
+// 1. A "Get the app" button in the game bar beside the Daily puzzle. The link is copied from the
+//    page's own store buttons, so it always points at the right app; iPhones get the App Store one.
+// 2. On phones the table is sized from the real space left under the game bar, so the whole hand
+//    stays on screen. The CSS budget alone guessed the bar's height, and bars that wrap to two or
+//    three rows (29, Tarneeb, Estimation) pushed the hand below the fold.
+(() => {
+  function storeButtons(actions) {
+    const make = (selector, cls, label, tweak) => {
+      const src = document.querySelector(selector);
+      if (!src) return null;
+      const url = new URL(src.href);
+      tweak(url);
+      const a = document.createElement("a");
+      a.className = `bar-btn bar-store ${cls}`;
+      a.href = url.href;
+      a.rel = "noopener";
+      a.dataset.anyPlatform = "";  // platform hiding is done by the bar-store-* classes
+      a.dataset.placement = "game_bar";
+      a.setAttribute("aria-label", src.getAttribute("aria-label") || label);
+      const icon = src.querySelector("svg");
+      if (icon) a.appendChild(icon.cloneNode(true));
+      const t = document.createElement("span");
+      t.textContent = "Get app";
+      a.appendChild(t);
+      return a;
+    };
+    const play = make('a.store-btn[href^="https://play.google.com/store/apps/details"]', "bar-store-play", "Get it on Google Play",
+      (u) => u.searchParams.set("utm_content", "game_bar"));
+    const ios = make('a.store-btn[href^="https://apps.apple.com/app/"]', "bar-store-ios", "Download on the App Store",
+      (u) => u.searchParams.set("ct", "web_game_bar"));
+    const daily = actions.querySelector(".bar-daily");
+    const after = daily ? daily.nextSibling : actions.firstChild;
+    [play, ios].filter(Boolean).forEach((a) => actions.insertBefore(a, after));
+  }
+
+  function fitTable() {
+    const table = document.querySelector(".play-page .table");
+    const hand = document.querySelector(".play-page .hand");
+    if (!table || !hand) return;
+    const phone = window.matchMedia("(max-width: 760px)");
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      if (!phone.matches) { table.style.removeProperty("height"); return; }
+      // clientHeight is the viewport with the browser's address bar shown, so it does not jump while scrolling.
+      const vh = document.documentElement.clientHeight;
+      const top = table.getBoundingClientRect().top + window.scrollY;
+      const handH = hand.getBoundingClientRect().height + parseFloat(getComputedStyle(hand).marginTop || "0");
+      const free = Math.floor(vh - top - handH - 6);
+      table.style.height = `${Math.max(280, Math.min(480, free))}px`;
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(fit); };
+    fit();
+    window.addEventListener("resize", schedule);
+    phone.addEventListener?.("change", schedule);
+    const bar = document.querySelector(".play-page .game-bar");
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(schedule);
+      [bar, hand, document.querySelector(".promo-strip")].filter(Boolean).forEach((el) => ro.observe(el));
+    }
+  }
+
+  function init() {
+    const actions = document.querySelector(".play-page .game-bar-actions");
+    if (actions && document.querySelector(".play-page .table")) storeButtons(actions);
+    fitTable();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
