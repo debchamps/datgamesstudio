@@ -197,3 +197,38 @@ for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'bray', 'tar
     } finally { dom.window.close(); }
   });
 }
+
+test('gin-rummy: real game play emits engagement, hand results, and match completion', async () => {
+  const game = 'gin-rummy';
+  const { dom, document: d, events } = page(`play/${game}/index.html`, `https://www.datgamesstudio.com/play/${game}/?fast`);
+  const errors = [];
+  dom.window.addEventListener('error', e => errors.push(e.error));
+  try {
+    await loadGame(dom, game);
+    assert.equal(count(events, 'game_start'), 1);
+    // Follow the hint: it highlights the pile, card or button for the next move.
+    for (let i = 0; i < 40000 && !count(events, 'match_finish'); i++) {
+      const next = d.querySelector('[data-overlay] [data-next]');
+      if (next) { next.click(); await delay(); continue; }
+      d.querySelector('[data-hint]').click();
+      const act = [...d.querySelectorAll('.gr-act.is-hint, .gr-pile.is-hint')].find(visible);
+      const card = d.querySelector('.hand-card.is-hint');
+      if (act) act.click();
+      else if (card) { card.click(); d.querySelector(`.hand-card[data-id="${card.dataset.id}"]`)?.click(); }
+      await delay();
+    }
+    assert.deepEqual(errors, []);
+    assert.equal(count(events, 'game_engaged'), 1);
+    assert.ok(count(events, 'round_finish') >= 1);
+    assert.equal(count(events, 'match_finish'), 1);
+    const finish = events.find(e => e.name === 'match_finish');
+    assert.equal(finish.rounds_completed, count(events, 'round_finish'));
+    assert.ok(finish.cards_played > 0);
+    assert.equal(events.find(e => e.name === 'round_finish').round_number, 1);
+    assert.ok(events.every(e => e.game === game));
+    assert.ok(d.querySelector('[data-overlay] a[href*="id=com.datgames.ginrummy"]'), 'match result links to the app');
+    d.querySelector('[data-again]').click();
+    assert.equal(events.findLast(e => e.name === 'game_control').action, 'play_again');
+    assert.equal(events.findLast(e => e.name === 'game_start').action, 'play_again');
+  } finally { dom.window.close(); }
+});
