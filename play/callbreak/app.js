@@ -19,6 +19,14 @@ const el = {
 };
 
 let state = null;
+// Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+const keep = window.DATPlayer?.table({
+  version: 1,
+  read: () => ({ state }),
+  write: (saved) => { state = saved.state; },
+  render: () => render(),
+  label: () => `Deal ${state.gameNumber} of ${state.totalGames} · You ${state.matchScores.SOUTH.toFixed(1)}`,
+});
 let run = 0; // bumps on "new match" so stale timers stop
 let hintCard = null;
 let hintBid = null;
@@ -106,6 +114,7 @@ async function advance() {
   const token = run;
   while (state && token === run) {
     render();
+    keep?.save();
     if (state.phase === "BIDDING") {
       if (state.turn === "SOUTH") {
         setStatus("How many tricks will you win? Pick your call.");
@@ -252,4 +261,5 @@ function newMatch(event) {
 
 document.querySelector("[data-new]").addEventListener("click", newMatch);
 el.hint.addEventListener("click", onHint);
-newMatch();
+if (keep?.resume()) advance();
+else newMatch();

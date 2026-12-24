@@ -42,7 +42,8 @@ Do not expect old unregistered parameters to backfill these reports.
 ## Website event definitions
 
 `assets/analytics.js` owns the shared tracker. All existing tagged pages load it;
-`tools/build_guides.py` also emits that reference when guides are regenerated.
+Do not run `tools/build_guides.py` as it stands: Baloot, Belote and Estimation were added to the
+guide and play hubs by hand, and it would remove them.
 Google Ads and the GA4 bootstrap remain in the page head. Custom events explicitly
 target GA4 so they are not also routed to the Ads tag.
 
@@ -55,7 +56,7 @@ target GA4 so they are not also routed to the Ads tag.
 | `site_click` | Other HTTP(S) links and section anchors |
 | `site_control` | Mobile menu or catalog filter button |
 | `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked (`/play/premium.js`) |
-| `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again` |
+| `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again` and `resume` (a saved match carried on after a reload or on a later visit) |
 | `game_engaged` | First successful human card play in each match |
 | `round_finish` | Round/deal/hand result is shown; includes `round_number` and Result |
 | `match_finish` | Final round completes, even if the visitor never opens the final result screen |
@@ -100,7 +101,7 @@ is visible. It uses Game `all_games`, and Placement `hero_featured` or `play_hub
 Recommendation parameters are `recommendation_region` (the editorial profile),
 `recommendation_source` (`ip`, `cache`, `locale`, `default`, `disabled`),
 `recommendation_set` (three pipe-separated game slugs), and
-`recommendation_version` (`regional-v1`). Country codes and IP addresses are not
+`recommendation_version` (`regional-v2` since Egypt got its own profile, December 24, 2026). Country codes and IP addresses are not
 added as custom recommendation parameters. Existing GA4 automatic collection is
 separate from these custom fields.
 
@@ -123,6 +124,17 @@ The attribution describes the entry into a game, not proof of an install.
 
 Implementation and operations: [regional recommendations](regional-recommendations.md).
 
+## Install attribution (December 24, 2026)
+
+`assets/stores.js` tags store links when they are clicked:
+
+- **Google Play:** the link's `utm_*` values are copied into `referrer`, the only parameter Play
+  hands to the installed app. Installs then appear in each app's own GA4 property with first-user
+  source `website`. Before this date they could not, so do not read earlier zeros as "no installs".
+- **App Store:** a campaign (`ct`) counts only with the account's provider token (`pt`). Create any
+  campaign link in App Store Connect > Analytics > Campaigns, then paste the number after `pt=`
+  into `APPLE_PROVIDER_TOKEN`. Until then iPhone installs from the site are not credited.
+
 ## Verification and release
 
 Tracking changes are local until the website repository is published. No commit
@@ -132,7 +144,6 @@ already live. The pre-existing `app-ads.txt` edit is unrelated to this work.
 ```sh
 npm ci --registry=https://registry.npmjs.org
 npm test
-python3 tools/build_guides.py
 git diff --check
 ```
 

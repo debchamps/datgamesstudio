@@ -51,7 +51,7 @@ function page(options = {}) {
 test('country profiles change hero copy, catalog order and existing play links together', async () => {
   const scenarios = {
     US: ['hearts', 'spades'], IN: ['callbreak', 'twenty-nine'], BD: ['twenty-nine', 'bray'],
-    SA: ['tarneeb', 'hokm'], AE: ['tarneeb', 'hokm'], EG: ['tarneeb', 'hokm'],
+    SA: ['tarneeb', 'hokm'], AE: ['tarneeb', 'hokm'], EG: ['estimation', 'tarneeb'],
     IR: ['hokm', 'tarneeb'], NP: ['callbreak', 'twenty-nine'], GB: ['hearts', 'callbreak'],
   };
   for (const [country, pair] of Object.entries(scenarios)) {
@@ -62,7 +62,7 @@ test('country profiles change hero copy, catalog order and existing play links t
     assert.equal(p.w.DATRecommendationContext.recommendation_source, 'ip');
     assert.equal(p.w.document.querySelector('[data-recommendations]').dataset.recommendationStatus, 'ready');
     assert.deepEqual([...p.w.document.querySelectorAll('.play-tile')].slice(0, 3).map(el => el.getAttribute('href')), featured.map(slug => `/play/${slug}/`));
-    assert.equal(p.w.document.querySelectorAll('.game-card').length, 14);
+    assert.equal(p.w.document.querySelectorAll('.game-card').length, 15);
     assert.equal(p.w.document.querySelectorAll('.play-tile').length, 13);
     assert.deepEqual([...p.w.document.querySelectorAll('[data-regional-screen]')].map(el => el.getAttribute('src')), [pair[1], pair[0], 'snake-uncoil'].map(slug => p.w.DATGameCatalog.games[slug].screen));
     assert.equal(p.events.filter(event => event.name === 'recommendation_view').length, 1);

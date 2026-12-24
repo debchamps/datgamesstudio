@@ -21,6 +21,14 @@ const el = {
 };
 
 let state = null;
+// Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+const keep = window.DATPlayer?.table({
+  version: 1,
+  read: () => ({ state }),
+  write: (saved) => { state = saved.state; },
+  render: () => render(),
+  label: () => `Hand ${state.gameNumber} · Us ${state.teamScores[1]}, Them ${state.teamScores[2]}`,
+});
 let run = 0;
 let hintCard = null;
 let shownTrick = null;
@@ -90,6 +98,7 @@ async function advance() {
   const token = run;
   while (state && token === run) {
     render();
+    keep?.save();
     if (state.phase === "PLAYING") {
       if (state.turn === "SOUTH") {
         setStatus(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays.");
@@ -204,4 +213,5 @@ function newMatch(event) {
 
 $("[data-new]").addEventListener("click", newMatch);
 el.hint.addEventListener("click", onHint);
-newMatch();
+if (keep?.resume()) advance();
+else newMatch();

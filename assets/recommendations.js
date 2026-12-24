@@ -82,7 +82,7 @@
       recommendation_region: region,
       recommendation_source: source,
       recommendation_set: featured.join("|"),
-      recommendation_version: "regional-v1",
+      recommendation_version: "regional-v2",
     };
     window.DATRecommendationContext = Object.freeze(context);
     surface.dataset.recommendationRegion = region;
@@ -97,7 +97,7 @@
     reorder(".play-hub-grid", ".play-hub-card", featured, (node) => node.querySelector(".phc-main").getAttribute("href").split("/")[2]);
     reorder("[data-games]", ".game-card", featured, (node) => {
       const id = node.id.replace("game-", "");
-      return id === "twentynine" ? "twenty-nine" : id === "snakeuncoil" ? "snake-uncoil" : id;
+      return { twentynine: "twenty-nine", snakeuncoil: "snake-uncoil", ginrummy: "gin-rummy" }[id] || id;
     });
     // The phone composition follows the same featured games at every width;
     // lazy images keep it secondary to the immediately playable links.

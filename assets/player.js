@@ -1,0 +1,249 @@
+// Remembers the visitor in this browser: matches in progress, results per game and
+// an optional name. No account and no server: what is stored here stays here.
+// Loaded on every page after analytics.js and stores.js (all deferred, in order).
+//
+// - Game pages keep a match with DATPlayer.table(), see play/callbreak/app.js.
+// - Results need no code per game: every game already reports round_finish and
+//   match_finish through window.datTrack, and this file listens there.
+// - The homepage and play hub show "Continue" in [data-player-home].
+// - /you/ (assets/you.js) shows and edits everything stored here.
+(() => {
+  const PROFILE_KEY = "dat:player:v1";
+  const SAVE_PREFIX = "dat:save:";
+  const SNAKE_KEY = "snake-uncoil-web-v1"; // written by play/snake-uncoil/platform-site.js
+  const DAILY_KEY = "dt:v1"; // written by daily/daily.js
+  const SAVE_DAYS = 60; // older matches are forgotten
+  const DAY = 86400000;
+  const AVATARS = ["🦊", "🐯", "🦉", "🐘", "🦚", "🐬", "🐢", "🦁"];
+
+  // ---------- Storage: optional everywhere, it can be blocked or full ----------
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
+  const remove = (key) => { try { localStorage.removeItem(key); } catch (_) {} };
+  const isObject = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const count = (x) => (Number.isInteger(x) && x > 0 ? x : 0);
+  const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); };
+
+  // ---------- Profile and results ----------
+  function profile() {
+    const p = read(PROFILE_KEY);
+    const out = { name: "", avatar: 0, days: 0, lastDay: 0, games: {} };
+    if (!isObject(p)) return out;
+    if (typeof p.name === "string") out.name = p.name.slice(0, 20);
+    if (AVATARS[p.avatar]) out.avatar = p.avatar;
+    out.days = count(p.days);
+    out.lastDay = count(p.lastDay);
+    if (isObject(p.games)) {
+      for (const [slug, g] of Object.entries(p.games)) {
+        if (isObject(g)) out.games[slug] = { rounds: count(g.rounds), matches: count(g.matches), wins: count(g.wins), at: count(g.at) };
+      }
+    }
+    return out;
+  }
+  function change(edit) {
+    const p = profile();
+    edit(p);
+    return write(PROFILE_KEY, p);
+  }
+  const slug = window.DAT_GAME || "";
+
+  function record(name, params) {
+    if (!slug) return;
+    if (name === "game_start" && ["new_match", "play_again"].includes(params?.action)) remove(SAVE_PREFIX + slug);
+    if (!["game_engaged", "round_finish", "match_finish"].includes(name)) return;
+    change((p) => {
+      const g = p.games[slug] ||= { rounds: 0, matches: 0, wins: 0, at: 0 };
+      g.at = Date.now();
+      if (p.lastDay !== today()) { p.days += 1; p.lastDay = today(); }
+      if (slug === "snake-uncoil") return; // the puzzle keeps its own levels and stars
+      if (name === "round_finish") g.rounds += 1;
+      if (name === "match_finish") { g.matches += 1; if (params?.result === "won") g.wins += 1; }
+    });
+    // A finished round stays in the save until the next one is dealt. Remember that it
+    // was counted, so reloading on the result screen does not count it twice.
+    if (name === "round_finish") {
+      const save = read(SAVE_PREFIX + slug);
+      const meter = window.DATAnalytics?.snapshot?.();
+      if (isObject(save) && meter) write(SAVE_PREFIX + slug, { ...save, meter });
+    }
+    if (name === "match_finish") remove(SAVE_PREFIX + slug);
+  }
+  const track = window.datTrack;
+  window.datTrack = (name, params) => {
+    track?.(name, params);
+    try { record(name, params); } catch (_) { /* remembering must never interrupt a game */ }
+  };
+
+  // ---------- Matches in progress ----------
+  function savedMatch(game) {
+    const s = read(SAVE_PREFIX + game);
+    if (!isObject(s) || !isObject(s.data) || !Number.isFinite(s.at)) return null;
+    return Date.now() - s.at > SAVE_DAYS * DAY ? null : s;
+  }
+
+  /**
+   * Keeps one table's match across visits.
+   *   version  raise it whenever the stored state changes shape; older saves are dropped
+   *   read()   the plain-JSON state to keep        write(data)  put that state back
+   *   render() draw the table                      label()      e.g. "Deal 3 of 5 · You 4.1"
+   * Call save() whenever nothing is mid-animation; call resume() once at start-up.
+   */
+  function table({ version, read: get, write: put, render, label }) {
+    const key = SAVE_PREFIX + slug;
+    return {
+      save() {
+        const meter = window.DATAnalytics?.snapshot?.();
+        // A table nobody has played a card at is not worth coming back to.
+        if (!slug || !meter || meter.finished || !meter.cards) return;
+        try { write(key, { version, at: Date.now(), label: label(), meter, data: get() }); } catch (_) {}
+      },
+      resume() {
+        const s = slug && savedMatch(slug);
+        if (!s || s.version !== version) return false;
+        try {
+          put(s.data);
+          render();
+          label();
+        } catch (_) { // damaged or out of date: start fresh rather than show a broken table
+          remove(key);
+          return false;
+        }
+        window.DATAnalytics?.resumeMatch?.(s.meter);
+        welcomeBack(label());
+        return true;
+      },
+    };
+  }
+
+  // ---------- Pages ----------
+  const css = `
+.seat-note { position: fixed; top: 10px; left: 50%; z-index: 2147482000; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: calc(100% - 20px); padding: 8px 8px 8px 16px; color: #fff; background: #0c3a30; border: 1px solid rgba(242,193,78,.55);
+  border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.4); font: 500 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif; }
+.seat-note b, .seat-note span { display: block; }
+.seat-note b { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 800; }
+.seat-note span { color: rgba(255,255,255,.78); font-size: 13px; }
+.seat-note button { flex: none; min-height: 40px; padding: 0 12px; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.seat-note button:hover, .seat-note button:focus-visible { background: rgba(255,255,255,.22); }
+.pl-home { margin: 22px 0 4px; text-align: left; }
+.pl-home[hidden] { display: none; }
+.pl-hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; color: #fff; font: 800 17px/1.3 "Plus Jakarta Sans", Inter, sans-serif; }
+.pl-hello a { padding: 10px 0; color: #f2c14e; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pl-hello a:hover, .pl-hello a:focus-visible { text-decoration: underline; }
+.pl-row { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pl-row.is-1 { grid-template-columns: minmax(0, 1fr); }
+.pl-seat { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 11px 14px; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; text-decoration: none; }
+.pl-seat:hover, .pl-seat:focus-visible { background: rgba(255,255,255,.18); }
+.pl-seat img { flex: none; width: 44px; height: 44px; border-radius: 11px; }
+.pl-seat span { min-width: 0; flex: 1; }
+.pl-seat strong, .pl-seat small { display: block; }
+.pl-seat strong { font: 800 15px/1.25 "Plus Jakarta Sans", Inter, sans-serif; }
+.pl-seat small { margin-top: 2px; color: rgba(255,255,255,.78); font-size: 13px; line-height: 1.3; }
+.pl-seat em { flex: none; padding: 11px 16px; color: #15120e; background: #f2c14e; border-radius: 11px; font: 800 14px/1 "Plus Jakarta Sans", Inter, sans-serif; }
+.pl-seat.is-main { border-color: rgba(242,193,78,.6); }
+@media (min-width: 761px) and (max-width: 960px) { .site-nav:has(a[href="/you/"]) a[href="/#contact"], .site-nav:has(a[href="/you/"]) a[href="#contact"], .site-nav:has(a[href="/you/"]) a[href="#new"] { display: none; } }
+@media (max-width: 760px) {
+  .pl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pl-row .is-main { grid-column: 1 / -1; }
+  .pl-row .pl-seat:not(.is-main) img { width: 34px; height: 34px; border-radius: 9px; }
+  .pl-row .pl-seat:not(.is-main):last-child:nth-child(2) { grid-column: 1 / -1; }
+}`;
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  // Text only: names and labels come from storage, so they never go through innerHTML.
+  function make(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) node.setAttribute(k, v);
+    node.append(...children.filter((c) => c !== null && c !== undefined));
+    return node;
+  }
+
+  function welcomeBack(label) {
+    document.querySelector(".seat-note")?.remove();
+    const fresh = make("button", { type: "button" }, "Start new");
+    const close = make("button", { type: "button", "aria-label": "Close" }, "×");
+    const note = make("div", { class: "seat-note", role: "status" }, make("div", {}, make("b", {}, "Your seat is still warm"), make("span", {}, label)), fresh, close);
+    fresh.addEventListener("click", () => { note.remove(); document.querySelector("[data-new]")?.click(); });
+    close.addEventListener("click", () => note.remove());
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 9000);
+  }
+
+  function snake() {
+    const s = read(SNAKE_KEY);
+    if (!isObject(s) || !isObject(s.stars)) return null;
+    const stars = Object.values(s.stars).map(count);
+    return stars.length ? { level: count(s.current) || 1, cleared: stars.length, stars: stars.reduce((a, b) => a + b, 0) } : null;
+  }
+
+  function dailyTrick() {
+    const s = read(DAILY_KEY);
+    if (!isObject(s)) return { solved: 0, streak: 0 };
+    const st = isObject(s.streak) ? s.streak : {};
+    return { solved: isObject(s.solved) ? Object.keys(s.solved).length : 0, streak: st.last === today() || st.last === today() - 1 ? count(st.current) : 0 };
+  }
+
+  const matches = (n) => `${n} match${n === 1 ? "" : "es"}`;
+  function resultLine(game, g) {
+    if (game === "snake-uncoil") { const s = snake(); return s ? `${s.cleared} level${s.cleared === 1 ? "" : "s"} cleared · ${s.stars} ★` : "Just started"; }
+    if (g?.matches) return g.wins ? `Won ${g.wins} of ${matches(g.matches)}` : `${matches(g.matches)} played`;
+    return g?.rounds ? `${g.rounds} round${g.rounds === 1 ? "" : "s"} played` : "Just started";
+  }
+
+  /** Games this visitor knows, matches in progress first, then most recent. */
+  function seats() {
+    const catalog = window.DATGameCatalog?.games || {};
+    const p = profile();
+    return Object.keys(catalog).map((game) => {
+      const save = savedMatch(game);
+      const s = game === "snake-uncoil" ? snake() : null;
+      const g = p.games[game];
+      if (!save && !s && !g) return null;
+      return { game, name: catalog[game].name, icon: catalog[game].icon, play: catalog[game].play, waiting: !!save,
+        at: Math.max(save?.at || 0, g?.at || 0), line: save ? String(save.label || "Match in progress").slice(0, 60) : s ? `Level ${s.level} is next` : resultLine(game, g) };
+    }).filter(Boolean).sort((a, b) => b.waiting - a.waiting || b.at - a.at);
+  }
+
+  function seatLink(s, main) {
+    return make("a", { class: `pl-seat${main ? " is-main" : ""}`, href: s.play, "data-placement": "continue", "aria-label": `${s.waiting ? "Continue" : "Play"} ${s.name}, ${s.line}` },
+      make("img", { src: s.icon, alt: "", width: 44, height: 44 }),
+      make("span", {}, make("strong", {}, s.name), make("small", {}, s.line)),
+      main ? make("em", {}, s.waiting ? "Continue" : "Play") : null);
+  }
+
+  function render() {
+    const known = !!(Object.keys(profile().games).length || snake() || dailyTrick().solved);
+    if (!known) return;
+    const nav = document.querySelector("[data-site-nav]");
+    if (nav && !nav.querySelector('a[href="/you/"]')) {
+      nav.insertBefore(make("a", { href: "/you/" }, "My games"), nav.querySelector(".nav-cta"));
+    }
+    const home = document.querySelector("[data-player-home]");
+    const list = home ? seats().slice(0, 3) : [];
+    if (!list.length) return;
+    const { name } = profile();
+    const row = make("div", { class: `pl-row is-${list.length}` }, ...list.map((s, i) => seatLink(s, i === 0)));
+    home.replaceChildren(
+      make("p", { class: "pl-hello" }, make("span", {}, name ? `Welcome back, ${name}` : "Welcome back"), make("a", { href: "/you/", "data-placement": "continue" }, "My games →")),
+      row);
+    home.hidden = false;
+    document.documentElement.classList.add("is-returning");
+  }
+
+  function forget() {
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if ([PROFILE_KEY, SNAKE_KEY, DAILY_KEY].includes(key) || key.startsWith(SAVE_PREFIX)) localStorage.removeItem(key);
+      }
+    } catch (_) {}
+  }
+
+  window.DATPlayer = { AVATARS, profile, change, table, savedMatch, seats, seatLink, resultLine, snake, dailyTrick, forget, make };
+  // Not before DOMContentLoaded: game-catalog.js is also deferred and comes after this file.
+  if (document.readyState === "complete") render();
+  else document.addEventListener("DOMContentLoaded", render);
+  // Coming "back" from a game can show this page from memory, with an old list.
+  window.addEventListener("pageshow", (event) => { if (event.persisted) render(); });
+})();

@@ -11,26 +11,27 @@
     "com.datgames.hokm": "hokm", "com.datgames.baloot": "baloot", "com.datgames.belote": "belote", "com.datgames.estimation": "estimation", "com.datgames.ginrummy": "gin-rummy", id6827570630: "bridge", id6826481395: "snake-uncoil",
     id6816377998: "card-adda", id1607650705: "bray", id1606221936: "callbreak",
     id1620761646: "hearts", id6443504649: "spades", id6785555890: "tarneeb",
-    id6443517269: "whist",
+    id6443517269: "whist", id6841274523: "baloot", id6841275008: "belote",
   };
-  const aliases = { twentynine: "twenty-nine", cardadda: "card-adda", snakeuncoil: "snake-uncoil" };
+  const aliases = { twentynine: "twenty-nine", cardadda: "card-adda", snakeuncoil: "snake-uncoil", ginrummy: "gin-rummy" };
   const normalize = (game) => aliases[game] || game;
   const path = location.pathname;
   const match = path.match(/^\/(play|how-to-play|daily)\/([^/]+)(?:\/|$)/);
   const pageGame = match ? normalize(match[2]) : "";
-  const pageType = path === "/" ? "home" : /^\/daily\//.test(path)
+  const pageType = path === "/" ? "home" : path === "/you/" ? "my_games" : /^\/daily\//.test(path)
     ? (pageGame ? "daily" : "daily_hub") : /^\/play\//.test(path)
     ? (pageGame ? "game" : "play_hub") : /^\/how-to-play\//.test(path)
     ? (pageGame ? "guide" : "guide_hub") : "other";
   window.DAT_GAME = pageType === "game" ? pageGame : "";
 
   const ENTRY_KEY = "dat:recommendation-entry:v1";
-  const REGIONS = ["us", "india", "bangladesh", "middle-east", "iran", "global"];
+  const REGIONS = ["us", "india", "bangladesh", "middle-east", "egypt", "iran", "global"];
   const SOURCES = ["ip", "cache", "locale", "default", "disabled"];
-  const GAME_SLUGS = new Set(["hearts", "spades", "callbreak", "twenty-nine", "bray", "tarneeb", "hokm", "whist", "snake-uncoil"]);
+  const GAME_SLUGS = new Set(["hearts", "spades", "callbreak", "twenty-nine", "bray", "tarneeb", "hokm", "whist", "snake-uncoil",
+    "baloot", "belote", "estimation", "gin-rummy"]);
   function recommendationContext(value) {
     if (!value || !REGIONS.includes(value.recommendation_region) || !SOURCES.includes(value.recommendation_source)
-      || value.recommendation_version !== "regional-v1" || typeof value.recommendation_set !== "string") return {};
+      || value.recommendation_version !== "regional-v2" || typeof value.recommendation_set !== "string") return {};
     const games = value.recommendation_set.split("|");
     if (games.length !== 3 || new Set(games).size !== 3 || games.some(game => !GAME_SLUGS.has(game))) return {};
     return {
@@ -104,6 +105,14 @@
       window.datTrack("round_finish", params);
     },
     finishMatch,
+    // For saved matches (assets/player.js): what this match has already counted.
+    snapshot: () => current && { cards: current.cards, rounds: [...current.rounds], finished: current.finished },
+    // Carry on a match saved on an earlier visit. Its first card counts as
+    // engagement again, because this is a new visit.
+    resumeMatch(meter) {
+      current = { engaged: false, finished: false, cards: Number(meter?.cards) || 0, rounds: new Set(meter?.rounds || []) };
+      window.datTrack("game_start", { action: "resume" });
+    },
   };
 
   function placement(element) {

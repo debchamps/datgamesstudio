@@ -7,6 +7,7 @@ const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
 const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5, note: 5 } : { bid: 800, play: 700, trickHold: 1100, note: 1200 };
 const STORE = { BALOOT: "com.datgames.baloot", BELOTE: "com.datgames.belote" };
+const APPLE = { BALOOT: "6841274523", BELOTE: "6841275008" };
 
 const $ = (sel) => document.querySelector(sel);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,6 +28,14 @@ export function boot(variant) {
   };
 
   let state = null;
+  // Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+  const keep = window.DATPlayer?.table({
+    version: 1,
+    read: () => ({ state, handsPlayed }),
+    write: (saved) => { ({ state, handsPlayed } = saved); },
+    render: () => render(),
+    label: () => `Hand ${state.handNumber} · Us ${state.scores[1]}, Them ${state.scores[2]}`,
+  });
   let run = 0;
   let hintCard = null;
   let hintCall = null;
@@ -194,6 +203,7 @@ export function boot(variant) {
     const token = ++run; // only the newest loop drives the table
     while (state && token === run) {
       render();
+      keep?.save();
       if (bidding()) {
         if (state.turn === "SOUTH") {
           setStatus(state.phase === "CHOOSE_TRUMP" ? "Choose the trump suit." : "Your call. Pass or bid.");
@@ -350,7 +360,7 @@ export function boot(variant) {
           <p><strong>Like it? Get the full game.</strong> ${BALOOT ? "Arabic and English, doubling up to Gahwa, stats and trophies." : "English and French, Coinche mode, stats and trophies."}</p>
           <div class="store-row">
             <a class="store-btn" href="https://play.google.com/store/apps/details?id=${STORE[variant]}&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_${GAME.toLowerCase()}&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-            <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
+            <a class="store-btn" href="https://apps.apple.com/app/id${APPLE[variant]}?ct=web_game_match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
           </div>
         </div>
       </div>`;
@@ -370,5 +380,6 @@ export function boot(variant) {
 
   $("[data-new]").addEventListener("click", newMatch);
   el.hint.addEventListener("click", onHint);
-  newMatch();
+  if (keep?.resume()) advance();
+  else newMatch();
 }

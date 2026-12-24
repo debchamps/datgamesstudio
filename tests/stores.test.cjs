@@ -116,6 +116,21 @@ test('no prompt on iOS for games without an iPhone app', async (t) => {
   dom.window.close();
 });
 
+test('store links carry a Play install referrer once used, and leave the visible tags alone', () => {
+  const { dom, window: w, document: d } = page('index.html', 'https://www.datgamesstudio.com/', 'desktop');
+  const link = d.querySelector('#game-hearts a[href*="play.google.com"]');
+  link.querySelector('span').dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const q = new URL(link.href).searchParams;
+  assert.equal(q.get('id'), 'com.datgames.hearts');
+  assert.equal(q.get('utm_source'), 'website');
+  assert.equal(q.get('referrer'), 'utm_source=website&utm_medium=organic&utm_campaign=homepage&utm_content=hearts');
+  assert.ok(link.href.includes('referrer=utm_source%3Dwebsite%26utm_medium%3Dorganic'));
+  const once = link.href;
+  link.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true }));
+  assert.equal(link.href, once);
+  dom.window.close();
+});
+
 test('every page that loads analytics.js also loads stores.js right after it', () => {
   const html = [];
   const walk = (dir) => {

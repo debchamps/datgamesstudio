@@ -33,6 +33,14 @@ const el = {
 };
 
 let state = null;
+// Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+const keep = window.DATPlayer?.table({
+  version: 1,
+  read: () => ({ state }),
+  write: (saved) => { state = saved.state; mode = state.mode; },
+  render: () => render(),
+  label: () => `Round ${state.round} of ${E.totalRounds(state)} · You ${num(state.scores.SOUTH)}`,
+});
 let run = 0;
 let said = {};        // per-seat speech for the current bidding phase
 let hintAction = null;
@@ -396,6 +404,7 @@ async function advance() {
   const token = ++run;
   while (state && token === run) {
     render();
+    keep?.save();
     if (state.phase === "ROUND_OVER" || state.phase === "GAME_OVER") { showRoundOver(); return; }
     if (inDecision()) {
       if (state.turn === "SOUTH") { setStatus(promptFor()); render(); return; }
@@ -653,4 +662,5 @@ el.hint.addEventListener("click", onHint);
 el.sheet.addEventListener("click", showSheet);
 el.modeBtn.addEventListener("click", showModePicker);
 document.body.dataset.game = "estimation";
-newGame();
+if (keep?.resume()) advance();
+else newGame();

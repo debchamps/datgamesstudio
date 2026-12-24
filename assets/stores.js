@@ -8,6 +8,8 @@
 // 2. On a browser game page, a phone visitor who finishes a round gets a
 //    bottom sheet linking to that game's app, if it exists on their platform.
 //    It is not a redirect and never blocks the result screen.
+// 3. Every store link is tagged when it is used, so installs can be credited to
+//    this site (see "Install attribution" in docs/analytics.md).
 (() => {
   const ua = navigator.userAgent || "";
   // iPadOS reports a Mac user agent; touch points tell them apart.
@@ -53,6 +55,38 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
+
+  // ---------- Install attribution ----------
+  // Google Play passes only the `referrer` parameter on to the installed app; plain
+  // utm_* parameters stop at the listing. Copy ours into it.
+  // Apple credits a campaign (`ct`) only together with the account's provider token.
+  // It is not secret, but only App Store Connect can create it: Analytics > Campaigns >
+  // create a link, then paste the number after "pt=" here.
+  const APPLE_PROVIDER_TOKEN = "";
+  function tagStoreLink(link) {
+    let url;
+    try { url = new URL(link.href); } catch (_) { return; }
+    const q = url.searchParams;
+    if (url.hostname === "play.google.com" && q.has("utm_source") && !q.has("referrer")) {
+      const utm = new URLSearchParams();
+      for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) if (q.has(key)) utm.set(key, q.get(key));
+      q.set("referrer", utm.toString());
+      link.href = url.href;
+    } else if (url.hostname === "apps.apple.com" && APPLE_PROVIDER_TOKEN && url.pathname.includes("/app/") && !q.has("pt")) {
+      q.set("pt", APPLE_PROVIDER_TOKEN);
+      if (!q.has("ct")) q.set("ct", "website");
+      q.set("mt", "8");
+      link.href = url.href;
+    }
+  }
+  // At the moment of use, so links that games add later (result dialogs) are covered too.
+  // contextmenu covers "copy link" and "open in new tab".
+  for (const type of ["click", "auxclick", "contextmenu"]) {
+    document.addEventListener(type, (event) => {
+      const link = event.target instanceof Element && event.target.closest('a[href*="play.google.com"], a[href*="apps.apple.com"]');
+      if (link) tagStoreLink(link);
+    }, { capture: true });
+  }
 
   // ---------- Post-game install prompt ----------
   const page = location.pathname.match(/^\/play\/([^/]+)\/$/);

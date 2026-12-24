@@ -1,5 +1,5 @@
 // One registry for recommendation copy and routes. Asset names intentionally
-// differ from URL slugs for Twenty Nine and Snake Uncoil.
+// differ from URL slugs for Twenty Nine, Gin Rummy and Snake Uncoil.
 (() => {
   const games = {
     hearts: { name: "Hearts", description: "Dodge hearts. Shoot the moon.", asset: "hearts" },
@@ -9,6 +9,10 @@
     bray: { name: "Bray", description: "Hearts-style strategy, Bengali flavour.", asset: "bray" },
     tarneeb: { name: "Tarneeb", description: "Partnership bidding. Your-choice trump.", asset: "tarneeb" },
     hokm: { name: "Hokm", description: "Name the trump. Race to seven tricks.", asset: "hokm" },
+    baloot: { name: "Baloot", description: "Sun or Hokum. First to 152.", asset: "baloot" },
+    belote: { name: "Belote", description: "Take the turned card. Win the last trick.", asset: "belote" },
+    estimation: { name: "Estimation", description: "Say exactly how many you'll take.", asset: "estimation" },
+    "gin-rummy": { name: "Gin Rummy", description: "Meld, knock or go gin.", asset: "ginrummy" },
     whist: { name: "Whist", description: "Pure partnership trick-taking.", asset: "whist" },
     "snake-uncoil": { name: "Snake Uncoil", description: "A change of pace: free every snake.", asset: "snakeuncoil" },
   };
@@ -23,18 +27,20 @@
     india: ["callbreak", "twenty-nine", "snake-uncoil"],
     bangladesh: ["twenty-nine", "bray", "snake-uncoil"],
     "middle-east": ["tarneeb", "hokm", "snake-uncoil"],
+    egypt: ["estimation", "tarneeb", "snake-uncoil"],
     iran: ["hokm", "tarneeb", "snake-uncoil"],
     global: ["hearts", "callbreak", "snake-uncoil"],
   };
   Object.values(profiles).forEach(Object.freeze);
   // Explicit market choices, not a geographic access restriction. Every game
-  // remains available everywhere. Egypt joins the Arabic-speaking profile.
-  const arabicMarkets = new Set(["AE", "BH", "EG", "IQ", "JO", "KW", "LB", "OM", "PS", "QA", "SA", "SY", "YE"]);
+  // remains available everywhere. Egypt has its own profile: Estimation is its game.
+  const arabicMarkets = new Set(["AE", "BH", "IQ", "JO", "KW", "LB", "OM", "PS", "QA", "SA", "SY", "YE"]);
   const regionFor = (country) => {
     if (country === "US") return "us";
     if (country === "IN" || country === "NP") return "india";
     if (country === "BD") return "bangladesh";
     if (country === "IR") return "iran";
+    if (country === "EG") return "egypt";
     return arabicMarkets.has(country) ? "middle-east" : "global";
   };
   window.DATGameCatalog = Object.freeze({ games: Object.freeze(games), profiles: Object.freeze(profiles), regionFor });

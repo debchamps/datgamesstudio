@@ -19,6 +19,7 @@ import json
 import subprocess
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +60,7 @@ def main() -> None:
     ap.add_argument("--to", dest="end", type=int)
     ap.add_argument("--feed", action="store_true", help="also render 1080×1350 post images")
     ap.add_argument("--games", help="comma-separated slugs (default: all)")
+    ap.add_argument("--jobs", type=int, default=4, help="browsers to run at once (default 4)")
     args = ap.parse_args()
     epoch = json.loads((b.DAILY / "data" / "spades" / "index.json").read_text())["epochDay"]
     today = (dt.date.today() - b.EPOCH_DATE).days - epoch + 1
@@ -66,13 +68,17 @@ def main() -> None:
     games = [g for g in b.GAMES if not args.games or g["slug"] in args.games.split(",")]
     httpd, port = serve()
     try:
+        jobs = []
         for g in games:
             for n in range(start, end + 1):
                 base = f"http://127.0.0.1:{port}/daily/{g['slug']}/{n}/"
-                shoot(base + "?og=wide", SIZES["wide"], ROOT / "daily" / "og" / f"{g['slug']}-{n}.jpg")
+                jobs.append((base + "?og=wide", SIZES["wide"], ROOT / "daily" / "og" / f"{g['slug']}-{n}.jpg"))
                 if args.feed:
-                    shoot(base + "?og=feed", SIZES["feed"], ROOT / "social" / "daily" / f"{g['slug']}-{n}-feed.jpg")
-            print(f"{g['slug']}: #{start}–#{end}")
+                    jobs.append((base + "?og=feed", SIZES["feed"], ROOT / "social" / "daily" / f"{g['slug']}-{n}-feed.jpg"))
+        with ThreadPoolExecutor(args.jobs) as pool:
+            for done in [pool.submit(shoot, *job) for job in jobs]:
+                done.result()
+        print(f"{len(jobs)} images: {', '.join(g['slug'] for g in games)} #{start}–#{end}")
     finally:
         httpd.shutdown()
 

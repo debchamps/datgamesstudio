@@ -1,0 +1,18 @@
+# Warns by email (a failed run) when Daily Trick pages or link-preview images are about to run out.
+name: Daily Trick runway
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"   # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_daily_runway.py

@@ -41,6 +41,14 @@ const el = {
 };
 
 let state = null;
+// Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+const keep = window.DATPlayer?.table({
+  version: 1,
+  read: () => ({ state }),
+  write: (saved) => { state = saved.state; },
+  render: () => render(),
+  label: () => `Deal ${state.dealNumber} · You ${state.matchScores.SOUTH} points`,
+});
 let bot = E.createBot();
 let run = 0;
 let selected = []; // cards chosen to pass
@@ -162,6 +170,7 @@ async function advance() {
   const token = run;
   while (state && token === run) {
     render();
+    keep?.save();
     if (state.phase === "PASSING") {
       setStatus(`Select 3 cards to pass ${DIR_TEXT[state.passDirection]}, then tap Pass cards.`);
       return;
@@ -318,4 +327,5 @@ function newMatch(event) {
 $("[data-new]").addEventListener("click", newMatch);
 el.hint.addEventListener("click", onHint);
 el.passBtn.addEventListener("click", confirmPass);
-newMatch();
+if (keep?.resume()) advance();
+else newMatch();

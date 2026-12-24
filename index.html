@@ -14,6 +14,7 @@
     </script>
     <script defer src="/assets/analytics.js?v=3"></script>
     <script defer src="/assets/stores.js?v=1"></script>
+    <script defer src="/assets/player.js?v=1"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DAT Games Studio | Free Card Games &amp; Puzzles for Android and iPhone</title>
@@ -95,6 +96,7 @@
             <a class="hero-pill" href="/daily/" data-placement="hero_pill"><span>New</span> The Daily Trick: a free card puzzle every day →</a>
             <h1 id="hero-title">Classic card games.<br><em>Your next great hand.</em></h1>
             <p class="hero-copy" data-regional-copy>Hearts, Callbreak and a clever puzzle — ready when you are. Play in your browser, or get our apps for Android and iPhone.</p>
+            <div class="pl-home" data-player-home hidden></div>
             <div class="hero-play">
               <p class="hero-play-promise">Free in your browser · No download · No signup</p>
               <div class="hero-game-grid" data-featured-games data-game-set="hearts|callbreak|snake-uncoil" data-placement="hero_featured">
@@ -127,8 +129,8 @@
               </a>
             </div>
             <ul class="hero-trust" aria-label="Studio at a glance">
-              <li><span>11</span> games</li>
-              <li><span>9</span> on iPhone</li>
+              <li><span>15</span> games</li>
+              <li><span>11</span> on iPhone</li>
               <li><span>200K+</span> players</li>
               <li><span>100%</span> offline</li>
             </ul>
@@ -161,6 +163,7 @@
           <a href="#game-baloot"><img src="/assets/img/icons/baloot.png" alt="Baloot" width="64" height="64" loading="lazy"></a>
           <a href="#game-belote"><img src="/assets/img/icons/belote.png" alt="Belote" width="64" height="64" loading="lazy"></a>
           <a href="#game-estimation"><img src="/assets/img/icons/estimation.png" alt="Estimation" width="64" height="64" loading="lazy"></a>
+          <a href="#game-ginrummy"><img src="/assets/img/icons/ginrummy.png" alt="Gin Rummy" width="64" height="64" loading="lazy"></a>
           <a href="#game-cardadda"><img src="/assets/img/icons/cardadda.png" alt="Card Adda" width="64" height="64" loading="lazy"></a>
           <a href="#game-snakeuncoil"><img src="/assets/img/icons/snakeuncoil.png" alt="Snake Uncoil" width="64" height="64" loading="lazy"></a>
         </div>
@@ -319,10 +322,10 @@
           </div>
 
           <div class="filter-bar" role="group" aria-label="Filter games" data-filters>
-            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span>11</span></button>
-            <button type="button" class="chip" data-filter="card" aria-pressed="false">Card games <span>10</span></button>
+            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span>15</span></button>
+            <button type="button" class="chip" data-filter="card" aria-pressed="false">Card games <span>14</span></button>
             <button type="button" class="chip" data-filter="puzzle" aria-pressed="false">Puzzle <span>1</span></button>
-            <button type="button" class="chip" data-filter="ios" aria-pressed="false">On iPhone <span>9</span></button>
+            <button type="button" class="chip" data-filter="ios" aria-pressed="false">On iPhone <span>11</span></button>
           </div>
 
           <div class="games-grid" data-games>
@@ -494,7 +497,7 @@
               </div>
             </article>
 
-            <article class="game-card" id="game-baloot" data-tags="card" style="--accent:#0b6b4a">
+            <article class="game-card" id="game-baloot" data-tags="card ios" style="--accent:#0b6b4a">
               <div class="game-shot"><img src="/assets/img/screens/baloot.webp" alt="Baloot gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
               <div class="game-copy">
                 <div class="game-head">
@@ -507,12 +510,12 @@
                 <a class="rules-link" href="/how-to-play/baloot/">How to play Baloot <span aria-hidden="true">→</span></a>
                 <div class="store-row">
                   <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.baloot&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=baloot" rel="noopener" aria-label="Baloot on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
+                  <a class="store-btn" href="https://apps.apple.com/app/id6841274523" rel="noopener" aria-label="Baloot on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
                 </div>
               </div>
             </article>
 
-            <article class="game-card" id="game-belote" data-tags="card" style="--accent:#1f4fa8">
+            <article class="game-card" id="game-belote" data-tags="card ios" style="--accent:#1f4fa8">
               <div class="game-shot"><img src="/assets/img/screens/belote.webp" alt="Belote gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
               <div class="game-copy">
                 <div class="game-head">
@@ -525,7 +528,7 @@
                 <a class="rules-link" href="/how-to-play/belote/">How to play Belote <span aria-hidden="true">→</span></a>
                 <div class="store-row">
                   <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.belote&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=belote" rel="noopener" aria-label="Belote on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
+                  <a class="store-btn" href="https://apps.apple.com/app/id6841275008" rel="noopener" aria-label="Belote on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
                 </div>
               </div>
             </article>
@@ -543,6 +546,24 @@
                 <a class="rules-link" href="/how-to-play/estimation/">How to play Estimation <span aria-hidden="true">→</span></a>
                 <div class="store-row">
                   <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.estimation&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=estimation" rel="noopener" aria-label="Estimation on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
+                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
+                </div>
+              </div>
+            </article>
+
+            <article class="game-card" id="game-ginrummy" data-tags="card" style="--accent:#1a7a45">
+              <div class="game-shot"><img src="/assets/img/screens/ginrummy.webp" alt="Gin Rummy gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
+              <div class="game-copy">
+                <div class="game-head">
+                  <img class="game-icon" src="/assets/img/icons/ginrummy.png" alt="" width="56" height="56" loading="lazy">
+                  <div><p class="game-type">Two-player classic</p><h3>Gin Rummy</h3></div>
+                </div>
+                <p>Meld sets and runs, knock at 10 or go for gin. Five difficulty levels, daily puzzles, stats and offline play.</p>
+                <ul class="tag-list" aria-label="Gin Rummy features"><li>2 players</li><li>Daily puzzles</li><li>Offline AI</li></ul>
+                <a class="play-card-btn" href="/play/gin-rummy/"><span aria-hidden="true">▶</span> Play Gin Rummy free in your browser</a>
+                <a class="rules-link" href="/play/gin-rummy/#rules">How to play Gin Rummy <span aria-hidden="true">→</span></a>
+                <div class="store-row">
+                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.ginrummy&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=ginrummy" rel="noopener" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
                   <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
                 </div>
               </div>
@@ -641,7 +662,7 @@
               <span><small>Download on the</small><strong>App Store</strong></span>
             </a>
           </div>
-          <p class="cta-note">9 of our 11 games are on iPhone — 29 and Hokm are coming soon.</p>
+          <p class="cta-note">11 of our 15 games are on iPhone. 29, Hokm, Estimation and Gin Rummy are coming soon.</p>
         </div>
       </section>
 

@@ -30,6 +30,14 @@ const el = {
 };
 
 let state = null;
+// Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
+const keep = window.DATPlayer?.table({
+  version: 1,
+  read: () => ({ state }),
+  write: (saved) => { state = saved.state; mode = state.mode; lastScores = state.scores.slice(); },
+  render: () => render(),
+  label: () => `Hand ${state.handNumber} · You ${state.scores[ME]}, Nadia ${state.scores[BOT]}`,
+});
 let run = 0;          // bumps on every new match so stale async turns stop
 let busy = false;     // a move is animating
 let selected = null;  // id of the card you picked to discard
@@ -367,6 +375,7 @@ async function perform(seat, move, token) {
 async function advance() {
   const token = run;
   while (state && token === run) {
+    keep?.save();
     if (state.phase === "HAND_OVER" || state.phase === "MATCH_OVER") {
       render();
       await sleep(FAST ? 5 : 900);
@@ -656,6 +665,7 @@ if ("ResizeObserver" in window) {
   [$(".game-bar"), $(".promo-strip")].filter(Boolean).forEach((n) => ro.observe(n));
 }
 window.GinDebug = { get state() { return state; }, get busy() { return busy; }, E };
-newMatch();
+if (keep?.resume()) advance();
+else newMatch();
 fitTable();
 fitHand(el.hand.childElementCount);

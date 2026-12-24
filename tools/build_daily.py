@@ -6,7 +6,7 @@ Puzzle data comes from the app's puzzle forge (AndroidGames/puzzle-shared, `web`
 which writes daily/data/<game>/<n>.json. This script adds daily/data/<game>/meta.json for the
 hub and writes the HTML. Social images: tools/render_daily_images.py.
 
-    python3 tools/build_daily.py              # permalinks through today + 30
+    python3 tools/build_daily.py              # permalinks for every puzzle we have data for
     python3 tools/build_daily.py --through 60
 """
 from __future__ import annotations
@@ -122,6 +122,8 @@ def head(title: str, description: str, url: str, image: str, wide_image: bool) -
       }}
     </script>
     <script defer src="/assets/analytics.js?v=3"></script>
+    <script defer src="/assets/stores.js?v=1"></script>
+    <script defer src="/assets/player.js?v=1"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{esc(title)}</title>
@@ -314,7 +316,7 @@ def hub_page(epoch: int, count: int) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--through", type=int, help="last permalink number (default: today + 30)")
+    ap.add_argument("--through", type=int, help="last permalink number (default: the last puzzle in the data, or today + 30 if later)")
     args = ap.parse_args()
     epoch = count = None
     metas: dict[str, list] = {}
@@ -323,7 +325,7 @@ def main() -> None:
         epoch, count = e, c
         metas[g["key"]] = json.loads((DAILY / "data" / g["data"] / "meta.json").read_text())["puzzles"]
     today_number = (dt.date.today() - EPOCH_DATE).days - epoch + 1
-    through = args.through or today_number + 30
+    through = args.through or max(count, today_number + 30)
     (DAILY / "index.html").write_text(hub_page(epoch, count))
     pages = 1
     for g in GAMES:

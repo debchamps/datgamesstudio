@@ -12,7 +12,8 @@ Individual game URLs never redirect or change games based on location.
 | US | Hearts, Spades, Snake Uncoil |
 | IN, NP | Callbreak, 29, Snake Uncoil |
 | BD | 29, Bray, Snake Uncoil |
-| AE, BH, EG, IQ, JO, KW, LB, OM, PS, QA, SA, SY, YE | Tarneeb, Hokm, Snake Uncoil |
+| EG | Estimation, Tarneeb, Snake Uncoil |
+| AE, BH, IQ, JO, KW, LB, OM, PS, QA, SA, SY, YE | Tarneeb, Hokm, Snake Uncoil |
 | IR | Hokm, Tarneeb, Snake Uncoil |
 | Other or unknown | Hearts, Callbreak, Snake Uncoil |
 
