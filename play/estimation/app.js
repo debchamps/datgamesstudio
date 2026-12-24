@@ -1,5 +1,7 @@
 // Browser Egyptian Estimation: you (South) against three computer players.
 import * as E from "./engine.js";
+import * as Rules from "./deal.js";
+import { openDeal } from "../deal.js";
 
 const NAMES = { SOUTH: "You", EAST: "Nadia", NORTH: "Faisal", WEST: "Omar" };
 const VIEW = ["SOUTH", "EAST", "NORTH", "WEST"]; // display order, starting with you
@@ -32,6 +34,7 @@ const el = {
   seats: Object.fromEntries(E.SEATS.map((s) => [s, $(`[data-seat="${s}"]`)])),
 };
 
+const deal = openDeal(Rules); // today's deal, or null for a normal match
 let state = null;
 // Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
 const keep = window.DATPlayer?.table({
@@ -40,6 +43,7 @@ const keep = window.DATPlayer?.table({
   write: (saved) => { state = saved.state; mode = state.mode; },
   render: () => render(),
   label: () => `Round ${state.round} of ${E.totalRounds(state)} · You ${num(state.scores.SOUTH)}`,
+  ...deal?.keep,
 });
 let run = 0;
 let said = {};        // per-seat speech for the current bidding phase
@@ -405,7 +409,7 @@ async function advance() {
   while (state && token === run) {
     render();
     keep?.save();
-    if (state.phase === "ROUND_OVER" || state.phase === "GAME_OVER") { showRoundOver(); return; }
+    if (state.phase === "ROUND_OVER" || state.phase === "GAME_OVER") { if (deal) deal.finish(state); else showRoundOver(); return; }
     if (inDecision()) {
       if (state.turn === "SOUTH") { setStatus(promptFor()); render(); return; }
       el.seats[state.turn].classList.add("is-turn");
@@ -637,7 +641,7 @@ function confetti() {
 }
 
 function newGame(event) {
-  window.DATAnalytics?.startMatch(event);
+  if (!deal) window.DATAnalytics?.startMatch(event);
   run++;
   closeDialog();
   said = {};
@@ -646,7 +650,7 @@ function newGame(event) {
   sel = { n: null, strain: null };
   dealtRound = 0;
   lastPlaque = "";
-  state = E.newGame(mode);
+  state = deal ? deal.begin() : E.newGame(mode);
   advance();
 }
 
@@ -655,5 +659,7 @@ el.hint.addEventListener("click", onHint);
 el.sheet.addEventListener("click", showSheet);
 el.modeBtn.addEventListener("click", showModePicker);
 document.body.dataset.game = "estimation";
-if (keep?.resume()) advance();
-else newGame();
+if (!deal?.already()) {
+  if (keep?.resume()) advance();
+  else newGame();
+}

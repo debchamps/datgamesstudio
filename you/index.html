@@ -12,9 +12,10 @@
         gtag('config', 'G-677P55P83T');
       }
     </script>
-    <script defer src="/assets/analytics.js?v=3"></script>
-    <script defer src="/assets/stores.js?v=1"></script>
-    <script defer src="/assets/player.js?v=1"></script>
+    <script defer src="/assets/analytics.js?v=4"></script>
+    <script defer src="/assets/stores.js?v=2"></script>
+    <script defer src="/assets/player.js?v=2"></script>
+    <script defer src="/assets/today.js?v=1"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My games | DAT Games</title>
@@ -29,8 +30,8 @@
     <link rel="stylesheet" href="/assets/styles.css?v=8">
     <script defer src="/assets/main.js"></script>
     <script defer src="/assets/game-catalog.js?v=1"></script>
-    <script defer src="/assets/you.js?v=1"></script>
-    <link rel="stylesheet" href="/you/you.css?v=1">
+    <script defer src="/assets/you.js?v=2"></script>
+    <link rel="stylesheet" href="/you/you.css?v=2">
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -72,6 +73,8 @@
           <label><span>Your name</span><input type="text" maxlength="20" autocomplete="nickname" placeholder="Add a name" data-you-name></label>
         </section>
         <dl class="you-tiles" data-you-tiles hidden></dl>
+        <div class="you-today" data-today="cards"></div>
+        <section class="you-passport" id="passport" aria-labelledby="you-pass"><h2 id="you-pass">Your passport <small data-passport-count></small></h2><p>Win a match at a table, or beat the house at its deal of the day, to collect its stamp.</p><div data-passport></div></section>
         <section aria-labelledby="you-wait" data-you-waiting hidden><h2 id="you-wait">Waiting for you</h2><div class="you-list" data-list></div></section>
         <section aria-labelledby="you-played" data-you-played hidden><h2 id="you-played">Your results</h2><div class="you-list" data-list></div></section>
         <section aria-labelledby="you-new" data-you-new hidden><h2 id="you-new">Try next</h2><div class="you-list" data-list></div></section>

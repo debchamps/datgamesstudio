@@ -1,4 +1,6 @@
 import * as E from "./engine.js";
+import * as Rules from "./deal.js";
+import { openDeal } from "../deal.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -18,6 +20,7 @@ const el = {
   seats: Object.fromEntries(E.SEATS.map((s) => [s, $(`[data-seat="${s}"]`)])),
 };
 
+const deal = openDeal(Rules); // today's deal, or null for a normal match
 let state = null;
 // Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
 const keep = window.DATPlayer?.table({
@@ -26,6 +29,7 @@ const keep = window.DATPlayer?.table({
   write: (saved) => { state = saved.state; },
   render: () => render(),
   label: () => `Deal ${state.gameNumber} of ${state.totalGames} · You ${state.matchScores.SOUTH.toFixed(1)}`,
+  ...deal?.keep,
 });
 let run = 0; // bumps on "new match" so stale timers stop
 let hintCard = null;
@@ -133,8 +137,11 @@ async function advance() {
       setStatus(`${NAMES[state.turn]} is thinking…`);
       await sleep(SPEED.play);
       if (token !== run) return;
-      await playCard(state.turn, E.chooseCard(state, state.turn), token);
+      await playCard(state.turn, E.chooseCard(state, state.turn, deal?.luck(state)), token);
       if (token !== run) return;
+    } else if (deal) {
+      deal.finish(state);
+      return;
     } else if (state.phase === "ROUND_OVER") {
       showRoundOver();
       return;
@@ -243,16 +250,18 @@ function showMatchOver() {
 }
 
 function newMatch(event) {
-  window.DATAnalytics?.startMatch(event);
+  if (!deal) window.DATAnalytics?.startMatch(event);
   run++;
   el.overlay.hidden = true;
   el.bidButtons.replaceChildren();
   hintBid = hintCard = shownTrick = null;
-  state = E.startGame(E.SEATS[Math.floor(Math.random() * 4)]);
+  state = deal ? deal.begin() : E.startGame(E.SEATS[Math.floor(Math.random() * 4)]);
   advance();
 }
 
 document.querySelector("[data-new]").addEventListener("click", newMatch);
 el.hint.addEventListener("click", onHint);
-if (keep?.resume()) advance();
-else newMatch();
+if (!deal?.already()) {
+  if (keep?.resume()) advance();
+  else newMatch();
+}

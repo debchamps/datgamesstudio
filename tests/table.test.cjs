@@ -187,6 +187,10 @@ test('the result card gets faces, and at match over a way to other games', async
   assert.equal(d.querySelectorAll('.result .who-face').length, 2);
   assert.equal(d.querySelector('.res-other'), null);
   await result('data-again');
-  assert.equal(d.querySelector('.res-other').getAttribute('href'), '/play/');
+  assert.equal(d.querySelector('.res-other').getAttribute('href'), '?deal=today', 'today\'s deal while it is open');
   dom.window.close();
+  const plain = await open('hearts');
+  await plain.result('data-again');
+  assert.equal(plain.d.querySelector('.res-other').getAttribute('href'), '/play/');
+  plain.dom.window.close();
 });

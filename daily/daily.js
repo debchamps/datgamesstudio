@@ -479,6 +479,8 @@ class Puzzle {
       ${g.play && !pitch.web ? `<p class="dt-next" data-placement="daily_result"><a href="${g.play}">Or play a full match in your browser</a></p>` : ""}
       <p class="dt-next">Next Daily Trick in <b data-countdown>${untilMidnight()}</b></p>`);
     $("[data-keycard]", this.overlay).replaceWith(cardEl(p.key));
+    const news = window.DATToday?.news(); // a goal of the day done, maybe the day stamped
+    if (news) $(".dt-actions", this.overlay).before(news);
     $("[data-share]", this.overlay).addEventListener("click", () => this.share());
     $("[data-wa]", this.overlay).addEventListener("click", () => track("puzzle_share", { game: g.slug, puzzle_number: this.n, action: "whatsapp" }));
   }

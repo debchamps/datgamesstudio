@@ -56,11 +56,16 @@ target GA4 so they are not also routed to the Ads tag.
 | `site_click` | Other HTTP(S) links and section anchors |
 | `site_control` | Mobile menu or catalog filter button |
 | `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked and `rules`, `fast_on`, `fast_off` from the table menu (`/play/table.js`) |
-| `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again` and `resume` (a saved match carried on after a reload or on a later visit) |
+| `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again`, `resume` (a saved match carried on after a reload or on a later visit) and `deal` (today's deal) |
 | `game_engaged` | First successful human card play in each match |
 | `round_finish` | Round/deal/hand result is shown; includes `round_number` and Result |
 | `match_finish` | Final round completes, even if the visitor never opens the final result screen |
 | `match_restart` | An engaged, unfinished match is replaced by a new match |
+| `deal_finish` | Today's deal played to the end, first time only. Result is `beat`, `level` or `lost` against the house; Action is `friend` when it came from a shared link with a score, else `own`. Deals send no `round_finish` or `match_finish` |
+| `deal_share` | A deal result was shared; Action is `native` (phone share sheet) or `copy`. Visits from these links arrive with `utm_campaign=todays_deal` |
+| `goal_done` | One of the three goals of the day was reached; Action is `deal`, `trick` or `round`. Each once a day per browser |
+| `day_stamped` | All three goals done; `streak` is the number of days in a row (custom metric not registered) |
+| `passport_stamp` | First match won at a table, or first time the house is beaten there; Game names the table |
 | `install_prompt` | An app offer on a game page (`/assets/stores.js`); Action is `shown` or `dismiss`, Placement names the moment (below), Store is `google_play`, `app_store`, `home_screen` or `qr`. Its buttons report `store_click` with the same Placement |
 
 `game_start` includes automatically dealt games, so use **game_engaged** to answer
@@ -217,6 +222,7 @@ page's own store buttons, the reason from `data-reason` on `.side-promo`. Until 
 | `offer_second_result` | Second round result of a visit |
 | `offer_return` | First round result of someone who has played on another day |
 | `offer_match_win`, `offer_match_end` | Every finished match |
+| `offer_deal` | The result of today's deal |
 | `offer_qr` | A phone that opened the game from a desktop page's QR code |
 
 The two round offers show at most once per session and are snoozed 7 days after "Not now"

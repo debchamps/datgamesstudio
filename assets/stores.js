@@ -129,7 +129,7 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
     if (name === "round_finish") results += 1;
   };
 
-  // moment: "round", "match_win" or "match_end". Returns the offer to show, or null.
+  // moment: "round", "match_win", "match_end" or "deal" (today's deal, play/deal.js). Returns the offer to show, or null.
   function card(moment) {
     let offer = moment;
     if (moment === "round") {
@@ -140,7 +140,7 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
     }
     const name = appName();
     // One true reason, written on the game's own page.
-    const reason = (moment.startsWith("match") && panel()?.dataset.reason) || "Play anywhere, even offline.";
+    const reason = (moment !== "round" && panel()?.dataset.reason) || "Play anywhere, even offline.";
     const box = make("aside", { class: "app-offer", "data-placement": `offer_${offer}`, "aria-label": `Get the ${name} app` });
     let store = "qr";
     if (platform === "desktop") {

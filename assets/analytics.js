@@ -86,7 +86,7 @@
       if (current && !current.finished && current.engaged) {
         window.datTrack("match_restart", summary());
       }
-      const action = !event ? "auto_start" : event.currentTarget?.hasAttribute("data-again") ? "play_again" : "new_match";
+      const action = typeof event === "string" ? event : !event ? "auto_start" : event.currentTarget?.hasAttribute("data-again") ? "play_again" : "new_match";
       current = { engaged: false, finished: false, cards: 0, rounds: new Set() };
       window.datTrack("game_start", { action });
     },

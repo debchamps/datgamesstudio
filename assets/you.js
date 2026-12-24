@@ -60,6 +60,7 @@
     forget.classList.remove("is-sure");
     P.forget();
     render();
+    window.DATToday?.render();
     $(".you-page h1").scrollIntoView?.();
   });
   // A match may have moved on in another tab, or before coming "back" to this page.

@@ -1,4 +1,6 @@
 import * as E from "./engine.js";
+import * as Rules from "./deal.js";
+import { openDeal } from "../deal.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -23,6 +25,7 @@ const el = {
   seats: Object.fromEntries(E.SEATS.map((s) => [s, $(`[data-seat="${s}"]`)])),
 };
 
+const deal = openDeal(Rules); // today's deal, or null for a normal match
 let state = null;
 // Keeps the match for the next visit (assets/player.js). Raise version if the state changes shape.
 const keep = window.DATPlayer?.table({
@@ -31,6 +34,7 @@ const keep = window.DATPlayer?.table({
   write: (saved) => { state = saved.state; },
   render: () => render(),
   label: () => `Hand ${state.handNumber} · Us ${state.teamScores[1]}, Them ${state.teamScores[2]}`,
+  ...deal?.keep,
 });
 let run = 0;
 let hintCard = null;
@@ -150,7 +154,8 @@ async function advance() {
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
-      showRoundOver();
+      if (deal) deal.finish(state);
+      else showRoundOver();
       return;
     }
   }
@@ -246,12 +251,16 @@ function showMatchOver() {
 }
 
 async function newMatch(event) {
-  window.DATAnalytics?.startMatch(event);
+  if (!deal) window.DATAnalytics?.startMatch(event);
   run++;
   const token = run;
   el.overlay.hidden = true;
   hintCard = hintTrump = null;
   shownTrick = null;
+  if (deal) { // you are the Hâkem, so there is no draw
+    state = deal.begin();
+    return advance();
+  }
   const draw = E.drawFirstHakem();
   state = E.startGame(draw.hakem);
   render();
@@ -264,5 +273,7 @@ async function newMatch(event) {
 
 $("[data-new]").addEventListener("click", newMatch);
 el.hint.addEventListener("click", onHint);
-if (keep?.resume()) advance();
-else newMatch();
+if (!deal?.already()) {
+  if (keep?.resume()) advance();
+  else newMatch();
+}

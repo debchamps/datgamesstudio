@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DAILY = ROOT / "daily"
 SITE = "https://www.datgamesstudio.com"
-VERSION = "1"
+VERSION = "2"
 
 # The order is the hub's order. `data` is the forge's game id; `slug` the URL.
 GAMES: list[dict] = [
@@ -121,9 +121,10 @@ def head(title: str, description: str, url: str, image: str, wide_image: bool) -
         gtag('config', 'G-677P55P83T');
       }}
     </script>
-    <script defer src="/assets/analytics.js?v=3"></script>
-    <script defer src="/assets/stores.js?v=1"></script>
-    <script defer src="/assets/player.js?v=1"></script>
+    <script defer src="/assets/analytics.js?v=4"></script>
+    <script defer src="/assets/stores.js?v=2"></script>
+    <script defer src="/assets/player.js?v=2"></script>
+    <script defer src="/assets/today.js?v=1"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{esc(title)}</title>
@@ -298,6 +299,7 @@ def hub_page(epoch: int, count: int) -> str:
         <div class="dt-grid" data-hub data-placement="hub_tile">
 {tiles}
         </div>
+        <div class="dt-goals" data-today="cards"></div>
         <section class="dt-how" aria-label="How it works">
           <div><b>All cards face up</b><p>You see every hand. No luck, no hidden cards: just the one play that works.</p></div>
           <div><b>Best defence</b><p>The other players always play their strongest card, so a wrong first card always gets punished.</p></div>

@@ -5,6 +5,8 @@
 // - Game pages keep a match with DATPlayer.table(), see play/callbreak/app.js.
 // - Results need no code per game: every game already reports round_finish and
 //   match_finish through window.datTrack, and this file listens there.
+// - Three goals a day, the stamp for finishing them and the passport are counted here
+//   and drawn by assets/today.js. Today's deal reports through finishDeal(), see play/deal.js.
 // - The homepage and play hub show "Continue" in [data-player-home].
 // - /you/ (assets/you.js) shows and edits everything stored here.
 (() => {
@@ -14,6 +16,8 @@
   const DAILY_KEY = "dt:v1"; // written by daily/daily.js
   const SAVE_DAYS = 60; // older matches are forgotten
   const DAY = 86400000;
+  const DEALS = { callbreak: "Callbreak", hokm: "Hokm", "twenty-nine": "29", estimation: "Estimation" }; // games with a deal of the day
+  const GOALS = ["deal", "trick", "round"];
   const AVATARS = ["🦊", "🐯", "🦉", "🐘", "🦚", "🐬", "🐢", "🦁"];
 
   // ---------- Storage: optional everywhere, it can be blocked or full ----------
@@ -27,7 +31,7 @@
   // ---------- Profile and results ----------
   function profile() {
     const p = read(PROFILE_KEY);
-    const out = { name: "", avatar: 0, days: 0, lastDay: 0, games: {} };
+    const out = { name: "", avatar: 0, days: 0, lastDay: 0, games: {}, deals: {}, today: { day: today(), done: [] }, stamps: [] };
     if (!isObject(p)) return out;
     if (typeof p.name === "string") out.name = p.name.slice(0, 20);
     if (AVATARS[p.avatar]) out.avatar = p.avatar;
@@ -35,9 +39,16 @@
     out.lastDay = count(p.lastDay);
     if (isObject(p.games)) {
       for (const [slug, g] of Object.entries(p.games)) {
-        if (isObject(g)) out.games[slug] = { rounds: count(g.rounds), matches: count(g.matches), wins: count(g.wins), at: count(g.at) };
+        if (isObject(g)) out.games[slug] = { rounds: count(g.rounds), matches: count(g.matches), wins: count(g.wins), beats: count(g.beats), at: count(g.at) };
       }
     }
+    for (const game of Object.keys(DEALS)) {
+      const list = isObject(p.deals) && Array.isArray(p.deals[game]) ? p.deals[game] : [];
+      out.deals[game] = list.filter((d) => isObject(d) && count(d.day) && Number.isFinite(d.me)).slice(-10)
+        .map((d) => ({ day: d.day, me: d.me, beat: d.beat === true, line: String(d.line || "").slice(0, 40) }));
+    }
+    if (isObject(p.today) && p.today.day === out.today.day && Array.isArray(p.today.done)) out.today.done = GOALS.filter((g) => p.today.done.includes(g));
+    if (Array.isArray(p.stamps)) out.stamps = [...new Set(p.stamps.filter(count))].sort((a, b) => a - b).slice(-400);
     return out;
   }
   function change(edit) {
@@ -46,19 +57,88 @@
     return write(PROFILE_KEY, p);
   }
   const slug = window.DAT_GAME || "";
+  const gameOf = (p) => (p.games[slug] ||= { rounds: 0, matches: 0, wins: 0, beats: 0, at: 0 });
+  function seen(p) {
+    gameOf(p).at = Date.now();
+    if (p.lastDay !== today()) { p.days += 1; p.lastDay = today(); }
+  }
+
+  // ---------- Goals, stamps, passport ----------
+  const won = (g) => !!(g?.wins || g?.beats);
+  const news = []; // what this page visit has just earned; the result card takes it
+  function reach(goal) {
+    let stamped = false;
+    let fresh = false;
+    change((p) => {
+      if (p.today.done.includes(goal)) return;
+      fresh = true;
+      p.today.done.push(goal);
+      if (p.today.done.length < GOALS.length || p.stamps.includes(p.today.day)) return;
+      stamped = true;
+      p.stamps.push(p.today.day);
+    });
+    if (!fresh) return;
+    news.push({ kind: "goal", goal });
+    track?.("goal_done", { action: goal });
+    if (!stamped) return;
+    news.push({ kind: "day" });
+    track?.("day_stamped", { streak: streak() });
+  }
+  function firstWin(before) {
+    if (before) return;
+    news.push({ kind: "table", game: slug });
+    track?.("passport_stamp");
+  }
+  /** Stamped days in a row. One missed day in any seven is forgiven; today is not missed until it ends. */
+  function streak(p = profile(), now = today()) {
+    const days = new Set(p.stamps);
+    let n = 0;
+    let missed = Infinity;
+    for (let d = days.has(now) ? now : now - 1; ; d--) {
+      if (days.has(d)) n += 1;
+      else if (missed - d < 7 || !days.has(d - 1)) return n;
+      else missed = d;
+    }
+  }
+  /** Every table in the catalog, and whether its passport stamp is earned: one match won, or the house beaten once. */
+  function passport() {
+    const p = profile();
+    return Object.entries(window.DATGameCatalog?.games || {}).map(([game, g]) => ({ game, name: g.name, icon: g.icon, play: g.play, won: game === "snake-uncoil" ? !!snake()?.cleared : won(p.games[game]) }));
+  }
+  const deal = (game, day = today()) => profile().deals[game]?.find((d) => d.day === day) || null;
+  /** Today's deal is over. Only the first result for a day's cards counts. */
+  function finishDeal(day, { me, beat, line }) {
+    remove(`${SAVE_PREFIX}${slug}:deal`);
+    if (deal(slug, day)) return;
+    let had = true;
+    change((p) => {
+      seen(p);
+      const g = gameOf(p);
+      had = won(g);
+      g.rounds += 1;
+      if (beat) g.beats += 1;
+      p.deals[slug].push({ day, me, beat, line });
+    });
+    if (beat) firstWin(had);
+    if (beat && day === today()) reach("deal");
+  }
 
   function record(name, params) {
+    if (name === "puzzle_solve" && params?.first_solve) reach("trick");
     if (!slug) return;
     if (name === "game_start" && ["new_match", "play_again"].includes(params?.action)) remove(SAVE_PREFIX + slug);
     if (!["game_engaged", "round_finish", "match_finish"].includes(name)) return;
+    let had = true;
     change((p) => {
-      const g = p.games[slug] ||= { rounds: 0, matches: 0, wins: 0, at: 0 };
-      g.at = Date.now();
-      if (p.lastDay !== today()) { p.days += 1; p.lastDay = today(); }
+      seen(p);
       if (slug === "snake-uncoil") return; // the puzzle keeps its own levels and stars
+      const g = gameOf(p);
+      had = won(g);
       if (name === "round_finish") g.rounds += 1;
       if (name === "match_finish") { g.matches += 1; if (params?.result === "won") g.wins += 1; }
     });
+    if (name === "match_finish" && params?.result === "won") firstWin(had);
+    if (name === "round_finish" || (name === "match_finish" && slug === "snake-uncoil")) reach("round");
     // A finished round stays in the save until the next one is dealt. Remember that it
     // was counted, so reloading on the result screen does not count it twice.
     if (name === "round_finish") {
@@ -75,7 +155,7 @@
   };
 
   // ---------- Matches in progress ----------
-  function savedMatch(game) {
+  function savedMatch(game) { // or "callbreak:deal" for a deal of the day
     const s = read(SAVE_PREFIX + game);
     if (!isObject(s) || !isObject(s.data) || !Number.isFinite(s.at)) return null;
     return Date.now() - s.at > SAVE_DAYS * DAY ? null : s;
@@ -86,10 +166,12 @@
    *   version  raise it whenever the stored state changes shape; older saves are dropped
    *   read()   the plain-JSON state to keep        write(data)  put that state back
    *   render() draw the table                      label()      e.g. "Deal 3 of 5 · You 4.1"
+   *   slot     "deal" keeps today's deal apart from the match in progress
    * Call save() whenever nothing is mid-animation; call resume() once at start-up.
    */
-  function table({ version, read: get, write: put, render, label }) {
-    const key = SAVE_PREFIX + slug;
+  function table({ version, read: get, write: put, render, label, slot }) {
+    const seat = slot ? `${slug}:${slot}` : slug;
+    const key = SAVE_PREFIX + seat;
     return {
       save() {
         const meter = window.DATAnalytics?.snapshot?.();
@@ -98,7 +180,7 @@
         try { write(key, { version, at: Date.now(), label: label(), meter, data: get() }); } catch (_) {}
       },
       resume() {
-        const s = slug && savedMatch(slug);
+        const s = slug && savedMatch(seat);
         if (!s || s.version !== version) return false;
         try {
           put(s.data);
@@ -109,7 +191,7 @@
           return false;
         }
         window.DATAnalytics?.resumeMatch?.(s.meter);
-        welcomeBack(label());
+        if (!slot) welcomeBack(label());
         return true;
       },
     };
@@ -189,6 +271,7 @@
   function resultLine(game, g) {
     if (game === "snake-uncoil") { const s = snake(); return s ? `${s.cleared} level${s.cleared === 1 ? "" : "s"} cleared · ${s.stars} ★` : "Just started"; }
     if (g?.matches) return g.wins ? `Won ${g.wins} of ${matches(g.matches)}` : `${matches(g.matches)} played`;
+    if (g?.beats) return `Beat the house ${g.beats === 1 ? "once" : `${g.beats} times`}`;
     return g?.rounds ? `${g.rounds} round${g.rounds === 1 ? "" : "s"} played` : "Just started";
   }
 
@@ -240,7 +323,8 @@
     } catch (_) {}
   }
 
-  window.DATPlayer = { AVATARS, profile, change, table, savedMatch, seats, seatLink, resultLine, snake, dailyTrick, forget, make };
+  window.DATPlayer = { AVATARS, DEALS, GOALS, today, profile, change, table, savedMatch, seats, seatLink, resultLine, snake, dailyTrick, forget, make,
+    streak, passport, deal, finishDeal, takeNews: () => news.splice(0) };
   // Not before DOMContentLoaded: game-catalog.js is also deferred and comes after this file.
   if (document.readyState === "complete") render();
   else document.addEventListener("DOMContentLoaded", render);

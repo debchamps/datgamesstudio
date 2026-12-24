@@ -58,6 +58,21 @@ body[data-game="estimation"] .tm-item.tm-phone { display: flex; }
 .res-foot .dlg-btn { flex: 1; }
 .res-other { display: grid; place-items: center; padding: 0 16px; color: #0d5a3c; border: 2px solid #0d5a3c; border-radius: 14px; font: 800 15px var(--display); text-decoration: none; }
 
+/* ---------- Today's deal (play/deal.js) ---------- */
+.deal-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 10px; padding: 6px 8px 6px 14px; color: #fff; background: rgba(242, 193, 78, .16); border: 1px solid rgba(242, 193, 78, .5); border-radius: 13px; text-decoration: none; }
+a.deal-strip:hover { background: rgba(242, 193, 78, .26); }
+.deal-strip span { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.deal-strip b { font: 800 15px/1.35 var(--display); }
+.deal-strip small { color: rgba(255, 255, 255, .85); font-size: 14px; line-height: 1.35; }
+.deal-strip em { flex: none; padding: 8px 14px; color: #15120e; background: #f2c14e; border-radius: 9px; font: 800 14px/1.2 var(--display); }
+.deal-strip.is-on { background: rgba(0, 0, 0, .28); }
+.deal-strip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.deal-vs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
+.deal-vs div { padding: 12px 8px; color: #15120e; background: rgba(21, 18, 14, .06); border: 2px solid transparent; border-radius: 14px; text-align: center; }
+.deal-vs .is-best { background: #fff; border-color: #c99a35; }
+.deal-vs small, .deal-vs span { display: block; color: #57503f; font-size: 13.5px; line-height: 1.35; }
+.deal-vs b { display: block; margin: 2px 0; font: 800 30px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+
 /* ---------- App offer inside the result card (assets/stores.js) ---------- */
 .app-offer { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; margin-top: 18px; padding: 14px; color: #fff; background: #0c3a30; border-radius: 16px; text-align: left; }
 .app-offer > img { width: 52px; height: 52px; border-radius: 12px; }
@@ -91,6 +106,8 @@ body[data-game="estimation"] .tm-item.tm-phone { display: flex; }
   .play-page .gr-score > span { min-width: 46px; padding: 2px 7px 3px; }
   .tm-phone { display: flex; }
   .play-page .legend { display: none; }
+  .deal-strip { min-height: 40px; margin-bottom: 7px; padding: 4px 5px 4px 12px; }
+  .deal-strip b, .deal-strip small { font-size: 13.5px; }
 }
 @media (max-width: 760px) {
   .table-menu { position: fixed; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 16px); overflow: auto; box-shadow: 0 0 0 100vmax rgba(4, 16, 12, .6); }
@@ -114,6 +131,8 @@ body[data-game="estimation"] .tm-item.tm-phone { display: flex; }
   .app-offer { margin-top: 8px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  a.deal-strip, .deal-strip.is-on small { display: none; } /* no height to spare; the menu has it too */
+  .deal-strip.is-on { min-height: 28px; }
   .play-page { --cw: 46px; --tw: 44px; }
   .play-page .hand:not(.gr-hand) .hand-card + .hand-card { margin-left: calc(var(--cw) * -.2); }
   .play-page .bid-panel { padding: 8px 10px; }

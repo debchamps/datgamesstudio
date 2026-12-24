@@ -87,7 +87,7 @@
   menu.append(fastBtn);
   // On phones the bar has no room for these; the originals stay in the bar on wider screens.
   for (const [selector, icon, text] of [["[data-sheet]", "≡", "Score sheet"], ["[data-mode]", "⚙", "Game length"]]) {
-    const original = bar.querySelector(selector);
+    const original = bar.querySelector(selector); // gone when today's deal is being played
     if (!original) continue;
     const b = item(icon, slug === "gin-rummy" ? "Game mode" : text, () => original.click());
     b.classList.add("tm-phone");
@@ -122,6 +122,7 @@
     felts.append(s);
   }
   menu.append(make("p", {}, "Table colour"), felts);
+  if (window.DATPlayer?.DEALS[slug] && !("deal" in document.body.dataset)) menu.append(link("♦", "Today's deal", "?deal=today"));
   if (daily) menu.append(link("★", "Today's puzzle", daily.getAttribute("href"), "tm-phone"));
   menu.append(link("♠", "All games", "/play/", "tm-phone"), link("☺", "My games", "/you/", "tm-phone"));
 
@@ -225,6 +226,7 @@
     const next = card?.querySelector(".dlg-btn[data-next], .dlg-btn[data-again]");
     if (!next || card.classList.contains("result")) return;
     const matchOver = next.hasAttribute("data-again");
+    const news = window.DATToday?.news();
     card.classList.add("result");
     const head = card.querySelector("h2");
     if (head?.classList.contains("good")) card.classList.add("is-good");
@@ -241,10 +243,12 @@
     const foot = make("div", { class: "res-foot" });
     next.replaceWith(foot);
     foot.append(next);
+    if (news) foot.before(news);
     if (matchOver) {
       const g = window.DATPlayer?.profile().games[slug];
       if (g?.matches > 1) foot.before(make("p", { class: "res-record" }, `Your ${name} record: ${g.wins} won, ${g.matches} played`));
-      foot.append(make("a", { class: "res-other", href: "/play/", "data-placement": "result_card" }, "Other games"));
+      const deal = window.DATPlayer?.DEALS[slug] && !window.DATPlayer.deal(slug); // a short game to stay for
+      foot.append(make("a", { class: "res-other", href: deal ? "?deal=today" : "/play/", "data-placement": "result_card" }, deal ? "Today's deal" : "Other games"));
     }
     const offer = window.DATOffer?.card(matchOver ? (last === "won" ? "match_win" : "match_end") : "round");
     if (offer) card.append(offer);
