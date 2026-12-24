@@ -55,13 +55,13 @@ target GA4 so they are not also routed to the Ads tag.
 | `daily_click` | Internal link to The Daily Trick (`/daily/...`); Game is the destination, Placement is where it was clicked (`hero_pill`, `game_card`, `game_bar`, `under_table`, `side_panel`, `guide_hero`, `guide_sidebar`, `play_hub_card`, `hub_tile`, `other_puzzles`) |
 | `site_click` | Other HTTP(S) links and section anchors |
 | `site_control` | Mobile menu or catalog filter button |
-| `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked (`/play/premium.js`) |
+| `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked and `rules`, `fast_on`, `fast_off` from the table menu (`/play/table.js`) |
 | `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again` and `resume` (a saved match carried on after a reload or on a later visit) |
 | `game_engaged` | First successful human card play in each match |
 | `round_finish` | Round/deal/hand result is shown; includes `round_number` and Result |
 | `match_finish` | Final round completes, even if the visitor never opens the final result screen |
 | `match_restart` | An engaged, unfinished match is replaced by a new match |
-| `install_prompt` | Post-round app sheet on Android/iOS game pages (`/assets/stores.js`); Action is `shown` or `dismiss`, Store is `google_play` or `app_store`. Its button reports `store_click` with Placement `install_prompt` |
+| `install_prompt` | An app offer on a game page (`/assets/stores.js`); Action is `shown` or `dismiss`, Placement names the moment (below), Store is `google_play`, `app_store`, `home_screen` or `qr`. Its buttons report `store_click` with the same Placement |
 
 `game_start` includes automatically dealt games, so use **game_engaged** to answer
 which games people actually play. Engagement resets on every match. Results are
@@ -207,8 +207,19 @@ Loaded right after `analytics.js` on every page. It sets `data-platform` on
 links: Android hides App Store links and "iPhone coming soon" placeholders, iOS
 hides Google Play links. Add `data-any-platform` to a link that must always show.
 
-On `/play/<game>/` pages, a phone visitor gets a bottom sheet 1.8 s after the
-first `round_finish` (`match_finish` for Snake Uncoil levels), linking to that game's app (taken from the page's own store
-buttons, with `utm_content=post_game` or `ct=web_post_game`). It shows at most
-once per session, is snoozed 7 days after "Not now" and 30 days after a store
-click, and never appears when the game has no app on that platform.
+On `/play/<game>/` pages the app is offered inside the result card (placed there by
+`/play/table.js`): a store button on phones, a QR code on computers. Links come from the
+page's own store buttons, the reason from `data-reason` on `.side-promo`. Until 24 December
+2026 this was a bottom sheet after the first round (`post_game`, Placement `install_prompt`).
+
+| Placement and `utm_content` (`ct=web_...` on iPhone) | When |
+| --- | --- |
+| `offer_second_result` | Second round result of a visit |
+| `offer_return` | First round result of someone who has played on another day |
+| `offer_match_win`, `offer_match_end` | Every finished match |
+| `offer_qr` | A phone that opened the game from a desktop page's QR code |
+
+The two round offers show at most once per session and are snoozed 7 days after "Not now"
+and 30 days after a store click. iPhone games without an iPhone app suggest Add to Home
+Screen. QR visits arrive with `utm_source=qr`; `swift tools/build_qr.swift` rebuilds the
+codes in `/play/qr/` and must be run when a browser game is added.

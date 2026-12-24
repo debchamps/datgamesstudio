@@ -226,7 +226,6 @@ test('gin-rummy: real game play emits engagement, hand results, and match comple
     assert.ok(finish.cards_played > 0);
     assert.equal(events.find(e => e.name === 'round_finish').round_number, 1);
     assert.ok(events.every(e => e.game === game));
-    assert.ok(d.querySelector('[data-overlay] a[href*="id=com.datgames.ginrummy"]'), 'match result links to the app');
     d.querySelector('[data-again]').click();
     assert.equal(events.findLast(e => e.name === 'game_control').action, 'play_again');
     assert.equal(events.findLast(e => e.name === 'game_start').action, 'play_again');

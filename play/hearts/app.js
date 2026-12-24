@@ -7,14 +7,12 @@ const GAME = document.documentElement.dataset.game === "bray"
       play: "com.datgames.bray",
       ios: "1607650705",
       campaign: "play_bray",
-      promo: "Online multiplayer, stats, themes and rule options.",
     }
   : {
       rules: E.HEARTS,
       play: "com.datgames.hearts",
       ios: "1620761646",
       campaign: "play_hearts",
-      promo: "Achievements, stats, themes and rule options.",
     };
 const NAMES = { SOUTH: "You", WEST: "William", NORTH: "Arthur", EAST: "Emma" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -55,7 +53,7 @@ let selected = []; // cards chosen to pass
 let hintCards = []; // highlighted by the Hint button
 let shownTrick = null;
 const seenTrick = new Set(); // cards already on the table, so only a new card animates in
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
 const has = (list, c) => list.some((x) => E.sameCard(x, c));
@@ -301,13 +299,6 @@ function showMatchOver() {
       <h2 id="dlg-title" class="${won ? "good" : "bad"}">${won ? "You won the match! 🏆" : `You finished ${place}${["st", "nd", "rd", "th"][Math.min(place, 4) - 1]}`}</h2>
       <ol class="final-list">${list}</ol>
       <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-      <div class="dlg-promo">
-        <p><strong>Like it? Get the full game.</strong> ${GAME.promo}</p>
-        <div class="store-row">
-          <a class="store-btn" href="https://play.google.com/store/apps/details?id=${GAME.play}&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=${GAME.campaign}&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-          <a class="store-btn" href="https://apps.apple.com/app/id${GAME.ios}?ct=web_game_match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-        </div>
-      </div>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }

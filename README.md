@@ -24,6 +24,14 @@ visitor's browser. Nothing is sent to a server. The homepage and `/play/` show
 changes shape, raise `version` in that game's `DATPlayer.table()` call so old saves
 are dropped instead of breaking the table.
 
+## Browser card tables
+
+`play/table.js` and `play/table.css` are shared by all card games: the bar and its menu,
+the two-row hand on phones, the table height, and the result card with the app offer.
+A new game needs the same markup (`.game-bar`, `.table`, `.hand`, `[data-overlay]`), a
+`data-reason` on `.side-promo`, and a QR code from `swift tools/build_qr.swift`.
+`tests/table.test.cjs` checks every game page.
+
 ## Daily Trick upkeep
 
 `.github/workflows/daily-runway.yml` checks every Monday, and fails (GitHub emails

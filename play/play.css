@@ -543,13 +543,11 @@
   }
   .game-wrap > .game-bar, .game-wrap > .table, .game-wrap > .hand, .game-wrap > .legend { grid-column: 1; }
   .side-promo { display: block; grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 84px; padding: 22px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 18px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
-  .side-promo img { border-radius: 18px; margin-bottom: 12px; }
-  .sp-eyebrow { margin: 0 0 4px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
-  .side-promo h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; }
-  .sp-lead { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-  .sp-list { margin: 0 0 16px; padding: 0; list-style: none; }
-  .sp-list li { position: relative; padding: 5px 0 5px 24px; color: #3f3a33; font-size: 14px; font-weight: 600; }
-  .sp-list li::before { content: "✓"; position: absolute; left: 2px; color: var(--green); font-weight: 800; }
+  .sp-qr { display: block; width: 168px; height: 168px; margin: 0 auto 14px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .side-promo h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; text-align: center; }
+  .sp-lead { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+  .sp-record { margin: 0 0 16px; padding: 11px 14px; color: #0d4a35; background: #e6f2ea; border-radius: 12px; font: 700 14px/1.35 var(--display); text-align: center; }
+  .sp-record[hidden] { display: none; }
   .side-promo .store-row { grid-template-columns: 1fr; padding-top: 0; }
   .side-promo a.store-btn { color: #fff; }
   .sp-more { display: block; margin-top: 12px; color: var(--green); font-size: 13.5px; font-weight: 700; text-align: center; text-decoration: none; }
@@ -599,7 +597,7 @@
 .side-promo .daily-teaser .dtz-go { padding: 6px 10px; font-size: 12.5px; }
 @media (min-width: 1180px) { .play-daily { display: none; } }
 
-/* "Get the app" button in the game bar, beside the Daily puzzle (added by /play/premium.js) */
+/* "Get the app" button in the game bar, beside the Daily puzzle (added by /play/table.js) */
 .bar-btn.bar-store { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: #fff; background: #0b0f14; border-color: rgba(242, 193, 78, 0.7); font-weight: 800; text-decoration: none; }
 .bar-btn.bar-store:hover { background: #151b23; border-color: var(--gold); }
 .bar-btn.bar-store svg { width: 18px; height: 18px; flex: none; }

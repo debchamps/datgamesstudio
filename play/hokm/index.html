@@ -28,16 +28,19 @@
     <meta property="og:image" content="https://www.datgamesstudio.com/assets/img/screens/hokm.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="/assets/img/icons/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/img/icons/hokm.png">
+    <meta name="apple-mobile-web-app-title" content="Hokm">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/styles.css?v=7">
-    <link rel="stylesheet" href="/play/play.css?v=8">
+    <link rel="stylesheet" href="/play/play.css?v=9">
     <link rel="stylesheet" href="/play/hokm/extra.css?v=3">
-    <link rel="stylesheet" href="/play/premium.css?v=1">
+    <link rel="stylesheet" href="/play/premium.css?v=2">
+    <link rel="stylesheet" href="/play/table.css?v=1">
     <script defer src="/assets/main.js"></script>
     <script type="module" src="/play/hokm/app.js"></script>
-    <script defer src="/play/premium.js?v=2"></script>
+    <script defer src="/play/table.js?v=1"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hokm","url":"https://www.datgamesstudio.com/play/hokm/","description":"Free Persian partnership Hokm card game against two computer opponents.","genre":"Card game","gamePlatform":["Web browser","Android"],"playMode":"SinglePlayer","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DAT Games Studio"}}</script>
   </head>
   <body>
@@ -81,15 +84,6 @@
           </div>
         </div>
 
-        <div class="promo-strip">
-          <img src="/assets/img/icons/hokm.png" alt="" width="32" height="32">
-          <span><strong>Get the full Hokm app</strong> · free, offline, stats &amp; themes</span>
-          <div class="store-row">
-              <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.hokm&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_hokm&amp;utm_content=strip" rel="noopener" aria-label="Hokm on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-              <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-            </div>
-        </div>
-
         <div class="table" data-table>
           <div class="seat seat-north" data-seat="NORTH"><img src="/play/hokm/avatar-north.png" alt="" width="48" height="48"><div><strong data-name>Arthur</strong><span data-call>–</span></div></div>
           <div class="seat seat-west" data-seat="WEST"><img src="/play/hokm/avatar-west.png" alt="" width="48" height="48"><div><strong data-name>William</strong><span data-call>–</span></div></div>
@@ -114,17 +108,11 @@
         <div class="hand" data-hand aria-label="Your hand"></div>
         <p class="legend"><span>The <b>Hâkem</b> names trump after seeing only five cards.</span> <span>First team to <b>7 tricks</b> wins the hand.</span></p>
 
-        <aside class="side-promo" aria-label="Get the Hokm app">
-          <img src="/assets/img/icons/hokm.png" alt="" width="72" height="72">
-          <p class="sp-eyebrow">Free · Android</p>
-          <h2>Get the full Hokm experience</h2>
-          <p class="sp-lead">Court Piece mode, English and Arabic, stats and themes. Free on Android.</p>
-          <ul class="sp-list">
-            <li>Play offline, anywhere</li>
-            <li>Stats, achievements and themes</li>
-            <li>Smarter computer opponents</li>
-            <li>No signup, no paywall</li>
-          </ul>
+        <aside class="side-promo" aria-label="Get the Hokm app" data-reason="Court Piece mode, English and Arabic, stats and themes.">
+          <p class="sp-record" data-panel-record hidden></p>
+          <img class="sp-qr" src="/play/qr/hokm.svg" alt="QR code that opens Hokm on your phone" width="168" height="168">
+          <h2>Play it on your phone</h2>
+          <p class="sp-lead">Scan with your camera to open Hokm there, or get the free app for Android and play offline.</p>
           <div class="store-row">
               <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.hokm&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_hokm&amp;utm_content=side" rel="noopener" aria-label="Hokm on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
               <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>

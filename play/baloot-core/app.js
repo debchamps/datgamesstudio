@@ -10,7 +10,7 @@ const STORE = { BALOOT: "com.datgames.baloot", BELOTE: "com.datgames.belote" };
 const APPLE = { BALOOT: "6841274523", BELOTE: "6841275008" };
 
 const $ = (sel) => document.querySelector(sel);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
 const fmtSuit = (s) => `${GLYPH[s]} ${SUIT_NAME[s]}`;
@@ -221,6 +221,7 @@ export function boot(variant) {
           hintCall = null;
           setStatus("Everyone passed. New deal.");
           render();
+          keep?.save(); // the cards just shown, not the deal that was thrown in
           await sleep(SPEED.note);
           if (token !== run) return;
         } else if (state.phase === "PLAY") {
@@ -356,13 +357,6 @@ export function boot(variant) {
         <h2 id="dlg-title" class="${won ? "good" : "bad"}">${won ? "You won the match! 🏆" : "The opponents won the match"}</h2>
         <p class="dlg-score">Final: <b>Us ${state.scores[1]}</b> · <b>Them ${state.scores[2]}</b></p>
         <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-        <div class="dlg-promo">
-          <p><strong>Like it? Get the full game.</strong> ${BALOOT ? "Arabic and English, doubling up to Gahwa, stats and trophies." : "English and French, Coinche mode, stats and trophies."}</p>
-          <div class="store-row">
-            <a class="store-btn" href="https://play.google.com/store/apps/details?id=${STORE[variant]}&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_${GAME.toLowerCase()}&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-            <a class="store-btn" href="https://apps.apple.com/app/id${APPLE[variant]}?ct=web_game_match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-          </div>
-        </div>
       </div>`;
     el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
   }

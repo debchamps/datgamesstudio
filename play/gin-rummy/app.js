@@ -14,7 +14,7 @@ const STORE = "https://play.google.com/store/apps/details?id=com.datgames.ginrum
 const MODE_KEY = "dat_gin_mode";
 
 const $ = (sel) => document.querySelector(sel);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const cardText = (c) => `${E.rankName(c)}${GLYPH[c.s]}`;
 const cardName = (c) => `${({ 1: "Ace", 11: "Jack", 12: "Queen", 13: "King" })[c.r] || c.r} of ${SUIT_NAME[c.s]}`;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -572,13 +572,7 @@ function showMatchOver() {
     <table class="gr-points"><thead><tr><th></th><th>You</th><th>Nadia</th></tr></thead>
       <tbody>${rows.map(([k, a, b]) => `<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody>
       <tfoot><tr class="me"><th>Final</th><td class="${won ? "good" : ""}">${m.final[ME]}</td><td class="${won ? "" : "good"}">${m.final[BOT]}</td></tr></tfoot></table>
-    <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-    <div class="dlg-promo">
-      <p><strong>Enjoyed it? Get the full Gin Rummy app.</strong> Five difficulty levels, three daily puzzles, stats, trophies and offline play.</p>
-      <div class="store-row">
-        <a class="store-btn" href="${STORE}&amp;utm_content=match_over" rel="noopener" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-      </div>
-    </div>`);
+    <button class="dlg-btn" type="button" data-again autofocus>Play again</button>`);
   if (won && !FAST && !REDUCED) confetti();
   ov.querySelector("[data-again]").addEventListener("click", newMatch);
 }
@@ -643,7 +637,8 @@ function fitTable() {
   const handH = cw * 77 / 54 + parseFloat(hs.paddingTop) + parseFloat(hs.paddingBottom) + parseFloat(hs.marginTop);
   const phone = window.innerWidth <= 760;
   const free = Math.floor(vh - top - handH - (phone ? 4 : 12));
-  const h = Math.max(phone ? 280 : 270, Math.min(phone ? 500 : 560, free));
+  const lying = window.matchMedia?.("(orientation: landscape) and (max-height: 500px)").matches; // a phone on its side
+  const h = Math.max(lying ? 200 : phone ? 280 : 270, Math.min(phone ? 620 : 560, free));
   el.table.style.setProperty("--fit-h", `${h}px`);
   // The deck and discard pile take what is left between Nadia and the bottom row.
   const ts = getComputedStyle(el.table);

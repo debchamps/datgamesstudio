@@ -28,16 +28,19 @@
     <meta property="og:image" content="https://www.datgamesstudio.com/assets/img/screens/ginrummy.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="/assets/img/icons/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/img/icons/ginrummy.png">
+    <meta name="apple-mobile-web-app-title" content="Gin Rummy">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/styles.css?v=7">
-    <link rel="stylesheet" href="/play/play.css?v=8">
+    <link rel="stylesheet" href="/play/play.css?v=9">
     <link rel="stylesheet" href="/play/gin-rummy/gin.css?v=1">
-    <link rel="stylesheet" href="/play/premium.css?v=1">
+    <link rel="stylesheet" href="/play/premium.css?v=2">
+    <link rel="stylesheet" href="/play/table.css?v=1">
     <script defer src="/assets/main.js"></script>
     <script type="module" src="/play/gin-rummy/app.js?v=1"></script>
-    <script defer src="/play/premium.js?v=2"></script>
+    <script defer src="/play/table.js?v=1"></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Gin Rummy", "url": "https://www.datgamesstudio.com/play/gin-rummy/", "description": "Free Gin Rummy card game against a computer opponent, with Classic, Oklahoma, Straight Gin and Quick modes.", "genre": "Card game", "gamePlatform": ["Web browser", "Android"], "playMode": "SinglePlayer", "applicationCategory": "Game", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "DAT Games Studio"}}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
       {"@type": "Question", "name": "When can I knock in Gin Rummy?", "acceptedAnswer": {"@type": "Answer", "text": "After you draw, discard one card face down and knock if your unmatched cards (deadwood) add up to 10 or less. In Oklahoma the first upcard sets the limit, and in Straight Gin you can only go out with gin."}},
@@ -97,15 +100,6 @@
           </div>
         </div>
 
-        <div class="promo-strip">
-          <img src="/assets/img/icons/ginrummy.png" alt="" width="32" height="32">
-          <span><strong>Get the full Gin Rummy app</strong> · free, offline, daily puzzles</span>
-          <div class="store-row">
-            <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.ginrummy&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_gin_rummy&amp;utm_content=strip" rel="noopener" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-            <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-          </div>
-        </div>
-
         <div class="table gr-table" data-table>
           <div class="gr-opp" data-opp>
             <div class="gr-who"><svg aria-hidden="true"><use href="#av-nadia"/></svg><div><strong>Nadia</strong><span data-opp-line>10 cards</span></div><em class="gr-said" data-said hidden></em></div>
@@ -135,17 +129,11 @@
         <div class="hand gr-hand" data-hand aria-label="Your hand"></div>
         <p class="legend"><span>Make <b>sets</b> and <b>runs</b>. Cards arrange themselves into melds.</span> <span>Knock with <b>10 or less</b> deadwood, or go for <b>gin</b>.</span></p>
 
-        <aside class="side-promo" aria-label="Get the Gin Rummy app">
-          <img src="/assets/img/icons/ginrummy.png" alt="" width="72" height="72">
-          <p class="sp-eyebrow">Free · Android</p>
-          <h2>Get the full Gin Rummy experience</h2>
-          <p class="sp-lead">Four game modes, opponents from Beginner to Expert, free unlimited hints and three new puzzles every day.</p>
-          <ul class="sp-list">
-            <li>Play offline, anywhere</li>
-            <li>Five difficulty levels</li>
-            <li>Daily puzzles, stats and trophies</li>
-            <li>No signup, no paywall</li>
-          </ul>
+        <aside class="side-promo" aria-label="Get the Gin Rummy app" data-reason="Five difficulty levels, three daily puzzles, stats and trophies.">
+          <p class="sp-record" data-panel-record hidden></p>
+          <img class="sp-qr" src="/play/qr/gin-rummy.svg" alt="QR code that opens Gin Rummy on your phone" width="168" height="168">
+          <h2>Play it on your phone</h2>
+          <p class="sp-lead">Scan with your camera to open Gin Rummy there, or get the free app for Android and play offline.</p>
           <div class="store-row">
             <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.ginrummy&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_gin_rummy&amp;utm_content=side" rel="noopener" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
             <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>

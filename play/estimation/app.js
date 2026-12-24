@@ -13,7 +13,7 @@ const STORE = "https://play.google.com/store/apps/details?id=com.datgames.estima
 const MODE_KEY = "dat_estimation_mode";
 
 const $ = (sel) => document.querySelector(sel);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const strainHtml = (st, cls = "") => st === "N" ? `<span class="st-sans ${cls}">Sans</span>` : `<span class="${RED(st) ? "st-red" : "st-black"} ${cls}">${GLYPH[st]}</span>`;
 const bidHtml = (b) => `${b.tricks}&thinsp;${strainHtml(b.strain)}`;
 const bidText = (b) => `${b.tricks} ${b.strain === "N" ? "Sans" : GLYPH[b.strain]}`;
@@ -577,14 +577,7 @@ function showGameOver() {
     <p class="dlg-eyebrow">Bola complete · ${E.MODES[state.mode].label}</p>
     <h2 id="dlg-title" class="${mine === 0 ? "good" : mine === 3 ? "bad" : ""}">${head}</h2>
     <ol class="final-list es-final">${items}</ol>
-    <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-    <div class="dlg-promo">
-      <p><strong>Like it? Get the full game.</strong> Arabic and Franco, super calls, nine lessons, a Bola score calculator, stats and trophies.</p>
-      <div class="store-row">
-        <a class="store-btn" href="${STORE}&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-        <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-      </div>
-    </div>`);
+    <button class="dlg-btn" type="button" data-again autofocus>Play again</button>`);
   if (mine === 0 && !FAST) confetti();
   ov.querySelector("[data-again]").addEventListener("click", newGame);
 }

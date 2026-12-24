@@ -32,7 +32,7 @@ let hintCard = null;
 let hintBid = null;
 let shownTrick = null; // { plays, winner } while a finished trick is on display
 const seenTrick = new Set(); // cards already on the table, so only a new card animates in
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
 
@@ -211,7 +211,7 @@ function showRoundOver() {
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">Deal ${state.gameNumber} of ${state.totalGames}</p>
-      <h2 id="dlg-title">${r.roundScores.SOUTH >= r.bids.SOUTH ? "You made your call" : "Call missed"}</h2>
+      <h2 id="dlg-title" class="${r.roundScores.SOUTH >= r.bids.SOUTH ? "good" : "bad"}">${r.roundScores.SOUTH >= r.bids.SOUTH ? "You made your call" : "Call missed"}</h2>
       ${scoreTable(r)}
       <button class="dlg-btn" type="button" data-next autofocus>${last ? "See final result" : "Next deal"}</button>
     </div>`;
@@ -235,16 +235,9 @@ function showMatchOver() {
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">Match complete</p>
-      <h2 id="dlg-title">${youWon ? "You won the match! 🏆" : `You finished ${place}${["st", "nd", "rd", "th"][Math.min(place, 4) - 1]}`}</h2>
+      <h2 id="dlg-title" class="${youWon ? "good" : ""}">${youWon ? "You won the match! 🏆" : `You finished ${place}${["st", "nd", "rd", "th"][Math.min(place, 4) - 1]}`}</h2>
       <ol class="final-list">${list}</ol>
       <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-      <div class="dlg-promo">
-        <p><strong>Like it? Get the full game.</strong> Offline play, achievements, themes and stats.</p>
-        <div class="store-row">
-          <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.CallbreakCardGame&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_callbreak&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-          <a class="store-btn" href="https://apps.apple.com/app/id1606221936?ct=web_game_match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-        </div>
-      </div>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }

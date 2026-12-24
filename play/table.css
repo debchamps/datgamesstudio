@@ -1,0 +1,132 @@
+/* The table around every card game: bar, menu, two-row hand, result card (see table.js).
+   Loaded last, after /play/premium.css. */
+
+/* ---------- Bar ---------- */
+.bar-home { display: none; place-items: center; flex: none; width: 40px; height: 40px; color: #15120e; background: var(--pm-gold-foil); border-radius: 11px; font: 800 20px/1 var(--display); text-decoration: none; }
+.menu-holder { position: relative; }
+.bar-menu { min-width: 44px; font-size: 18px; line-height: 1; }
+.table-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
+  width: 264px; padding: 8px;
+  color: #fff;
+  background: linear-gradient(180deg, #14332a, #081a14) padding-box, var(--pm-gold-rim) border-box;
+  border: 1.5px solid transparent; border-radius: 18px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .55);
+}
+.table-menu[hidden] { display: none; }
+.table-menu p { margin: 8px 12px 6px; color: rgba(255, 255, 255, .72); font-size: 13px; }
+.tm-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; color: #fff; background: none; border: 0; border-radius: 11px; font: 600 15px Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.tm-item:hover { background: rgba(255, 255, 255, .1); }
+.tm-item i { width: 22px; color: var(--gold); font: 800 17px/1 var(--display); text-align: center; }
+.tm-phone { display: none; }
+.tm-switch { position: relative; width: 40px; height: 24px; margin-left: auto; background: rgba(255, 255, 255, .22); border-radius: 99px; transition: background-color 140ms ease; }
+.tm-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 140ms ease; }
+[aria-checked="true"] > .tm-switch { background: #2aa274; }
+[aria-checked="true"] > .tm-switch::after { transform: translateX(16px); }
+.tm-felts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0 8px 8px; }
+.table-menu .felt-swatch { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, .3); border-radius: 50%; }
+.table-menu .felt-swatch[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242, 193, 78, .45); }
+.bar-home:focus-visible, .tm-item:focus-visible, .table-menu .felt-swatch:focus-visible, .res-other:focus-visible, .app-offer :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.play-page .bar-btn .wide-only { margin-left: 3px; }
+/* Estimation's bar is the longest: its score sheet and game length live in the menu everywhere */
+body[data-game="estimation"] .game-bar :is([data-sheet], .mode-pill) { display: none; }
+body[data-game="estimation"] .tm-item.tm-phone { display: flex; }
+
+/* ---------- Rules ---------- */
+.rules-box { margin: auto; color: var(--ink); background: linear-gradient(180deg, #fffdf7, #f6eedb) padding-box, var(--pm-gold-rim) border-box; border: 2px solid transparent; text-align: left; }
+.rules-box h2 { outline: 0; }
+.rules-box:not([open]) { display: none; }
+.rules-box::backdrop { background: rgba(4, 16, 12, .72); }
+.rules-box ul { margin: 0 0 14px; padding-left: 20px; }
+.rules-box li { margin-bottom: 8px; color: #3f3a33; font-size: 15.5px; line-height: 1.5; }
+.rules-box p { margin: 0 0 16px; }
+.rules-box .dlg-btn { position: sticky; bottom: 0; } /* long rules scroll behind it */
+.rules-box p a { color: #0f6b4f; font-weight: 700; }
+
+/* ---------- Result card ---------- */
+.result { width: min(480px, 100%); padding-bottom: 20px; }
+.result.is-good { background: radial-gradient(110% 42% at 50% 0%, rgba(42, 162, 116, .3), transparent 70%) padding-box, linear-gradient(180deg, #fffdf7, #f6eedb) padding-box, var(--pm-gold-rim) border-box; }
+.result.is-bad { background: radial-gradient(110% 42% at 50% 0%, rgba(199, 64, 77, .2), transparent 70%) padding-box, linear-gradient(180deg, #fffdf7, #f6eedb) padding-box, var(--pm-gold-rim) border-box; }
+.result h2 { font-size: clamp(25px, 5vw, 31px); line-height: 1.12; }
+.result .who-face { display: inline-block; flex: none; width: 30px; height: 30px; margin-right: 9px; border-radius: 50%; vertical-align: middle; object-fit: cover; background: #0b0b0d; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(184, 145, 62, .6); }
+.result .score-table td { font-variant-numeric: tabular-nums; }
+.result .score-table th:has(.who-face) { white-space: nowrap; }
+.result .score-table th small { white-space: normal; }
+.res-record { margin: 0 0 14px; color: #3f3a33; font-size: 14.5px; font-weight: 600; }
+.res-foot { display: flex; align-items: stretch; gap: 10px; }
+.res-foot .dlg-btn { flex: 1; }
+.res-other { display: grid; place-items: center; padding: 0 16px; color: #0d5a3c; border: 2px solid #0d5a3c; border-radius: 14px; font: 800 15px var(--display); text-decoration: none; }
+
+/* ---------- App offer inside the result card (assets/stores.js) ---------- */
+.app-offer { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; margin-top: 18px; padding: 14px; color: #fff; background: #0c3a30; border-radius: 16px; text-align: left; }
+.app-offer > img { width: 52px; height: 52px; border-radius: 12px; }
+.app-offer .qr { width: 104px; height: 104px; padding: 6px; background: #fff; border-radius: 10px; }
+.app-offer strong { display: block; padding-right: 26px; font: 800 16px/1.25 var(--display); }
+.app-offer p { margin: 3px 0 0; color: rgba(255, 255, 255, .82); font-size: 14px; line-height: 1.4; }
+.app-offer .offer-go { grid-column: 1 / -1; display: grid; place-items: center; min-height: 46px; margin-top: 8px; color: #15120e; background: #f2c14e; border-radius: 12px; font: 800 15px var(--display); text-decoration: none; }
+.app-offer .offer-links { margin-top: 8px; font-size: 14px; }
+.app-offer .offer-links a { color: #f2c14e; font-weight: 700; }
+.app-offer .offer-close { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; color: rgba(255, 255, 255, .8); background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; }
+
+/* ---------- Phones: the table is the page ---------- */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .site-header { display: none; }
+  .play-page { padding-top: 0; --tw: 58px; }
+  .bar-home { display: grid; }
+  .play-page .game-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .game-wrap { padding: max(8px, env(safe-area-inset-top)) 8px 10px; }
+  .play-page .game-bar { gap: 6px; margin-bottom: 7px; }
+  .play-page .bar-left { flex: 0 1 auto; gap: 6px; }
+  .play-page .game-bar-actions { gap: 6px; }
+  .play-page .game-bar-actions .bar-btn { min-width: 40px; min-height: 40px; padding: 4px 10px; justify-content: center; }
+  .play-page .bar-daily, .play-page .game-bar [data-sheet], .play-page .game-bar .mode-pill { display: none; }
+  .is-tight .bar-store span, .play-page .is-tiny .deal-pill { display: none; }
+  .play-page .is-tight, .play-page .is-tight .bar-left, .play-page .is-tight .game-bar-actions { gap: 5px; }
+  .play-page .is-tiny .bb-score { gap: 3px 6px; padding: 5px 8px; }
+  .play-page .is-tiny .bb-team { min-width: 0; }
+  .play-page .is-tiny .bb-target { padding-left: 6px; }
+  .play-page .is-mini :is(.bb-target, .gs-target) { display: none; }
+  .play-page .is-mini :is(.bb-score, .gr-score) { grid-template-columns: auto auto; }
+  .play-page .gr-score > span { min-width: 46px; padding: 2px 7px 3px; }
+  .tm-phone { display: flex; }
+  .play-page .legend { display: none; }
+}
+@media (max-width: 760px) {
+  .table-menu { position: fixed; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 16px); overflow: auto; box-shadow: 0 0 0 100vmax rgba(4, 16, 12, .6); }
+  .table-menu .felt-swatch { width: 42px; height: 42px; }
+
+  /* Hand: row 2 sits over the lower part of row 1, whose ranks stay in view */
+  .hand.laid { flex-wrap: wrap; align-content: flex-end; margin-top: 14px; padding: 22px 6px 6px; min-height: calc(var(--cw) * 1.426 + 28px); }
+  .hand.laid.tall { min-height: calc(var(--cw) * 1.426 * 1.62 + 28px); }
+  .hand.laid::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+  .hand.laid .hand-card { margin-left: calc(var(--step) - var(--cw)); }
+  .hand.laid .hand-card:first-child, .hand.laid .hand-card:not(.row-2) + .row-2 { margin-left: 0; }
+  .hand.laid .row-2 { order: 2; margin-top: calc(var(--cw) * 1.426 * -.38); }
+
+  /* Result card: a sheet at the thumb, with its button always in reach */
+  .overlay:has(.result) { place-items: end center; padding: 8px; }
+  .result { width: 100%; max-height: calc(100dvh - 16px); padding: 22px 16px 14px; border-radius: 22px; }
+  .result h2 { margin-bottom: 12px; }
+  .result .score-table { margin-bottom: 12px; }
+  .result .score-table th, .result .score-table td { padding: 8px 5px; }
+  .res-foot { position: sticky; bottom: -14px; z-index: 2; margin: 0 -8px; padding: 8px 8px 12px; background: linear-gradient(180deg, transparent, #f8f1e0 22%); }
+  .app-offer { margin-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-page { --cw: 46px; --tw: 44px; }
+  .play-page .hand:not(.gr-hand) .hand-card + .hand-card { margin-left: calc(var(--cw) * -.2); }
+  .play-page .bid-panel { padding: 8px 10px; }
+  .play-page .bid-panel p, .play-page .bid-panel > p:first-child { margin-bottom: 7px; font-size: 13.5px; }
+  .play-page .bid-buttons { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .play-page .bid-btn { min-height: 36px; font-size: 15px; }
+  .play-page .hand { margin-top: 10px; min-height: calc(var(--cw) * 1.426 + 18px); padding: 14px 8px 4px; }
+  .play-page .gr-table { min-height: 0; padding: 8px 14px; }
+  .play-page .gr-hand { margin-top: 6px; padding: 14px 8px 18px; }
+  .play-page .seat .av { flex: none; }
+  .play-page .table-chips .chip-trump { padding: 4px 9px 5px; }
+  .play-page .table-chips .chip-trump span { display: none; }
+  .play-page .es-panel.bid-panel { bottom: 34px; }
+  .table-menu { max-height: calc(100dvh - 60px); overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .tm-switch, .tm-switch::after { transition: none; } }

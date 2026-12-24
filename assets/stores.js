@@ -5,9 +5,8 @@
 //    "iPhone coming soon" placeholders), iOS hides Google Play links. Desktop
 //    and tablets we cannot classify keep both, since those visitors usually
 //    install on a phone later.
-// 2. On a browser game page, a phone visitor who finishes a round gets a
-//    bottom sheet linking to that game's app, if it exists on their platform.
-//    It is not a redirect and never blocks the result screen.
+// 2. On a game page it makes the app offer that the result card shows: a store
+//    button on phones, a QR code on computers.
 // 3. Every store link is tagged when it is used, so installs can be credited to
 //    this site (see "Install attribution" in docs/analytics.md).
 (() => {
@@ -29,15 +28,13 @@ html[data-platform="android"] .store-row,
 html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
 .install-sheet {
   position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2147483000;
-  width: min(440px, calc(100% - 24px)); transform: translate(-50%, 140%);
+  width: min(440px, calc(100% - 24px)); transform: translateX(-50%);
   display: grid; grid-template-columns: 56px 1fr; gap: 6px 14px; align-items: center;
   padding: 16px 44px 16px 16px; color: #fff; background: #0c3a30;
   border: 1px solid rgba(242, 193, 78, 0.55); border-radius: 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  transition: transform 320ms cubic-bezier(.2, .9, .3, 1.15);
 }
-.install-sheet.is-open { transform: translate(-50%, 0); }
 .install-sheet img { width: 56px; height: 56px; border-radius: 13px; grid-row: span 2; }
 .install-sheet b { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 16px; line-height: 1.2; }
 .install-sheet p { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
@@ -46,12 +43,10 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
   min-height: 46px; margin-top: 8px; color: #15120e; background: #f2c14e; border-radius: 12px;
   font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 15px; font-weight: 800; text-decoration: none;
 }
-.install-sheet .install-go svg { width: 20px; height: 20px; }
 .install-sheet .install-close {
   position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; padding: 0;
   color: rgba(255, 255, 255, 0.75); background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer;
-}
-@media (prefers-reduced-motion: reduce) { .install-sheet { transition: none; } }`;
+}`;
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -88,82 +83,116 @@ html[data-platform="ios"] .store-row { grid-template-columns: 1fr; }
     }, { capture: true });
   }
 
-  // ---------- Post-game install prompt ----------
+  // ---------- App offers on game pages ----------
+  // The game page's own store buttons are the source of truth for which app exists on which
+  // platform, so no second registry can drift out of date. The offer appears where a player has
+  // a reason to want the app: inside the result card (placed there by play/table.js), and once
+  // on a phone that arrives by scanning a desktop page's QR code.
   const page = location.pathname.match(/^\/play\/([^/]+)\/$/);
-  if (!page || platform === "desktop") return;
+  if (!page) return;
   const slug = page[1];
-
   const SESSION_KEY = "dat:install-prompt:shown";
   const SNOOZE_KEY = "dat:install-prompt:snooze-until";
   const DAY = 24 * 60 * 60 * 1000;
-  const get = (store, key) => { try { return store.getItem(key); } catch (_) { return null; } };
-  const set = (store, key, value) => { try { store.setItem(key, value); } catch (_) {} };
-
-  // The game page's own store buttons are the source of truth for which app
-  // exists on which platform, so no second registry can drift out of date.
-  function storeLink() {
-    const link = document.querySelector(platform === "android"
-      ? 'a.store-btn[href^="https://play.google.com/store/apps/details"]'
-      : 'a.store-btn[href^="https://apps.apple.com/app/"]');
+  const get = (store, key) => { try { return window[store].getItem(key); } catch (_) { return null; } };
+  const set = (store, key, value) => { try { window[store].setItem(key, value); } catch (_) {} };
+  const snooze = (days) => set("localStorage", SNOOZE_KEY, String(Date.now() + days * DAY));
+  const make = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    node.append(...children.filter(Boolean));
+    return node;
+  };
+  const STORES = {
+    android: ['a.store-btn[href^="https://play.google.com/store/apps/details"]', "Google Play", "google_play", (q, label) => q.set("utm_content", label)],
+    ios: ['a.store-btn[href^="https://apps.apple.com/app/"]', "the App Store", "app_store", (q, label) => q.set("ct", `web_${label}`)],
+  };
+  // Every offer carries its own label, so each moment's installs can be counted.
+  function storeLink(which, label) {
+    const [selector, store, id, tag] = STORES[which];
+    const link = document.querySelector(selector);
     if (!link) return null;
     const url = new URL(link.href);
-    if (platform === "android") url.searchParams.set("utm_content", "post_game");
-    else url.searchParams.set("ct", "web_post_game");
-    // aria-label reads "Hearts on Google Play"; page titles vary too much to parse.
-    const name = (link.getAttribute("aria-label") || "").replace(/\s+on\s+(Google Play|the App Store)\s*$/i, "").trim();
-    return { href: url.href, name };
+    tag(url.searchParams, label);
+    return { href: url.href, store, id };
   }
+  const panel = () => document.querySelector(".side-promo");
+  // aria-label reads "Hearts on Google Play"; page titles vary too much to parse.
+  const appName = () => (document.querySelector("a.store-btn[aria-label]")?.getAttribute("aria-label") || "").replace(/\s+on\s+(Google Play|the App Store)\s*$/i, "").trim();
+  const iconSrc = () => document.querySelector('img[src*="/assets/img/icons/"]:not([src*="favicon"])')?.getAttribute("src");
+  const report = (action, offer, store) => window.datTrack?.("install_prompt", { action, placement: `offer_${offer}`, store });
 
-  const blocked = () => get(sessionStorage, SESSION_KEY)
-    || Number(get(localStorage, SNOOZE_KEY) || 0) > Date.now();
-
-  let timer = null;
-  function show() {
-    if (blocked() || document.querySelector(".install-sheet")) return;
-    const link = storeLink();
-    if (!link) return;
-    const { href, name } = link;
-    set(sessionStorage, SESSION_KEY, "1");
-    const icon = document.querySelector('img[src*="/assets/img/icons/"]:not([src*="favicon"])')?.getAttribute("src");
-    const storeName = platform === "android" ? "Google Play" : "the App Store";
-    const sheet = document.createElement("aside");
-    sheet.className = "install-sheet";
-    sheet.dataset.placement = "install_prompt";
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-label", `Get the app on ${storeName}`);
-    sheet.innerHTML = `
-      ${icon ? `<img src="${icon}" alt="" width="56" height="56">` : ""}
-      <b>Enjoyed that? Get the ${name ? `${name} ` : ""}app</b>
-      <p>Play anytime, even offline. Free on ${storeName}.</p>
-      <a class="install-go" href="${href}" rel="noopener" aria-label="${name || "Our game"} on ${storeName}">
-        <svg aria-hidden="true"><use href="${platform === "android" ? "#i-play" : "#i-apple"}"/></svg>
-        <span>Get it on ${platform === "android" ? "Google Play" : "the App Store"}</span>
-      </a>
-      <button class="install-close" type="button" aria-label="Not now">×</button>`;
-    if (!icon) sheet.style.gridTemplateColumns = "1fr";
-    const close = (snoozeDays) => {
-      set(localStorage, SNOOZE_KEY, String(Date.now() + snoozeDays * DAY));
-      sheet.classList.remove("is-open");
-      setTimeout(() => sheet.remove(), 350);
-    };
-    sheet.querySelector(".install-close").addEventListener("click", () => {
-      window.datTrack?.("install_prompt", { action: "dismiss", store: platform === "android" ? "google_play" : "app_store" });
-      close(7);
-    });
-    // The click itself is reported as store_click (placement install_prompt) by analytics.js.
-    sheet.querySelector(".install-go").addEventListener("click", () => close(30));
-    document.body.appendChild(sheet);
-    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("is-open")));
-    window.datTrack?.("install_prompt", { action: "shown", store: platform === "android" ? "google_play" : "app_store" });
-  }
-
-  // Every game reports round_finish (Snake Uncoil: match_finish per level) through
-  // window.datTrack (assets/analytics.js), so wrapping it catches all of them.
+  let results = 0;
   const original = window.datTrack;
   window.datTrack = (name, params) => {
     original?.(name, params);
-    // Let the result screen appear first; the sheet then slides in beneath it.
-    if ((name === "round_finish" || name === "match_finish") && !timer) timer = setTimeout(() => { timer = null; show(); }, 1800);
+    if (name === "round_finish") results += 1;
   };
-  window.DATInstallPrompt = { platform, show, storeLink };
+
+  // moment: "round", "match_win" or "match_end". Returns the offer to show, or null.
+  function card(moment) {
+    let offer = moment;
+    if (moment === "round") {
+      const returning = (window.DATPlayer?.profile().days || 0) > 1;
+      if (get("sessionStorage", SESSION_KEY) || Number(get("localStorage", SNOOZE_KEY) || 0) > Date.now()) return null;
+      if (!returning && results < 2) return null; // after one round nobody has decided yet
+      offer = returning ? "return" : "second_result";
+    }
+    const name = appName();
+    // One true reason, written on the game's own page.
+    const reason = (moment.startsWith("match") && panel()?.dataset.reason) || "Play anywhere, even offline.";
+    const box = make("aside", { class: "app-offer", "data-placement": `offer_${offer}`, "aria-label": `Get the ${name} app` });
+    let store = "qr";
+    if (platform === "desktop") {
+      const links = ["android", "ios"].map((w) => storeLink(w, `offer_${offer}`)).filter(Boolean);
+      const row = make("p", { class: "offer-links" });
+      links.forEach((l, i) => row.append(i ? " · " : "", make("a", { href: l.href, rel: "noopener" }, l.store.replace("the ", ""))));
+      box.append(make("img", { class: "qr", src: `/play/qr/${slug}.svg`, width: 104, height: 104, alt: `QR code that opens ${name} on your phone` }),
+        make("div", {}, make("strong", {}, "Take it on your phone"), make("p", {}, `Scan to open ${name}. ${reason.replace(/^Play/, "The free app lets you play")}`), row));
+    } else {
+      const link = storeLink(platform, `offer_${offer}`);
+      if (link) {
+        store = link.id;
+        const go = make("a", { class: "offer-go", href: link.href, rel: "noopener" }, `Get it on ${link.store}`);
+        go.addEventListener("click", () => snooze(30));
+        box.append(make("img", { src: iconSrc(), alt: "", width: 52, height: 52 }), make("div", {}, make("strong", {}, `Get the free ${name} app`), make("p", {}, reason)), go);
+      } else if (platform === "ios") {
+        // No iPhone app yet: a way back is more use than a button that goes nowhere.
+        store = "home_screen";
+        box.setAttribute("aria-label", "Add to Home Screen");
+        box.append(make("img", { src: iconSrc(), alt: "", width: 52, height: 52 }), make("div", {}, make("strong", {}, `Keep ${name} on your Home Screen`), make("p", {}, "Tap Share, then Add to Home Screen.")));
+      } else return null;
+    }
+    if (moment === "round") {
+      set("sessionStorage", SESSION_KEY, "1");
+      const close = make("button", { class: "offer-close", type: "button", "aria-label": "Not now" }, "×");
+      close.addEventListener("click", () => { report("dismiss", offer, store); snooze(7); box.remove(); });
+      box.append(close);
+    }
+    report("shown", offer, store);
+    return box;
+  }
+
+  // Scanned from a desktop: the game is here, and so is the right store.
+  function welcomeScan() {
+    if (platform === "desktop" || new URLSearchParams(location.search).get("utm_source") !== "qr" || get("sessionStorage", SESSION_KEY)) return;
+    const link = storeLink(platform, "offer_qr");
+    if (!link) return;
+    set("sessionStorage", SESSION_KEY, "1");
+    const name = appName();
+    const sheet = make("aside", { class: "install-sheet", "data-placement": "offer_qr", "aria-label": `Get the ${name} app` },
+      make("img", { src: iconSrc(), alt: "", width: 56, height: 56 }),
+      make("b", {}, `${name} is ready below`), make("p", {}, "Play here, or get the free app and play offline."));
+    const go = make("a", { class: "install-go", href: link.href, rel: "noopener" }, `Get it on ${link.store}`);
+    const close = make("button", { class: "install-close", type: "button", "aria-label": "Not now" }, "×");
+    close.addEventListener("click", () => { report("dismiss", "qr", link.id); sheet.remove(); });
+    go.addEventListener("click", () => { snooze(30); sheet.remove(); });
+    sheet.append(go, close);
+    document.body.append(sheet);
+    report("shown", "qr", link.id);
+  }
+  window.DATOffer = { platform, card };
+  // After player.js and the analytics wrappers that load after this file.
+  if (document.readyState === "complete") welcomeScan();
+  else document.addEventListener("DOMContentLoaded", welcomeScan);
 })();

@@ -42,7 +42,7 @@ let hintTrump = null;
 let shownTrick = null;
 const seenTrick = new Set(); // cards already on the table, so only a new card animates in
 let notice = ""; // one-off banner, e.g. after an all-pass redeal
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
 const fmt = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -292,13 +292,6 @@ function showMatchOver() {
       <h2 id="dlg-title" class="${won ? "good" : "bad"}">${won ? "You won the match! 🏆" : "The opponents won the match"}</h2>
       <p class="dlg-score">Final: <b>Us ${state.teamScores[1]}</b> · <b>Them ${state.teamScores[2]}</b></p>
       <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
-      <div class="dlg-promo">
-        <p><strong>Like it? Get the full game.</strong> Egyptian and Syrian 41 variants, English and Arabic, stats and themes.</p>
-        <div class="store-row">
-          <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.tarneeb&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_tarneeb&amp;utm_content=match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-          <a class="store-btn" href="https://apps.apple.com/app/id6785555890?ct=web_game_match_over" rel="noopener"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-        </div>
-      </div>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }

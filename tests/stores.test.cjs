@@ -49,70 +49,10 @@ test('iOS shows only App Store links; games without an iPhone app keep "coming s
   dom.window.close();
 });
 
-test('desktop keeps both stores and never shows the install prompt', async () => {
+test('desktop keeps both stores', () => {
   const { dom, window: w, document: d } = page('play/hearts/index.html', 'https://www.datgamesstudio.com/play/hearts/', 'desktop');
   assert.ok(links(d, 'play.google.com').every(a => visible(w, a)));
   assert.ok(links(d, 'apps.apple.com').every(a => visible(w, a)));
-  assert.equal(w.DATInstallPrompt, undefined);
-  dom.window.close();
-});
-
-test('finishing a round on Android offers that game on Google Play, once per session', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { dom, window: w, document: d, events } = page('play/hearts/index.html', 'https://www.datgamesstudio.com/play/hearts/', 'android');
-  w.DATAnalytics.startMatch();
-  w.DATAnalytics.roundFinish({ round_number: 1, result: 'won' });
-  assert.equal(d.querySelector('.install-sheet'), null, 'waits for the result screen first');
-  t.mock.timers.tick(1800);
-  const sheet = d.querySelector('.install-sheet');
-  assert.ok(sheet);
-  const go = sheet.querySelector('.install-go');
-  const url = new URL(go.href);
-  assert.equal(url.hostname, 'play.google.com');
-  assert.equal(url.searchParams.get('id'), 'com.datgames.hearts');
-  assert.equal(url.searchParams.get('utm_content'), 'post_game');
-  assert.match(sheet.textContent, /Get the Hearts app/);
-  assert.equal(events.findLast(e => e.name === 'install_prompt')?.action, 'shown');
-  go.click();
-  const click = events.findLast(e => e.name === 'store_click');
-  assert.equal(click.placement, 'install_prompt');
-  assert.equal(click.game, 'hearts');
-  // Same session: no second prompt.
-  w.DATAnalytics.startMatch(); w.DATAnalytics.finishMatch({ result: 'lost' });
-  t.mock.timers.tick(2000);
-  assert.equal(events.filter(e => e.name === 'install_prompt' && e.action === 'shown').length, 1);
-  dom.window.close();
-});
-
-test('iOS prompt links to the App Store, dismissing snoozes it for a week', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { dom, window: w, document: d, events } = page('play/spades/index.html', 'https://www.datgamesstudio.com/play/spades/', 'ios');
-  w.DATAnalytics.startMatch(); w.DATAnalytics.finishMatch({ result: 'won' });
-  t.mock.timers.tick(1800);
-  const sheet = d.querySelector('.install-sheet');
-  const url = new URL(sheet.querySelector('.install-go').href);
-  assert.equal(url.hostname, 'apps.apple.com');
-  assert.equal(url.pathname, '/app/id6443504649');
-  assert.equal(url.searchParams.get('ct'), 'web_post_game');
-  sheet.querySelector('.install-close').click();
-  assert.equal(events.findLast(e => e.name === 'install_prompt').action, 'dismiss');
-  const until = Number(w.localStorage.getItem('dat:install-prompt:snooze-until'));
-  const week = 7 * 24 * 60 * 60 * 1000;
-  assert.ok(Math.abs(until - w.Date.now() - week) < 5000);
-  // A new session within the week stays quiet.
-  w.sessionStorage.clear();
-  w.DATAnalytics.startMatch(); w.DATAnalytics.finishMatch({ result: 'won' });
-  t.mock.timers.tick(2000);
-  assert.equal(d.querySelectorAll('.install-sheet').length, 0);
-  dom.window.close();
-});
-
-test('no prompt on iOS for games without an iPhone app', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { dom, window: w, document: d } = page('play/twenty-nine/index.html', 'https://www.datgamesstudio.com/play/twenty-nine/', 'ios');
-  w.DATAnalytics.startMatch(); w.DATAnalytics.finishMatch({ result: 'won' });
-  t.mock.timers.tick(2000);
-  assert.equal(d.querySelector('.install-sheet'), null);
   dom.window.close();
 });
 

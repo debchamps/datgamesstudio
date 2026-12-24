@@ -1,6 +1,6 @@
 /* Premium look for every card game under /play/: paper cards with a printed frame and
    court medallions, woven felts with a stitched rail (plus five velvet felts chosen
-   from the table picker in premium.js), gold-rimmed panels and jewel buttons.
+   from the menu in table.js), gold-rimmed panels and jewel buttons.
    Loaded after /play/play.css and each game's own stylesheet. */
 
 .play-page {
@@ -12,7 +12,7 @@
   --pm-panel-bottom: rgba(5, 20, 15, 0.98);
 }
 
-/* ---------- Velvet felts (body[data-felt], set by premium.js) ---------- */
+/* ---------- Velvet felts (body[data-felt], set by table.js) ---------- */
 body[data-felt="emerald"] .play-page { --felt-hi: #1f8f62; --felt-mid: #0e5a3d; --felt-lo: #05301f; --pm-felt-accent: rgba(230, 193, 90, 0.4); }
 body[data-felt="sapphire"] .play-page { --felt-hi: #2a5fae; --felt-mid: #14346c; --felt-lo: #081a3e; --pm-felt-accent: rgba(207, 217, 242, 0.38); --pm-panel-top: rgba(16, 32, 66, 0.97); --pm-panel-bottom: rgba(6, 14, 34, 0.98); }
 body[data-felt="oxblood"] .play-page { --felt-hi: #922a3a; --felt-mid: #611520; --felt-lo: #2a060c; --pm-felt-accent: rgba(230, 193, 90, 0.42); --pm-panel-top: rgba(58, 14, 22, 0.97); --pm-panel-bottom: rgba(26, 5, 9, 0.98); }
@@ -311,58 +311,10 @@ body[data-game="belote"] .pcard-back {
 }
 @keyframes pm-shine { 0%, 55% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(380%) skewX(-18deg); } }
 
-/* ---------- Table picker (premium.js) ---------- */
-.felt-picker { position: relative; }
-.felt-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 50;
-  display: grid;
-  grid-template-columns: repeat(3, 84px);
-  gap: 10px;
-  padding: 14px;
-  background:
-    linear-gradient(180deg, rgba(16, 30, 24, 0.98), rgba(6, 14, 11, 0.98)) padding-box,
-    var(--pm-gold-rim) border-box;
-  border: 1.5px solid transparent;
-  border-radius: 16px;
-  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
-}
-.felt-menu[hidden] { display: none; }
-.felt-menu p { grid-column: 1 / -1; margin: 0 0 2px; color: var(--pm-gold-text); font: 800 13px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
-.felt-swatch {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  padding: 0;
-  color: rgba(255, 255, 255, 0.85);
-  background: none;
-  border: 0;
-  font: 600 11.5px Inter, sans-serif;
-  cursor: pointer;
-}
-.felt-swatch i {
-  width: 72px; height: 46px;
-  border-radius: 10px;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.14), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 50%, var(--a), var(--b) 60%, var(--c));
-  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18), inset 0 0 0 5px rgba(243, 226, 179, 0.3), 0 4px 10px rgba(0, 0, 0, 0.4);
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-.felt-swatch:hover i { transform: translateY(-2px); }
-.felt-swatch[aria-pressed="true"] { color: var(--pm-gold-text); }
-.felt-swatch[aria-pressed="true"] i { box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18), 0 0 0 2px #e6c15a, 0 0 16px rgba(242, 193, 78, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4); }
-.felt-swatch:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
-
 @media (max-width: 760px) {
   .table::before { inset: 7px; border-radius: 14px; }
   .bid-panel[data-challenge] { padding-top: 64px; }
   .bid-panel[data-challenge]::before { width: 44px; height: 44px; top: 10px; font-size: 17px; }
-  .felt-menu { position: fixed; top: auto; bottom: 16px; left: 50%; right: auto; transform: translateX(-50%); grid-template-columns: repeat(3, 76px); }
-  .felt-swatch i { width: 66px; height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dlg-btn::after { animation: none; display: none; }
