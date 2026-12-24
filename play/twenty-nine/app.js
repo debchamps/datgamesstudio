@@ -1,14 +1,17 @@
 import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
+import { t } from "../text.js";
 
-const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
+const NAMES = { SOUTH: t("You"), EAST: t("Emma"), NORTH: t("Arthur"), WEST: t("William") };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
-const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
+const SUIT_NAME = { S: t("Spades"), H: t("Hearts"), C: t("Clubs"), D: t("Diamonds") };
+/** What happened at a seat, said to you or about someone else. */
+const say = (seat, you, other, vars) => t(seat === "SOUTH" ? you : other, { name: NAMES[seat], ...vars });
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
 const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5 } : { bid: 750, play: 750, trickHold: 1100 };
 const ctxNow = () => ({ ourSetScore: match.us, theirSetScore: match.them, positiveScoring: false });
-const STEP_LABEL = { DOUBLE: "Double", REDOUBLE: "Redouble", SINGLE_HAND: "Single Hand" };
+const STEP_LABEL = { DOUBLE: t("Double"), REDOUBLE: t("Redouble"), SINGLE_HAND: t("Single Hand") };
 
 const $ = (sel) => document.querySelector(sel);
 const el = {
@@ -41,7 +44,7 @@ const keep = window.DATPlayer?.table({
   read: () => ({ state, match, bubbles }),
   write: (saved) => { ({ state, match, bubbles } = saved); },
   render: () => render(),
-  label: () => `Round ${match.round} · Us ${fmt(match.us)}, Them ${fmt(match.them)}`,
+  label: () => t("Round {n} · Us {us}, Them {them}", { n: match.round, us: fmt(match.us), them: fmt(match.them) }),
   ...deal?.keep,
 });
 let match = { us: 0, them: 0, dealer: "WEST", round: 1 };
@@ -62,23 +65,23 @@ function cardEl(card) {
   const d = document.createElement("div");
   d.className = `pcard ${isRed(card) ? "red" : "black"}${FACE.has(card.rank) ? " face" : ""}`;
   d.setAttribute("role", "img");
-  d.setAttribute("aria-label", `${card.rank} of ${SUIT_NAME[card.suit].toLowerCase()}`);
+  d.setAttribute("aria-label", t("{rank} of {suit}", { rank: card.rank, suit: SUIT_NAME[card.suit].toLowerCase() }));
   d.innerHTML = `<span class="pc-corner">${card.rank}<i>${GLYPH[card.suit]}</i></span><span class="pc-pip" data-rank="${card.rank}">${GLYPH[card.suit]}</span><span class="pc-corner pc-br">${card.rank}<i>${GLYPH[card.suit]}</i></span><span class="pc-pts">${E.pts(card) ? E.pts(card) : ""}</span>`;
   return d;
 }
 
 function render() {
   if (!state) return;
-  el.score.innerHTML = `<span class="sc-us">Us <b>${fmt(match.us)}</b></span><span class="sc-them">Them <b>${fmt(match.them)}</b></span>`;
-  el.round.textContent = `Round ${match.round}`;
+  el.score.innerHTML = `<span class="sc-us">${t("Us")} <b>${fmt(match.us)}</b></span><span class="sc-them">${t("Them")} <b>${fmt(match.them)}</b></span>`;
+  el.round.textContent = t("Round {n}", { n: match.round });
 
   const bidderSeat = state.phase === "BIDDING" ? null : state.bidding.highestBidder || E.SEATS.find((s) => s === state.trumpSetter);
   for (const s of E.SEATS) {
     const seat = el.seats[s];
-    seat.querySelector("[data-name]").textContent = NAMES[s] + (s === "NORTH" ? " (partner)" : "");
+    seat.querySelector("[data-name]").textContent = s === "NORTH" ? t("{name} (partner)", { name: NAMES[s] }) : NAMES[s];
     const pts = state.pointsWon[s];
     const tricks = state.tricksWon[s];
-    const call = bubbles[s] ? bubbles[s] : E.sitOutSeat(state) === s ? "Sitting out" : state.phase === "PLAYING" || state.phase === "ROUND_OVER" ? `${tricks} tricks · ${pts} pts` : "";
+    const call = bubbles[s] ? bubbles[s] : E.sitOutSeat(state) === s ? t("Sitting out") : state.phase === "PLAYING" || state.phase === "ROUND_OVER" ? t("{tricks} tricks · {points} pts", { tricks, points: pts }) : "";
     seat.querySelector("[data-call]").textContent = call || "–";
     seat.classList.toggle("is-turn", state.turn === s && state.phase !== "ROUND_OVER" && !shownTrick);
     seat.classList.toggle("is-winner", !!shownTrick && shownTrick.winner === s);
@@ -91,26 +94,26 @@ function render() {
   el.contract.hidden = !inPlay;
   if (inPlay) {
     const target = E.winningBid(state.bidding);
-    const stake = state.multiplier === 4 ? " · Redoubled ×4" : state.multiplier === 2 ? " · Doubled ×2" : "";
+    const stake = state.multiplier === 4 ? ` · ${t("Redoubled ×4")}` : state.multiplier === 2 ? ` · ${t("Doubled ×2")}` : "";
     el.contract.textContent = state.isSingleHand
-      ? `${NAMES[state.singleHandPlayer]}: Single Hand · all 8 tricks${stake}`
-      : `${NAMES[state.trumpSetter]} bid ${target}${stake}`;
+      ? t("{name}: Single Hand · all 8 tricks", { name: NAMES[state.singleHandPlayer] }) + stake
+      : t("{name}: bid {n}", { name: NAMES[state.trumpSetter], n: target }) + stake;
   }
   el.trumpChip.hidden = !inPlay;
   if (inPlay) {
     const revealed = E.isTrumpRevealed(state) || (state.phase === "ROUND_OVER" && !state.isSingleHand);
     if (state.isSingleHand) {
       el.trumpChip.className = "chip-trump hidden-trump";
-      el.trumpChip.innerHTML = `No trump <b>–</b> single hand`;
+      el.trumpChip.innerHTML = `${t("No trump")} <b>–</b> ${t("Single Hand")}`;
     } else if (revealed) {
       el.trumpChip.className = "chip-trump " + (state.trump === "H" || state.trump === "D" ? "red" : "");
-      el.trumpChip.innerHTML = `Trump <b>${GLYPH[state.trump]}</b> ${SUIT_NAME[state.trump]}`;
+      el.trumpChip.innerHTML = `${t("Trump")} <b>${GLYPH[state.trump]}</b> ${SUIT_NAME[state.trump]}`;
     } else if (state.trumpSetter === "SOUTH") {
       el.trumpChip.className = "chip-trump mine " + (state.trump === "H" || state.trump === "D" ? "red" : "");
-      el.trumpChip.innerHTML = `Your trump <b>${GLYPH[state.trump]}</b> hidden`;
+      el.trumpChip.innerHTML = `${t("Your trump")} <b>${GLYPH[state.trump]}</b> ${t("hidden")}`;
     } else {
       el.trumpChip.className = "chip-trump hidden-trump";
-      el.trumpChip.innerHTML = `Trump <b>?</b> hidden`;
+      el.trumpChip.innerHTML = `${t("Trump")} <b>?</b> ${t("hidden")}`;
     }
   }
 
@@ -147,12 +150,12 @@ function render() {
   if (bidding) {
     const b = state.bidding;
     el.bidInfo.textContent = b.highestBidder
-      ? `Current bid: ${b.highest} by ${NAMES[b.highestBidder]}`
-      : "No bid yet. The minimum bid is 16.";
+      ? t("Current bid: {n}, {name}", { n: b.highest, name: NAMES[b.highestBidder] })
+      : t("No bid yet. The minimum bid is 16.");
     const pass = document.createElement("button");
     pass.type = "button";
     pass.className = "bid-btn bid-pass" + (hintBid === null ? " is-hint" : "");
-    pass.textContent = "Pass";
+    pass.textContent = t("Pass");
     pass.addEventListener("click", () => onBid(null));
     el.bidButtons.appendChild(pass);
     for (let n = E.minimumLegalBid(state, "SOUTH"); n <= E.MAX_BID; n++) {
@@ -187,8 +190,8 @@ function render() {
   if (asking) {
     const step = state.challenge.step;
     el.challenge.dataset.step = step;
-    const stakeNote = { DOUBLE: "Double: stakes ×2 for both sides.", REDOUBLE: `${NAMES[state.doubler]} doubled. Redouble for ×4?`, SINGLE_HAND: "Single Hand: win all 8 tricks alone for +3 (−3 if you lose one). Your partner sits out." }[step];
-    el.challengeInfo.textContent = step === "DOUBLE" ? `${NAMES[state.trumpSetter]} bid ${E.winningBid(state.bidding)}. ${stakeNote}` : stakeNote;
+    const stakeNote = { DOUBLE: t("Double: stakes ×2 for both sides."), REDOUBLE: t("{name} doubled. Redouble for ×4?", { name: NAMES[state.doubler] }), SINGLE_HAND: t("Single Hand: win all 8 tricks alone for +3 (−3 if you lose one). Your partner sits out.") }[step];
+    el.challengeInfo.textContent = step === "DOUBLE" ? `${t("{name}: bid {n}", { name: NAMES[state.trumpSetter], n: E.winningBid(state.bidding) })}. ${stakeNote}` : stakeNote;
     const yes = document.createElement("button");
     yes.type = "button";
     yes.className = "bid-btn bid-yes" + (hintChallenge === true ? " is-hint" : "");
@@ -197,7 +200,7 @@ function render() {
     const no = document.createElement("button");
     no.type = "button";
     no.className = "bid-btn bid-pass" + (hintChallenge === false ? " is-hint" : "");
-    no.textContent = step === "SINGLE_HAND" ? "No, play normally" : "Pass";
+    no.textContent = t(step === "SINGLE_HAND" ? "No, play normally" : "Pass");
     no.addEventListener("click", () => onChallenge(false));
     el.challengeButtons.append(yes, no);
   }
@@ -211,7 +214,7 @@ function render() {
 }
 
 const fmt = (n) => (n > 0 ? `+${n}` : `${n}`);
-const setStatus = (t) => (el.status.textContent = t);
+const setStatus = (text) => (el.status.textContent = text);
 
 // ── Game flow ───────────────────────────────────────────────────────────────
 
@@ -221,29 +224,35 @@ async function advance() {
     render();
     keep?.save();
     if (state.phase === "BIDDING") {
+      const call = state.turn === "SOUTH" && deal?.asked(Rules.choices(state));
+      if (call) {
+        state = call === "pass" ? E.applyPass(state, "SOUTH") : E.applyBid(state, "SOUTH", Number(call));
+        bubbles.SOUTH = call === "pass" ? t("Pass") : t("Bid {n}", { n: call });
+        continue;
+      }
       if (state.turn === "SOUTH") {
-        setStatus(state.bidding.highestBidder ? "Your turn to bid. Raise or pass." : "Your turn. Bid at least 16, or pass.");
+        setStatus(t(state.bidding.highestBidder ? "Your turn to bid. Raise or pass." : "Your turn. Bid at least 16, or pass."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} is bidding…`);
+      setStatus(t("{name} is bidding…", { name: NAMES[state.turn] }));
       await sleep(SPEED.bid);
       if (token !== run) return;
       const seat = state.turn;
       const bid = E.chooseBid(state, seat);
       if (bid === null) {
         state = E.applyPass(state, seat);
-        bubbles[seat] = "Pass";
+        bubbles[seat] = t("Pass");
       } else {
         state = E.applyBid(state, seat, bid);
-        bubbles[seat] = `Bid ${bid}`;
+        bubbles[seat] = t("Bid {n}", { n: bid });
       }
     } else if (state.phase === "TRUMP_SELECTION") {
       bubbles = {};
       if (state.turn === "SOUTH") {
-        setStatus("You won the bid. Choose the trump suit. It stays hidden.");
+        setStatus(t("You won the bid. Choose the trump suit. It stays hidden."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} won the bid at ${E.winningBid(state.bidding)} and is choosing trump…`);
+      setStatus(t("{name} won the bid at {n} and is choosing trump…", { name: NAMES[state.turn], n: E.winningBid(state.bidding) }));
       await sleep(SPEED.bid * 1.2);
       if (token !== run) return;
       state = E.selectTrump(state, E.chooseTrump(state, state.turn));
@@ -253,25 +262,25 @@ async function advance() {
       const seat = E.challengeDecider(state);
       const step = state.challenge.step;
       if (seat === "SOUTH") {
-        setStatus(step === "SINGLE_HAND" ? "Do you want to play a Single Hand?" : step === "DOUBLE" ? "Do you want to Double?" : "Do you want to Redouble?");
+        setStatus(t(step === "SINGLE_HAND" ? "Do you want to play a Single Hand?" : step === "DOUBLE" ? "Do you want to Double?" : "Do you want to Redouble?"));
         return;
       }
-      setStatus(step === "SINGLE_HAND" ? `${NAMES[seat]} is considering a Single Hand…` : `${NAMES[seat]} is considering a ${STEP_LABEL[step]}…`);
+      setStatus(`${STEP_LABEL[step]}? ${t("{name} is thinking…", { name: NAMES[seat] })}`);
       await sleep(step === "SINGLE_HAND" ? SPEED.bid * 0.45 : SPEED.bid);
       if (token !== run) return;
       const call = E.chooseChallenge(state, seat, ctxNow());
       state = E.challengeAnswer(state, call);
       if (call) {
-        bubbles[seat] = step === "SINGLE_HAND" ? "Single Hand!" : `${STEP_LABEL[step]}!`;
+        bubbles[seat] = `${STEP_LABEL[step]}!`;
         render();
-        setStatus(step === "DOUBLE" ? `${NAMES[seat]} doubles! Stakes are ×2.` : step === "REDOUBLE" ? `${NAMES[seat]} redoubles! Stakes are ×4.` : `${NAMES[seat]} plays a Single Hand: all 8 tricks alone.`);
+        setStatus(t(step === "DOUBLE" ? "{name} doubles! Stakes are ×2." : step === "REDOUBLE" ? "{name} redoubles! Stakes are ×4." : "{name} plays a Single Hand: all 8 tricks alone.", { name: NAMES[seat] }));
         await sleep(SPEED.bid * 1.3);
         if (token !== run) return;
       }
       if (state.phase === "PLAYING") {
         bubbles = {};
         if (state.isSingleHand) {
-          setStatus(`${NAMES[state.singleHandPlayer]} plays a Single Hand: all 8 tricks alone. ${NAMES[E.opposite(state.singleHandPlayer)]} sits out.`);
+          setStatus(say(state.singleHandPlayer, "You play a Single Hand: all 8 tricks alone.", "{name} plays a Single Hand: all 8 tricks alone."));
           render();
           await sleep(SPEED.bid * 1.3);
           if (token !== run) return;
@@ -281,23 +290,21 @@ async function advance() {
       if (state.turn === "SOUTH") {
         const lead = state.currentTrick.length === 0;
         const reveal = E.canRevealTrump(state, "SOUTH");
-        setStatus(
-          lead
-            ? "Your lead. Play any card."
-            : reveal
-              ? "You can't follow suit. Show the trump to cut, or throw a card."
-              : "Your turn. Glowing cards are legal plays.",
-        );
+        setStatus(t(lead
+          ? "Your lead. Play any card."
+          : reveal
+            ? "You can't follow suit. Show the trump to cut, or throw a card."
+            : "Your turn. Glowing cards are legal plays."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} is thinking…`);
+      setStatus(t("{name} is thinking…", { name: NAMES[state.turn] }));
       await sleep(SPEED.play);
       if (token !== run) return;
       const seat = state.turn;
       if (E.canRevealTrump(state, seat) && E.shouldRevealTrump(state, seat)) {
         state = E.revealTrump(state, seat);
         render();
-        setStatus(`${NAMES[seat]} asks to see trump: ${SUIT_NAME[state.trump]}!`);
+        setStatus(t("{name} asks to see trump: {suit}!", { name: NAMES[seat], suit: SUIT_NAME[state.trump] }));
         await sleep(SPEED.play + 300);
         if (token !== run) return;
       }
@@ -318,13 +325,13 @@ async function playCard(seat, card, token) {
   if (seat === "SOUTH") window.DATAnalytics?.cardPlayed();
   hintCard = null;
   hintReveal = false;
-  if (!hadPair && state.pairDeclaredBy) setStatus(`${NAMES[state.pairDeclaredBy]} declared the K+Q pair of trump!`);
+  if (!hadPair && state.pairDeclaredBy) setStatus(say(state.pairDeclaredBy, "You declared the K+Q pair of trump!", "{name} declared the K+Q pair of trump!"));
   if (state.completedTricks.length > before) {
     const last = state.completedTricks[state.completedTricks.length - 1];
     shownTrick = { plays: last.plays, winner: last.winner };
     render();
     const trickPts = last.plays.reduce((n, p) => n + E.pts(p.card), 0);
-    setStatus(`${NAMES[last.winner]} takes the trick${trickPts ? ` (${trickPts} point${trickPts > 1 ? "s" : ""})` : ""}.`);
+    setStatus(`${say(last.winner, "You take the trick.", "{name} takes the trick.")}${trickPts ? ` +${trickPts}` : ""}`);
     await sleep(SPEED.trickHold);
     if (token !== run) return;
     shownTrick = null;
@@ -336,10 +343,10 @@ function onBid(value) {
   hintBid = undefined;
   if (value === null) {
     state = E.applyPass(state, "SOUTH");
-    bubbles.SOUTH = "Pass";
+    bubbles.SOUTH = t("Pass");
   } else {
     state = E.applyBid(state, "SOUTH", value);
-    bubbles.SOUTH = `Bid ${value}`;
+    bubbles.SOUTH = t("Bid {n}", { n: value });
   }
   advance();
 }
@@ -356,7 +363,7 @@ function onChallenge(call) {
   const step = state.challenge.step;
   hintChallenge = undefined;
   state = E.challengeAnswer(state, call);
-  if (call) bubbles.SOUTH = step === "SINGLE_HAND" ? "Single Hand!" : `${STEP_LABEL[step]}!`;
+  if (call) bubbles.SOUTH = `${STEP_LABEL[step]}!`;
   if (state.phase === "PLAYING") bubbles = {};
   advance();
 }
@@ -375,7 +382,7 @@ function onReveal() {
   hintReveal = false;
   const mustCut = E.legalMoves(state, "SOUTH").every((c) => c.suit === state.trump);
   render();
-  setStatus(`Trump is ${SUIT_NAME[state.trump]}. ${mustCut ? "You must play a trump." : "You hold no trump, so play any card."}`);
+  setStatus(`${t("Trump is {suit}.", { suit: SUIT_NAME[state.trump] })} ${t(mustCut ? "You must play a trump." : "You hold no trump, so play any card.")}`);
 }
 
 function onHint() {
@@ -400,40 +407,39 @@ function showRoundOver() {
   render();
 
   const decided = match.us >= E.MATCH_SCORE || match.them >= E.MATCH_SCORE || match.us <= -E.MATCH_SCORE || match.them <= -E.MATCH_SCORE;
-  const bidderName = r.bidderUs ? "Your team" : "Opponents";
-  const bidderPts = r.bidderUs ? r.ourPoints : r.theirPoints;
+    const bidderPts = r.bidderUs ? r.ourPoints : r.theirPoints;
   const pairNote = r.pairDeclaredBy
-    ? `<p class="dlg-note">${NAMES[r.pairDeclaredBy]} declared the K+Q pair, so the target moved to <b>${r.effectiveTarget}</b>.</p>`
+    ? `<p class="dlg-note">${t("K+Q pair, {name}: the target moved to {n}.", { name: NAMES[r.pairDeclaredBy], n: `<b>${r.effectiveTarget}</b>` })}</p>`
     : "";
-  const title = r.isSingleHand
+  const title = t(r.isSingleHand
     ? r.bidderUs
       ? r.succeeded ? "Single Hand made!" : "Single Hand lost"
       : r.succeeded ? "Opponents made a Single Hand" : "You stopped the Single Hand!"
     : r.bidderUs
       ? r.succeeded ? "You made the bid!" : "Bid missed"
-      : r.succeeded ? "Opponents made their bid" : "You set them!";
+      : r.succeeded ? "Opponents made their bid" : "You set them!");
   const good = r.bidderUs === r.succeeded;
   window.DATAnalytics?.roundFinish({ round_number: match.round, result: good ? "won" : "lost" });
   if (decided) window.DATAnalytics?.finishMatch({ result: match.us >= E.MATCH_SCORE || match.them <= -E.MATCH_SCORE ? "won" : "lost" });
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Round ${match.round} · ${r.isSingleHand ? "Single Hand" : `Trump ${GLYPH[r.trump]} ${SUIT_NAME[r.trump]}`}${r.multiplier > 1 ? ` · ${r.multiplier === 4 ? "Redoubled ×4" : "Doubled ×2"}` : ""}</p>
+      <p class="dlg-eyebrow">${t("Round {n}", { n: match.round })} · ${r.isSingleHand ? t("Single Hand") : `${t("Trump")} ${GLYPH[r.trump]} ${SUIT_NAME[r.trump]}`}${r.multiplier > 1 ? ` · ${t(r.multiplier === 4 ? "Redoubled ×4" : "Doubled ×2")}` : ""}</p>
       <h2 id="dlg-title" class="${good ? "good" : "bad"}">${title}</h2>
       <table class="score-table">
-        <thead><tr><th></th><th>Card points</th><th>Tricks</th></tr></thead>
+        <thead><tr><th></th><th>${t("Card points")}</th><th>${t("Tricks")}</th></tr></thead>
         <tbody>
-          <tr class="me"><th>Us</th><td><strong>${r.ourPoints}</strong></td><td>${r.ourTricks}</td></tr>
-          <tr><th>Them</th><td><strong>${r.theirPoints}</strong></td><td>${r.theirTricks}</td></tr>
+          <tr class="me"><th>${t("Us")}</th><td><strong>${r.ourPoints}</strong></td><td>${r.ourTricks}</td></tr>
+          <tr><th>${t("Them")}</th><td><strong>${r.theirPoints}</strong></td><td>${r.theirTricks}</td></tr>
         </tbody>
       </table>
       <p class="dlg-note">${
         r.isSingleHand
-          ? `${NAMES[r.bidder]} needed all 8 tricks. ${r.succeeded ? "Swept them: +3." : "Lost a trick: −3."}`
-          : `${bidderName} bid <b>${r.bidTarget}</b> and took <b>${bidderPts}</b>. ${r.succeeded ? "Bid made" : "Bid missed"}: ${fmt(r.bidderUs ? r.ourDelta : r.theirDelta)}${r.multiplier > 1 ? ` (×${r.multiplier})` : ""}.`
+          ? t(r.succeeded ? "{name}: all 8 tricks alone, +3." : "{name}: lost a trick, −3.", { name: NAMES[r.bidder] })
+          : `${t(r.bidderUs ? "Your team bid {n} and took {points}." : "Opponents bid {n} and took {points}.", { n: `<b>${r.bidTarget}</b>`, points: `<b>${bidderPts}</b>` })} ${t(r.succeeded ? "Bid made" : "Bid missed")}: ${fmt(r.bidderUs ? r.ourDelta : r.theirDelta)}${r.multiplier > 1 ? ` (×${r.multiplier})` : ""}`
       }</p>
       ${pairNote}
-      <p class="dlg-score">Match: <b>Us ${fmt(match.us)}</b> · <b>Them ${fmt(match.them)}</b> <small>(first to +${E.MATCH_SCORE} wins)</small></p>
-      <button class="dlg-btn" type="button" data-next autofocus>${decided ? "See final result" : "Next round"}</button>
+      <p class="dlg-score">${t("Match:")} <b>${t("Us")} ${fmt(match.us)}</b> · <b>${t("Them")} ${fmt(match.them)}</b> <small>${t("(first to +{n} wins)", { n: E.MATCH_SCORE })}</small></p>
+      <button class="dlg-btn" type="button" data-next autofocus>${t(decided ? "See final result" : "Next round")}</button>
     </div>`;
   el.overlay.querySelector("[data-next]").addEventListener("click", () => {
     el.overlay.hidden = true;
@@ -449,10 +455,10 @@ function showMatchOver() {
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Match complete</p>
-      <h2 id="dlg-title" class="${won ? "good" : "bad"}">${won ? "You won the match! 🏆" : "The opponents won the match"}</h2>
-      <p class="dlg-score">Final: <b>Us ${fmt(match.us)}</b> · <b>Them ${fmt(match.them)}</b></p>
-      <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
+      <p class="dlg-eyebrow">${t("Match complete")}</p>
+      <h2 id="dlg-title" class="${won ? "good" : "bad"}">${t(won ? "You won the match! 🏆" : "The opponents won the match")}</h2>
+      <p class="dlg-score">${t("Final:")} <b>${t("Us")} ${fmt(match.us)}</b> · <b>${t("Them")} ${fmt(match.them)}</b></p>
+      <button class="dlg-btn" type="button" data-again autofocus>${t("Play again")}</button>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }

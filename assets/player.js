@@ -17,6 +17,7 @@
   const SAVE_DAYS = 60; // older matches are forgotten
   const DAY = 86400000;
   const DEALS = { callbreak: "Callbreak", hokm: "Hokm", "twenty-nine": "29", estimation: "Estimation" }; // games with a deal of the day
+  const LANGS = { fa: "hokm", ar: "estimation", bn: "twenty-nine", hi: "callbreak", ne: "callbreak" }; // /fa/hokm/ and so on
   const GOALS = ["deal", "trick", "round"];
   const AVATARS = ["🦊", "🐯", "🦉", "🐘", "🦚", "🐬", "🐢", "🦁"];
 
@@ -25,16 +26,18 @@
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
   const remove = (key) => { try { localStorage.removeItem(key); } catch (_) {} };
   const isObject = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const t = window.DATText;
   const count = (x) => (Number.isInteger(x) && x > 0 ? x : 0);
   const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); };
 
   // ---------- Profile and results ----------
   function profile() {
     const p = read(PROFILE_KEY);
-    const out = { name: "", avatar: 0, days: 0, lastDay: 0, games: {}, deals: {}, today: { day: today(), done: [] }, stamps: [] };
+    const out = { name: "", avatar: 0, lang: "", days: 0, lastDay: 0, games: {}, deals: {}, today: { day: today(), done: [] }, stamps: [] };
     if (!isObject(p)) return out;
     if (typeof p.name === "string") out.name = p.name.slice(0, 20);
     if (AVATARS[p.avatar]) out.avatar = p.avatar;
+    if (p.lang === "en" || Object.hasOwn(LANGS, p.lang || "")) out.lang = p.lang;
     out.days = count(p.days);
     out.lastDay = count(p.lastDay);
     if (isObject(p.games)) {
@@ -60,7 +63,16 @@
   const gameOf = (p) => (p.games[slug] ||= { rounds: 0, matches: 0, wins: 0, beats: 0, at: 0 });
   function seen(p) {
     gameOf(p).at = Date.now();
+    // The language of the last table played, among the games that have a choice.
+    if (window.DAT_LANG) p.lang = window.DAT_LANG.code;
+    else if (Object.values(LANGS).includes(slug)) p.lang = "en";
     if (p.lastDay !== today()) { p.days += 1; p.lastDay = today(); }
+  }
+
+  /** Where a game is played: in the language last used, else the browser's own, else English. */
+  function playUrl(game) {
+    const lang = window.DAT_LANG?.code || profile().lang || String(navigator.language || "").slice(0, 2).toLowerCase();
+    return LANGS[lang] === game ? `/${lang}/${game}/` : `/play/${game}/`;
   }
 
   // ---------- Goals, stamps, passport ----------
@@ -103,7 +115,7 @@
   /** Every table in the catalog, and whether its passport stamp is earned: one match won, or the house beaten once. */
   function passport() {
     const p = profile();
-    return Object.entries(window.DATGameCatalog?.games || {}).map(([game, g]) => ({ game, name: g.name, icon: g.icon, play: g.play, won: game === "snake-uncoil" ? !!snake()?.cleared : won(p.games[game]) }));
+    return Object.entries(window.DATGameCatalog?.games || {}).map(([game, g]) => ({ game, name: g.name, icon: g.icon, play: playUrl(game), won: game === "snake-uncoil" ? !!snake()?.cleared : won(p.games[game]) }));
   }
   const deal = (game, day = today()) => profile().deals[game]?.find((d) => d.day === day) || null;
   /** Today's deal is over. Only the first result for a day's cards counts. */
@@ -223,7 +235,6 @@
 .pl-seat small { margin-top: 2px; color: rgba(255,255,255,.78); font-size: 13px; line-height: 1.3; }
 .pl-seat em { flex: none; padding: 11px 16px; color: #15120e; background: #f2c14e; border-radius: 11px; font: 800 14px/1 "Plus Jakarta Sans", Inter, sans-serif; }
 .pl-seat.is-main { border-color: rgba(242,193,78,.6); }
-@media (min-width: 761px) and (max-width: 960px) { .site-nav:has(a[href="/you/"]) a[href="/#contact"], .site-nav:has(a[href="/you/"]) a[href="#contact"], .site-nav:has(a[href="/you/"]) a[href="#new"] { display: none; } }
 @media (max-width: 760px) {
   .pl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pl-row .is-main { grid-column: 1 / -1; }
@@ -244,9 +255,9 @@
 
   function welcomeBack(label) {
     document.querySelector(".seat-note")?.remove();
-    const fresh = make("button", { type: "button" }, "Start new");
-    const close = make("button", { type: "button", "aria-label": "Close" }, "×");
-    const note = make("div", { class: "seat-note", role: "status" }, make("div", {}, make("b", {}, "Your seat is still warm"), make("span", {}, label)), fresh, close);
+    const fresh = make("button", { type: "button" }, t("Start new"));
+    const close = make("button", { type: "button", "aria-label": t("Close") }, "×");
+    const note = make("div", { class: "seat-note", role: "status" }, make("div", {}, make("b", {}, t("Your seat is still warm")), make("span", {}, label)), fresh, close);
     fresh.addEventListener("click", () => { note.remove(); document.querySelector("[data-new]")?.click(); });
     close.addEventListener("click", () => note.remove());
     document.body.appendChild(note);
@@ -284,7 +295,7 @@
       const s = game === "snake-uncoil" ? snake() : null;
       const g = p.games[game];
       if (!save && !s && !g) return null;
-      return { game, name: catalog[game].name, icon: catalog[game].icon, play: catalog[game].play, waiting: !!save,
+      return { game, name: catalog[game].name, icon: catalog[game].icon, play: playUrl(game), waiting: !!save,
         at: Math.max(save?.at || 0, g?.at || 0), line: save ? String(save.label || "Match in progress").slice(0, 60) : s ? `Level ${s.level} is next` : resultLine(game, g) };
     }).filter(Boolean).sort((a, b) => b.waiting - a.waiting || b.at - a.at);
   }
@@ -292,24 +303,24 @@
   function seatLink(s, main) {
     return make("a", { class: `pl-seat${main ? " is-main" : ""}`, href: s.play, "data-placement": "continue", "aria-label": `${s.waiting ? "Continue" : "Play"} ${s.name}, ${s.line}` },
       make("img", { src: s.icon, alt: "", width: 44, height: 44 }),
-      make("span", {}, make("strong", {}, s.name), make("small", {}, s.line)),
+      make("span", {}, make("strong", {}, s.name), make("small", {}, make("bdi", {}, s.line))), // a score saved in Arabic keeps its own order
       main ? make("em", {}, s.waiting ? "Continue" : "Play") : null);
   }
 
   function render() {
-    const known = !!(Object.keys(profile().games).length || snake() || dailyTrick().solved);
-    if (!known) return;
-    const nav = document.querySelector("[data-site-nav]");
-    if (nav && !nav.querySelector('a[href="/you/"]')) {
-      nav.insertBefore(make("a", { href: "/you/" }, "My games"), nav.querySelector(".nav-cta"));
-    }
     const home = document.querySelector("[data-player-home]");
-    const list = home ? seats().slice(0, 3) : [];
-    if (!list.length) return;
+    const all = home ? seats() : [];
+    if (!all.length) return;
+    // The catalog says how you did at each table, and the filters still work on it.
+    for (const s of all) {
+      const line = document.querySelector(`[data-game="${s.game}"] [data-record]`);
+      if (line) { line.replaceChildren(make("bdi", {}, s.line)); line.hidden = false; }
+    }
+    const list = all.slice(0, 3);
     const { name } = profile();
     const row = make("div", { class: `pl-row is-${list.length}` }, ...list.map((s, i) => seatLink(s, i === 0)));
     home.replaceChildren(
-      make("p", { class: "pl-hello" }, make("span", {}, name ? `Welcome back, ${name}` : "Welcome back"), make("a", { href: "/you/", "data-placement": "continue" }, "My games →")),
+      make("p", { class: "pl-hello" }, make("span", {}, `${list[0].waiting ? "Your seat is still warm" : "Welcome back"}${name ? `, ${name}` : ""}`), make("a", { href: "/you/", "data-placement": "continue" }, "My games →")),
       row);
     home.hidden = false;
     document.documentElement.classList.add("is-returning");
@@ -323,7 +334,7 @@
     } catch (_) {}
   }
 
-  window.DATPlayer = { AVATARS, DEALS, GOALS, today, profile, change, table, savedMatch, seats, seatLink, resultLine, snake, dailyTrick, forget, make,
+  window.DATPlayer = { AVATARS, DEALS, GOALS, today, profile, change, table, savedMatch, seats, seatLink, resultLine, snake, dailyTrick, forget, make, playUrl,
     streak, passport, deal, finishDeal, takeNews: () => news.splice(0) };
   // Not before DOMContentLoaded: game-catalog.js is also deferred and comes after this file.
   if (document.readyState === "complete") render();

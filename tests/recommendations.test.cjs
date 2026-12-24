@@ -61,10 +61,8 @@ test('country profiles change hero copy, catalog order and existing play links t
     assert.deepEqual(p.featured(), featured, country);
     assert.equal(p.w.DATRecommendationContext.recommendation_source, 'ip');
     assert.equal(p.w.document.querySelector('[data-recommendations]').dataset.recommendationStatus, 'ready');
-    assert.deepEqual([...p.w.document.querySelectorAll('.play-tile')].slice(0, 3).map(el => el.getAttribute('href')), featured.map(slug => `/play/${slug}/`));
+    assert.deepEqual([...p.w.document.querySelectorAll('.game-card')].slice(0, 3).map(el => el.dataset.game), featured);
     assert.equal(p.w.document.querySelectorAll('.game-card').length, 15);
-    assert.equal(p.w.document.querySelectorAll('.play-tile').length, 13);
-    assert.deepEqual([...p.w.document.querySelectorAll('[data-regional-screen]')].map(el => el.getAttribute('src')), [pair[1], pair[0], 'snake-uncoil'].map(slug => p.w.DATGameCatalog.games[slug].screen));
     assert.equal(p.events.filter(event => event.name === 'recommendation_view').length, 1);
     for (const game of Object.values(p.w.DATGameCatalog.games)) {
       for (const asset of [game.icon, game.screen, `${game.play}index.html`]) assert.ok(fs.existsSync(path.join(root, asset)), asset);

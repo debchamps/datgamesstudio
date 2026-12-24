@@ -91,20 +91,10 @@
       list.replaceChildren(...featured.map(createCard));
       list.dataset.gameSet = featured.join("|");
     }
-    const copy = surface.querySelector("[data-regional-copy]");
-    if (copy) copy.textContent = `${catalog.games[featured[0]].name}, ${catalog.games[featured[1]].name} and a clever puzzle — ready when you are. Play in your browser, or get our apps for Android and iPhone.`;
-    reorder(".play-tiles", ".play-tile", featured, (node) => node.getAttribute("href").split("/")[2]);
     reorder(".play-hub-grid", ".play-hub-card", featured, (node) => node.querySelector(".phc-main").getAttribute("href").split("/")[2]);
-    reorder("[data-games]", ".game-card", featured, (node) => {
-      const id = node.id.replace("game-", "");
-      return { twentynine: "twenty-nine", snakeuncoil: "snake-uncoil", ginrummy: "gin-rummy" }[id] || id;
-    });
-    // The phone composition follows the same featured games at every width;
-    // lazy images keep it secondary to the immediately playable links.
-    surface.querySelectorAll("[data-regional-screen]").forEach((image) => {
-      const game = catalog.games[featured[Number(image.dataset.regionalScreen)]];
-      if (image.getAttribute("src") !== game.screen) image.src = game.screen;
-    });
+    // A returning visitor's own tables come before the region's.
+    const own = (window.DATPlayer?.seats() || []).map((seat) => seat.game);
+    reorder("[data-games]", ".game-card", [...own, ...featured], (node) => node.dataset.game);
   }
 
   function trackView() {
@@ -138,7 +128,7 @@
   document.addEventListener("touchstart", freeze, { capture: true, passive: true, once: true });
   document.addEventListener("focusin", freeze, { capture: true, once: true });
   document.addEventListener("pointerover", (event) => {
-    if (event.target instanceof Element && event.target.closest(".hero-game-play, .play-tile, .phc-main")) finalize();
+    if (event.target instanceof Element && event.target.closest(".hero-game-play, .phc-main")) finalize();
   }, { capture: true });
   window.addEventListener("scroll", () => { if (window.scrollY > 0) finalize(); }, { passive: true });
   document.addEventListener("click", (event) => {

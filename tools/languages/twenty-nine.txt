@@ -1,0 +1,97 @@
+# 29 in Bengali (/bn/twenty-nine/). Terms follow the app: ডাক bid, তুরুপ trump, হাত trick, সঙ্গী partner.
+en | bn
+29 | ২৯
+Emma | রিয়া
+Arthur | বিক্রম
+William | অর্জুন
+Double | ডাবল
+Redouble | রিডাবল
+Single Hand | সিঙ্গেল হ্যান্ড
+Round {n} · Us {us}, Them {them} | রাউন্ড {n} · আমরা {us}, ওরা {them}
+Us | আমরা
+Them | ওরা
+Round {n} | রাউন্ড {n}
+{name} (partner) | {name} (সঙ্গী)
+Sitting out | এবার খেলছে না
+{tricks} tricks · {points} pts | {tricks} হাত · {points} পয়েন্ট
+Redoubled ×4 | রিডাবল ×4
+Doubled ×2 | ডাবল ×2
+{name}: Single Hand · all 8 tricks | {name}: সিঙ্গেল হ্যান্ড · 8টি হাতই
+{name}: bid {n} | {name}: ডাক {n}
+No trump | তুরুপ নেই
+Trump | তুরুপ
+Your trump | আপনার তুরুপ
+hidden | লুকানো
+Current bid: {n}, {name} | এখনকার ডাক: {n}, {name}
+No bid yet. The minimum bid is 16. | এখনও কেউ ডাকেনি। সর্বনিম্ন ডাক 16।
+Pass | পাস
+Double: stakes ×2 for both sides. | ডাবল: দুই দলের জন্যই বাজি ×2।
+{name} doubled. Redouble for ×4? | {name} ডাবল দিয়েছে। ×4 করতে রিডাবল দেবেন?
+Single Hand: win all 8 tricks alone for +3 (−3 if you lose one). Your partner sits out. | সিঙ্গেল হ্যান্ড: একাই 8টি হাত জিতলে +3, একটি হারলেও −3। আপনার সঙ্গী খেলবে না।
+No, play normally | না, সাধারণ খেলা
+Bid {n} | ডাক {n}
+Your turn to bid. Raise or pass. | আপনার ডাকের পালা। বাড়ান বা পাস দিন।
+Your turn. Bid at least 16, or pass. | আপনার পালা। অন্তত 16 ডাকুন, বা পাস দিন।
+{name} is bidding… | {name} ডাকছে…
+You won the bid. Choose the trump suit. It stays hidden. | ডাক আপনার। তুরুপের রং বাছুন। এটি লুকানো থাকবে।
+{name} won the bid at {n} and is choosing trump… | {name} {n} ডাকে জিতেছে, এখন তুরুপ বাছছে…
+Do you want to play a Single Hand? | আপনি কি সিঙ্গেল হ্যান্ড খেলবেন?
+Do you want to Double? | আপনি কি ডাবল দেবেন?
+Do you want to Redouble? | আপনি কি রিডাবল দেবেন?
+{name} doubles! Stakes are ×2. | {name} ডাবল দিয়েছে! বাজি ×2।
+{name} redoubles! Stakes are ×4. | {name} রিডাবল দিয়েছে! বাজি ×4।
+{name} plays a Single Hand: all 8 tricks alone. | {name} সিঙ্গেল হ্যান্ড খেলছে: একাই 8টি হাত।
+You play a Single Hand: all 8 tricks alone. | আপনি সিঙ্গেল হ্যান্ড খেলছেন: একাই 8টি হাত।
+You can't follow suit. Show the trump to cut, or throw a card. | চালের রঙের তাস আপনার নেই। কাটতে হলে তুরুপ দেখান, বা অন্য তাস ফেলুন।
+{name} asks to see trump: {suit}! | {name} তুরুপ দেখতে চেয়েছে: {suit}!
+You declared the K+Q pair of trump! | আপনি তুরুপের K+Q জোড়া দেখিয়েছেন!
+{name} declared the K+Q pair of trump! | {name} তুরুপের K+Q জোড়া দেখিয়েছে!
+Trump is {suit}. | তুরুপ {suit}।
+You must play a trump. | আপনাকে তুরুপ দিতে হবে।
+You hold no trump, so play any card. | আপনার তুরুপ নেই, তাই যেকোনো তাস খেলুন।
+K+Q pair, {name}: the target moved to {n}. | K+Q জোড়া, {name}: লক্ষ্য এখন {n}।
+Single Hand made! | সিঙ্গেল হ্যান্ড সফল!
+Single Hand lost | সিঙ্গেল হ্যান্ড ব্যর্থ
+Opponents made a Single Hand | প্রতিপক্ষের সিঙ্গেল হ্যান্ড সফল
+You stopped the Single Hand! | আপনারা সিঙ্গেল হ্যান্ড ভেঙে দিয়েছেন!
+You made the bid! | আপনাদের ডাক পূরণ হয়েছে!
+Bid missed | ডাক পূরণ হয়নি
+Opponents made their bid | প্রতিপক্ষের ডাক পূরণ হয়েছে
+You set them! | আপনারা প্রতিপক্ষের ডাক ভেঙে দিয়েছেন!
+Card points | তাসের পয়েন্ট
+Tricks | হাত
+{name}: all 8 tricks alone, +3. | {name}: একাই 8টি হাত, +3।
+{name}: lost a trick, −3. | {name}: একটি হাত হেরেছে, −3।
+Your team bid {n} and took {points}. | আপনার দল ডেকেছিল {n}, পেয়েছে {points}।
+Opponents bid {n} and took {points}. | প্রতিপক্ষ ডেকেছিল {n}, পেয়েছে {points}।
+Bid made | ডাক পূরণ হয়েছে
+Match: | ম্যাচ:
+(first to +{n} wins) | (আগে +{n} হলে জয়)
+Next round | পরের রাউন্ড
+The opponents won the match | প্রতিপক্ষ ম্যাচ জিতেছে
+Final: | চূড়ান্ত:
+Defended a bid of {n} | {n} ডাকের বিরুদ্ধে খেলা
+Bid {n} made | ডাক {n}, পূরণ হয়েছে
+Bid {n} missed, so 0 | ডাক {n}, পূরণ হয়নি, তাই 0
+Take card points. Miss your own bid and the score is 0. No doubles today. | তাসের পয়েন্ট তুলুন। নিজের ডাক পূরণ না হলে স্কোর 0। আজ ডাবল নেই।
+My team scored {n} points with today's 29 hand. | আজকের ২৯ খেলায় আমার দল {n} পয়েন্ট পেয়েছে।
+# The page
+@title | টোয়েন্টি নাইন (২৯) অনলাইনে খেলুন: বিনামূল্যে তাসের খেলা
+@description | টোয়েন্টি নাইন (২৯) সরাসরি ব্রাউজারে বিনামূল্যে খেলুন। ডাক দিন, তুরুপ লুকিয়ে রাখুন আর সঙ্গীর সঙ্গে পয়েন্ট তুলুন। ডাউনলোড বা সাইন আপ লাগবে না, পুরো খেলা বাংলায়।
+@legend | <span><b>তাসের পয়েন্ট:</b> J = 3, 9 = 2, A = 1, 10 = 1 (তাসের ছোট সংখ্যাটি)।</span> <span>বড় থেকে ছোট: J 9 A 10 K Q 8 7।</span>
+29 card game | ২৯ তাসের খেলা
+Play 29 (Twenty Nine) online, free | টোয়েন্টি নাইন (২৯) অনলাইন
+Round 1 | রাউন্ড 1
+Today's 29 puzzle | আজকের ২৯ ধাঁধা
+Daily puzzle | ধাঁধা
+Your bid | আপনার ডাক
+Choose trump (kept hidden) | তুরুপ বাছুন (লুকানো থাকবে)
+Double? | ডাবল?
+Show trump | তুরুপ দেখান
+Get the 29 app | ২৯ অ্যাপ নিন
+Double and Redouble, Single Hand, house rules and stats. | বাংলায় পুরো খেলা, ঘরোয়া নিয়ম, পরিসংখ্যান আর ইন্টারনেট ছাড়া খেলা।
+QR code that opens 29 on your phone | ফোনে ২৯ খোলার QR কোড
+Scan with your camera to open 29 there, or get the free app for Android and play offline. | ক্যামেরা দিয়ে স্ক্যান করুন, বা Android-এর বিনামূল্যের অ্যাপ নিয়ে ইন্টারনেট ছাড়া খেলুন।
+29 on Google Play | Google Play-তে ২৯
+Get the full 29 app | পুরো ২৯ অ্যাপ নিন
+Every rule variant, lessons, stats and a smarter computer. Free on Android. | সব রকম নিয়ম, শেখার পাঠ, পরিসংখ্যান আর আরও চালাক কম্পিউটার। Android-এ বিনামূল্যে।

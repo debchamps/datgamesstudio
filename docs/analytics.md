@@ -54,7 +54,7 @@ target GA4 so they are not also routed to the Ads tag.
 | `store_click` | Google Play or App Store link, including catalog links |
 | `daily_click` | Internal link to The Daily Trick (`/daily/...`); Game is the destination, Placement is where it was clicked (`hero_pill`, `game_card`, `game_bar`, `under_table`, `side_panel`, `guide_hero`, `guide_sidebar`, `play_hub_card`, `hub_tile`, `other_puzzles`) |
 | `site_click` | Other HTTP(S) links and section anchors |
-| `site_control` | Mobile menu or catalog filter button |
+| `site_control` | Catalog filter button |
 | `game_control` | New match, play again, next round, hint, reveal trump, or menu; `felt_<id>` when a table felt is picked and `rules`, `fast_on`, `fast_off` from the table menu (`/play/table.js`) |
 | `game_start` | Match initialized; Action distinguishes `auto_start`, `new_match`, `play_again`, `resume` (a saved match carried on after a reload or on a later visit) and `deal` (today's deal) |
 | `game_engaged` | First successful human card play in each match |
@@ -66,6 +66,7 @@ target GA4 so they are not also routed to the Ads tag.
 | `goal_done` | One of the three goals of the day was reached; Action is `deal`, `trick` or `round`. Each once a day per browser |
 | `day_stamped` | All three goals done; `streak` is the number of days in a row (custom metric not registered) |
 | `passport_stamp` | First match won at a table, or first time the house is beaten there; Game names the table |
+| `guide_try` | The three playable tricks at the top of a rules guide (`/play/try.js`); Action is `start` (first card) or `complete` (with `tricks_won`), Game is the guide's game. Its "Play now" button reports `play_click` with Placement `guide_try` |
 | `install_prompt` | An app offer on a game page (`/assets/stores.js`); Action is `shown` or `dismiss`, Placement names the moment (below), Store is `google_play`, `app_store`, `home_screen` or `qr`. Its buttons report `store_click` with the same Placement |
 
 `game_start` includes automatically dealt games, so use **game_engaged** to answer
@@ -79,8 +80,8 @@ such as `twenty-nine`, `card-adda`, and `snake-uncoil`; catalog store links use
 `all_games`. A navigation link to the play/rules hub uses `hub`.
 
 Placement comes from the actual page region, rather than campaign query strings:
-`hero`, `header`, `footer`, `game_card`, `play_hub_card`, `play_band`,
-`guide_sidebar`, `guide_hero`, `guide_download`, `related_guides`, `guide_band`,
+`hero`, `home_hand` (a call made on the homepage hand), `header`, `footer`, `game_card`, `play_hub_card`,
+`guide_sidebar`, `guide_hero`, `guide_try`, `guide_download`, `related_guides`,
 `game_table`, `game_overlay`, or a containing section ID. An explicit
 `data-placement` attribute can override region inference.
 
@@ -139,6 +140,13 @@ Implementation and operations: [regional recommendations](regional-recommendatio
 - **App Store:** a campaign (`ct`) counts only with the account's provider token (`pt`). Create any
   campaign link in App Store Connect > Analytics > Campaigns, then paste the number after `pt=`
   into `APPLE_PROVIDER_TOKEN`. Until then iPhone installs from the site are not credited.
+
+## Pages in other languages (December 24, 2026)
+
+`/fa/hokm/`, `/ar/estimation/`, `/bn/twenty-nine/`, `/hi/callbreak/` and `/ne/callbreak/` report the
+same events as the English table, with the same Game and Page type `game`; split them by
+`page_path`. Their Google Play links carry `utm_term` with the language code, and App Store links
+have it in the campaign name.
 
 ## Verification and release
 

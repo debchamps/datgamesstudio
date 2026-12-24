@@ -1,0 +1,60 @@
+# Hokm in Persian (/fa/hokm/).
+en | fa
+Hokm | حکم
+Emma | شیرین
+Arthur | داریوش
+William | آرش
+Hand {n} · Us {us}, Them {them} | دور {n} · ما {us}، آنها {them}
+Us | ما
+Them | آنها
+to {n} | تا {n}
+Hand {n} | دور {n}
+{name} (partner) | {name} (یار)
+{n} trick | {n} دست
+{n} tricks | {n} دست
+Hâkem | حاکم
+Hâkem: {name} | حاکم: {name}
+tricks {us}–{them} (first to {n}) | دست‌ها: ما {us}، آنها {them} (تا {n})
+Trump | حکم
+You are the Hâkem. Pick trump from your first five cards. | شما حاکم هستید. حکم را از پنج کارت اول خود انتخاب کنید.
+You are the Hâkem. Choose the trump suit. | شما حاکم هستید. خال حکم را انتخاب کنید.
+{name} is the Hâkem and is choosing trump… | {name} حاکم است و حکم را انتخاب می‌کند…
+Kot! | کوت!
+Your team took all {n} tricks: {points} points. | تیم شما هر {n} دست را برد: {points} امتیاز.
+They took all {n} tricks: {points} points. | آنها هر {n} دست را بردند: {points} امتیاز.
+The Hâkem's team lost, so you are the next Hâkem. | تیم حاکم باخت، پس حاکم بعدی شما هستید.
+The Hâkem's team lost, so {name} is the next Hâkem. | تیم حاکم باخت، پس حاکم بعدی {name} است.
+The Hâkem's team won, so you stay Hâkem. | تیم حاکم برد، پس شما حاکم می‌مانید.
+The Hâkem's team won, so {name} stays Hâkem. | تیم حاکم برد، پس {name} حاکم می‌ماند.
+You won the hand! | این دور را بردید!
+They won the hand | این دور را آنها بردند
+Tricks | دست
+Points | امتیاز
+Us (Hâkem) | ما (حاکم)
+Them (Hâkem) | آنها (حاکم)
+Next hand | دور بعد
+The opponents won the match | حریف مسابقه را برد
+Final: | نتیجه:
+The first Ace picks the Hâkem. | اولین آس حاکم را تعیین می‌کند.
+You get the {card}, so you are the Hâkem. | {card} به شما رسید و شما حاکم هستید.
+{name} gets the {card} and is the Hâkem. | {card} به {name} رسید و {name} حاکم است.
+Trump {suit}, {n} tricks | حکم {suit}، {n} دست
+You are the Hâkem. Win the hand and give away as few tricks as you can. | شما حاکم هستید. دور را ببرید و کمترین دست را بدهید.
+{us}–{them} | {us} بر {them}
+I won today's Hokm hand {score}. | من دور امروز حکم را {score} بردم.
+I lost today's Hokm hand {score}. | من دور امروز حکم را {score} باختم.
+# The page
+@title | بازی حکم آنلاین رایگان با کامپیوتر، بدون نصب
+@description | حکم را رایگان در مرورگر بازی کنید. حاکم شوید، حکم را انتخاب کنید و با یار خود زودتر به هفت دست برسید. بدون نصب و بدون ثبت‌نام، به زبان فارسی.
+@legend | <span><b>حاکم</b> فقط با دیدن پنج کارت، حکم را انتخاب می‌کند.</span> <span>هر تیمی زودتر به <b>7 دست</b> برسد، دور را می‌برد.</span>
+Hokm card game | بازی ورق حکم
+Play Hokm online, free | بازی حکم آنلاین، رایگان
+Round 1 | دور 1
+Choose trump | حکم را انتخاب کنید
+Get the Hokm app | دریافت برنامه‌ی حکم
+Court Piece mode, English and Arabic, stats and themes. | برنامه‌ی کامل حکم به زبان فارسی، با آمار و میزهای گوناگون.
+QR code that opens Hokm on your phone | کد QR برای باز کردن حکم در گوشی
+Scan with your camera to open Hokm there, or get the free app for Android and play offline. | با دوربین گوشی اسکن کنید، یا برنامه‌ی رایگان Android را بگیرید و بدون اینترنت بازی کنید.
+Hokm on Google Play | حکم در Google Play
+Get the full Hokm app | برنامه‌ی کامل حکم
+Court Piece mode, English and Arabic, stats and themes. Free on Android. | حکم به زبان فارسی، با آمار، میزهای گوناگون و بازی بدون اینترنت. رایگان برای Android.

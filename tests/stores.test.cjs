@@ -44,9 +44,11 @@ test('iOS shows only App Store links; games without an iPhone app keep "coming s
   const { dom, window: w, document: d } = page('index.html', 'https://www.datgamesstudio.com/', 'ios');
   assert.ok(links(d, 'play.google.com').every(a => !visible(w, a)));
   assert.ok(links(d, 'apps.apple.com').every(a => visible(w, a)));
-  const soon = d.querySelector('#game-twentynine .store-btn.is-soon');
-  assert.ok(soon && visible(w, soon));
   dom.window.close();
+  const table = page('play/twenty-nine/index.html', 'https://www.datgamesstudio.com/play/twenty-nine/', 'ios');
+  const soon = table.document.querySelector('.store-btn.is-soon');
+  assert.ok(soon && visible(table.window, soon));
+  table.dom.window.close();
 });
 
 test('desktop keeps both stores', () => {

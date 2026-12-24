@@ -1,8 +1,12 @@
 import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
+import { t } from "../text.js";
 
-const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
+const NAMES = { SOUTH: t("You"), EAST: t("Emma"), NORTH: t("Arthur"), WEST: t("William") };
+const SUIT_NAME = { S: t("Spades"), H: t("Hearts"), C: t("Clubs"), D: t("Diamonds") };
+/** What happened at a seat, said to you or about someone else. */
+const say = (seat, you, other, vars) => t(seat === "SOUTH" ? you : other, { name: NAMES[seat], ...vars });
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
 const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5 } : { bid: 650, play: 750, trickHold: 1100 };
@@ -28,7 +32,7 @@ const keep = window.DATPlayer?.table({
   read: () => ({ state }),
   write: (saved) => { state = saved.state; },
   render: () => render(),
-  label: () => `Deal ${state.gameNumber} of ${state.totalGames} · You ${state.matchScores.SOUTH.toFixed(1)}`,
+  label: () => t("Deal {n} of {total} · You {score}", { n: state.gameNumber, total: state.totalGames, score: state.matchScores.SOUTH.toFixed(1) }),
   ...deal?.keep,
 });
 let run = 0; // bumps on "new match" so stale timers stop
@@ -44,14 +48,14 @@ function cardEl(card, extra = "") {
   const d = document.createElement("div");
   d.className = `pcard ${isRed(card) ? "red" : "black"}${FACE.has(card.rank) ? " face" : ""} ${extra}`.trim();
   d.setAttribute("role", "img");
-  d.setAttribute("aria-label", `${card.rank} of ${{ S: "spades", H: "hearts", C: "clubs", D: "diamonds" }[card.suit]}`);
+  d.setAttribute("aria-label", t("{rank} of {suit}", { rank: card.rank, suit: SUIT_NAME[card.suit].toLowerCase() }));
   d.innerHTML = `<span class="pc-corner">${card.rank}<i>${GLYPH[card.suit]}</i></span><span class="pc-pip" data-rank="${card.rank}">${GLYPH[card.suit]}</span><span class="pc-corner pc-br">${card.rank}<i>${GLYPH[card.suit]}</i></span>`;
   return d;
 }
 
 function render() {
   if (!state) return;
-  el.deal.textContent = `Deal ${Math.min(state.gameNumber, state.totalGames)} of ${state.totalGames}`;
+  el.deal.textContent = t("Deal {n} of {total}", { n: Math.min(state.gameNumber, state.totalGames), total: state.totalGames });
 
   for (const s of E.SEATS) {
     const seat = el.seats[s];
@@ -120,21 +124,26 @@ async function advance() {
     render();
     keep?.save();
     if (state.phase === "BIDDING") {
+      const call = state.turn === "SOUTH" && deal?.asked(Rules.choices(state));
+      if (call) {
+        state = E.applyBid(state, "SOUTH", Number(call));
+        continue;
+      }
       if (state.turn === "SOUTH") {
-        setStatus("How many tricks will you win? Pick your call.");
+        setStatus(t("How many tricks will you win? Pick your call."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} is calling…`);
+      setStatus(t("{name} is calling…", { name: NAMES[state.turn] }));
       await sleep(SPEED.bid);
       if (token !== run) return;
       state = E.applyBid(state, state.turn, E.chooseBid(state, state.turn));
     } else if (state.phase === "PLAYING") {
       if (state.turn === "SOUTH") {
         const lead = state.currentTrick.length === 0;
-        setStatus(lead ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays.");
+        setStatus(t(lead ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} is thinking…`);
+      setStatus(t("{name} is thinking…", { name: NAMES[state.turn] }));
       await sleep(SPEED.play);
       if (token !== run) return;
       await playCard(state.turn, E.chooseCard(state, state.turn, deal?.luck(state)), token);
@@ -163,7 +172,7 @@ async function playCard(seat, card, token) {
     const winner = plays.reduce((b, p) => (rank(p.card, lead) > rank(b.card, lead) ? p : b)).player;
     shownTrick = { plays, winner };
     render();
-    setStatus(`${NAMES[winner]} takes the trick.`);
+    setStatus(say(winner, "You take the trick.", "{name} takes the trick."));
     await sleep(SPEED.trickHold);
     if (token !== run) return;
     shownTrick = null;
@@ -204,7 +213,7 @@ function scoreTable(result, withDeal) {
     const d = result.roundScores[s];
     return `<tr class="${s === "SOUTH" ? "me" : ""}"><th>${NAMES[s]}</th><td>${result.bids[s]}</td><td>${result.tricksWon[s]}</td><td class="${made ? "good" : "bad"}">${d > 0 ? "+" : ""}${d.toFixed(1)}</td><td><strong>${result.matchScores[s].toFixed(1)}</strong></td></tr>`;
   }).join("");
-  return `<table class="score-table"><thead><tr><th></th><th>Call</th><th>Won</th><th>Deal</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="score-table"><thead><tr><th></th><th>${t("Call")}</th><th>${t("Won")}</th><th>${t("Deal")}</th><th>${t("Total")}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function showRoundOver() {
@@ -217,10 +226,10 @@ function showRoundOver() {
   }
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Deal ${state.gameNumber} of ${state.totalGames}</p>
-      <h2 id="dlg-title" class="${r.roundScores.SOUTH >= r.bids.SOUTH ? "good" : "bad"}">${r.roundScores.SOUTH >= r.bids.SOUTH ? "You made your call" : "Call missed"}</h2>
+      <p class="dlg-eyebrow">${t("Deal {n} of {total}", { n: state.gameNumber, total: state.totalGames })}</p>
+      <h2 id="dlg-title" class="${r.roundScores.SOUTH >= r.bids.SOUTH ? "good" : "bad"}">${t(r.roundScores.SOUTH >= r.bids.SOUTH ? "You made your call" : "Call missed")}</h2>
       ${scoreTable(r)}
-      <button class="dlg-btn" type="button" data-next autofocus>${last ? "See final result" : "Next deal"}</button>
+      <button class="dlg-btn" type="button" data-next autofocus>${t(last ? "See final result" : "Next deal")}</button>
     </div>`;
   el.overlay.querySelector("[data-next]").addEventListener("click", () => {
     el.overlay.hidden = true;
@@ -241,10 +250,10 @@ function showMatchOver() {
     .join("");
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Match complete</p>
-      <h2 id="dlg-title" class="${youWon ? "good" : ""}">${youWon ? "You won the match! 🏆" : `You finished ${place}${["st", "nd", "rd", "th"][Math.min(place, 4) - 1]}`}</h2>
+      <p class="dlg-eyebrow">${t("Match complete")}</p>
+      <h2 id="dlg-title" class="${youWon ? "good" : ""}">${t(youWon ? "You won the match! 🏆" : ["You finished 2nd", "You finished 3rd", "You finished 4th"][Math.max(place, 2) - 2])}</h2>
       <ol class="final-list">${list}</ol>
-      <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
+      <button class="dlg-btn" type="button" data-again autofocus>${t("Play again")}</button>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }

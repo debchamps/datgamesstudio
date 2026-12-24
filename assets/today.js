@@ -8,13 +8,14 @@
   const P = window.DATPlayer;
   if (!P) return;
   const { make } = P;
+  const t = window.DATText;
   const here = window.DAT_GAME || "";
   const DAY = 86400000;
   const PUZZLES = ["spades", "hearts", "callbreak", "twenty-nine", "bridge", "tarneeb", "bray"];
   const LOCAL = { india: "callbreak", bangladesh: "twenty-nine", iran: "hokm", "middle-east": "hokm", egypt: "estimation" };
 
   const css = `
-.today { color: #fff; text-align: left; }
+.today { color: #fff; text-align: start; }
 .today-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
 .today-head h2 { margin: 0; color: #fff; font: 800 clamp(22px, 3.4vw, 30px)/1.15 "Plus Jakarta Sans", Inter, sans-serif; }
 .today-head p { margin: 6px 0 0; color: rgba(255,255,255,.8); font-size: 15px; line-height: 1.45; }
@@ -30,15 +31,16 @@
 .today-card small { color: #57503f; font-size: 14.5px; line-height: 1.45; }
 .today-card em { margin-top: auto; padding-top: 8px; color: #0d5a3c; font: 800 15px/1.3 "Plus Jakarta Sans", Inter, sans-serif; }
 .today-card.is-done { background: #d9efe2; }
-.today-list { display: grid; gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; text-align: left; }
+.today-list { display: grid; gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; text-align: start; }
 .today-list li { display: flex; align-items: center; gap: 10px; min-height: 40px; color: #15120e; font: 600 15px/1.3 Inter, sans-serif; }
 .today-list i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #8f8468; border-radius: 50%; font: 800 13px/1 Inter, sans-serif; }
 .today-list .is-done i { color: #fff; background: #0f7a5b; border-color: #0f7a5b; }
 .today-list a { display: flex; align-items: center; flex: 1; justify-content: space-between; gap: 10px; min-height: 40px; color: inherit; text-decoration: none; }
 .today-list a b { color: #0d5a3c; font-weight: 800; white-space: nowrap; }
+[dir="rtl"] .go-on { display: inline-block; transform: scaleX(-1); }
 .today-list a:hover b { text-decoration: underline; }
-.today-title { margin: 0 0 4px; color: #15120e; font: 800 16px/1.3 "Plus Jakarta Sans", Inter, sans-serif; text-align: left; }
-.today-news { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px 14px; color: #15120e; background: #f6e3ac; border-radius: 14px; font: 600 15px/1.4 Inter, sans-serif; text-align: left; }
+.today-title { margin: 0 0 4px; color: #15120e; font: 800 16px/1.3 "Plus Jakarta Sans", Inter, sans-serif; text-align: start; }
+.today-news { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px 14px; color: #15120e; background: #f6e3ac; border-radius: 14px; font: 600 15px/1.4 Inter, sans-serif; text-align: start; }
 .today-news p { margin: 0; color: inherit; font: inherit; }
 .today-news a { color: #0d5a3c; font-weight: 800; }
 .hub-today { margin-top: 28px; }
@@ -81,11 +83,11 @@
     const started = game && P.savedMatch(`${game}:deal`);
     const table = here && here !== "snake-uncoil" ? here : recent().find((g) => g !== "snake-uncoil");
     return [
-      { id: "deal", title: "Beat the house", go: game ? `${started ? "Finish" : "Play"} today's ${P.DEALS[game]} deal` : "See all tables", short: game ? P.DEALS[game] : "All games",
-        href: game ? `/play/${game}/?deal=today` : "/play/",
+      { id: "deal", title: t("Beat the house"), go: game ? `${started ? "Finish" : "Play"} today's ${P.DEALS[game]} deal` : "See all tables", short: !game ? t("All games") : game === here && window.DAT_LANG ? window.DAT_LANG.game : P.DEALS[game],
+        href: game ? `${P.playUrl(game)}?deal=today` : "/play/",
         text: !game ? "The house won every deal today. New cards tomorrow." : lost.length ? `The house won at ${lost.join(", ").replace(/, ([^,]*)$/, " and $1")}. ${P.DEALS[game]} is another chance.` : "One deal, the same cards for everyone. Match the computer's score or better." },
-      { id: "trick", title: "Solve one Daily Trick", go: "Open the puzzle", short: "Puzzle", href: PUZZLES.includes(here) ? `/daily/${here}/` : "/daily/", text: "All cards face up, and only one card wins. Find it." },
-      { id: "round", title: "Play one more deal", go: "Pick up the cards", short: "Play", href: table ? `/play/${table}/` : "/play/", text: "Finish a round at any table, or clear a Snake Uncoil level." },
+      { id: "trick", title: t("Solve one Daily Trick"), go: "Open the puzzle", short: t("Puzzle"), href: PUZZLES.includes(here) ? `/daily/${here}/` : "/daily/", text: "All cards face up, and only one card wins. Find it." },
+      { id: "round", title: t("Play one more deal"), go: "Pick up the cards", short: t("Play"), href: table ? P.playUrl(table) : "/play/", text: "Finish a round at any table, or clear a Snake Uncoil level." },
     ].map((g) => ({ ...g, done: done.includes(g.id) }));
   }
 
@@ -118,7 +120,7 @@
   function list() {
     return make("ul", { class: "today-list" }, ...goals().map((g) => make("li", { class: g.done ? "is-done" : "" },
       make("i", { "aria-hidden": "true" }, g.done ? "✓" : ""),
-      g.done ? make("span", {}, g.title, make("span", { class: "sr-only" }, " (done)")) : make("a", { href: g.href, "data-placement": `goal_${g.id}` }, g.title, make("b", {}, `${g.short} →`)))));
+      g.done ? make("span", {}, g.title, make("span", { class: "sr-only" }, ` (${t("done")})`)) : make("a", { href: g.href, "data-placement": `goal_${g.id}` }, g.title, make("b", {}, g.short, make("span", { class: "go-on", "aria-hidden": "true" }, " →"))))));
   }
 
   /** What was just earned, once, for the result card; null when there is nothing new. */
@@ -130,21 +132,21 @@
     const table = fresh.find((n) => n.kind === "table");
     if (table) {
       const n = Object.values(p.games).filter((g) => g.wins || g.beats).length + (P.snake()?.cleared ? 1 : 0);
-      box.append(make("p", {}, `New stamp in your passport${n > 1 ? `, ${n} tables so far` : ""}. `, make("a", { href: "/you/#passport", "data-placement": "result_news" }, "See it")));
+      box.append(make("p", {}, `${n > 1 ? t("New stamp in your passport, {n} tables so far.", { n }) : t("New stamp in your passport.")} `, make("a", { href: "/you/#passport", "data-placement": "result_news" }, t("See it"))));
     }
     if (fresh.some((n) => n.kind === "day")) {
       const n = P.streak(p);
-      box.append(make("p", {}, n > 1 ? `Today is stamped: ${n} days in a row.` : "Today is stamped. All three goals done."));
+      box.append(make("p", {}, n > 1 ? t("Today is stamped: {n} days in a row.", { n }) : t("Today is stamped. All three goals done.")));
     } else if (fresh.some((n) => n.kind === "goal")) {
       const next = goals().find((g) => !g.done);
-      box.append(make("p", {}, `Goal done, ${p.today.done.length} of 3 today. `, next ? make("a", { href: next.href, "data-placement": `goal_${next.id}` }, `Next: ${next.title.toLowerCase().replace("daily trick", "Daily Trick")}`) : null));
+      box.append(make("p", {}, `${t("Goal done, {n} of 3 today.", { n: p.today.done.length })} `, next ? make("a", { href: next.href, "data-placement": `goal_${next.id}` }, t("Next: {goal}", { goal: next.title.toLowerCase().replace("daily trick", "Daily Trick") })) : null));
     }
     return box;
   }
 
   function render() {
     for (const box of document.querySelectorAll("[data-today]")) {
-      if (box.dataset.today === "list") box.replaceChildren(make("p", { class: "today-title" }, "Three things for today"), list());
+      if (box.dataset.today === "list") box.replaceChildren(make("p", { class: "today-title" }, t("Three things for today")), list());
       else box.replaceChildren(cards());
     }
     for (const box of document.querySelectorAll("[data-passport]")) {
@@ -156,7 +158,7 @@
     }
   }
 
-  window.DATToday = { list, news, render };
+  window.DATToday = { list, news, render, nextDeal };
   // Not before DOMContentLoaded: game-catalog.js may come after this file.
   if (document.readyState === "complete") render();
   else document.addEventListener("DOMContentLoaded", render);

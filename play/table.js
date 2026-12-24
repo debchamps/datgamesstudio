@@ -4,6 +4,7 @@
 //   2. a hand that fits: two rows on phones, so every card can be read and tapped
 //   3. a table that fills the space left, so the hand is never below the fold
 //   4. the result card: faces, your record, and the app offer (assets/stores.js)
+// Its own words go through DATText (assets/stores.js), like the games'.
 // Games ask DATTable.wait(ms) how long to pause, so "Fast play" works everywhere.
 (() => {
   const page = document.querySelector(".play-page");
@@ -19,8 +20,9 @@
   window.DATTable = { wait: (ms) => (fast ? Math.round(ms * 0.45) : ms) };
   if (!page || !table || !bar || !actions) return;
 
+  const t = window.DATText;
   const slug = window.DAT_GAME || location.pathname.split("/")[2] || "";
-  const name = document.title.replace(/^Play /, "").replace(/ Online.*$/, "");
+  const name = window.DAT_LANG?.game || document.title.replace(/^Play /, "").replace(/ Online.*$/, "");
   const phone = window.matchMedia("(max-width: 760px)");
   const lying = window.matchMedia("(orientation: landscape) and (max-height: 500px)"); // a phone on its side
   const track = (action) => window.datTrack?.("game_control", { action, placement: "table_menu" });
@@ -32,7 +34,7 @@
   }
 
   // ---------- 1. Bar and menu ----------
-  bar.prepend(make("a", { class: "bar-home", href: "/", "aria-label": "DAT Games home" }, "D"));
+  bar.prepend(make("a", { class: "bar-home", href: "/", "aria-label": t("DAT Games home") }, "D"));
 
   // Copied from the page's own store buttons, so it always points at the right app.
   function appButton(selector, cls, tweak) {
@@ -43,7 +45,7 @@
     const a = make("a", { class: `bar-btn bar-store ${cls}`, href: url.href, rel: "noopener", "data-any-platform": "", "data-placement": "game_bar", "aria-label": src.getAttribute("aria-label") });
     const icon = src.querySelector("svg");
     if (icon) a.append(icon.cloneNode(true));
-    a.append(make("span", {}, "Get app"));
+    a.append(make("span", {}, t("Get app")));
     return a;
   }
   const play = appButton('a.store-btn[href^="https://play.google.com/store/apps/details"]', "bar-store-play", (q) => q.set("utm_content", "game_bar"));
@@ -52,7 +54,7 @@
   actions.prepend(...[daily, play, ios].filter(Boolean));
 
   const menu = make("div", { class: "table-menu", id: "table-menu", hidden: "" });
-  const menuBtn = make("button", { type: "button", class: "bar-btn bar-menu", "aria-expanded": "false", "aria-controls": "table-menu", "aria-label": "Menu" }, "☰");
+  const menuBtn = make("button", { type: "button", class: "bar-btn bar-menu", "aria-expanded": "false", "aria-controls": "table-menu", "aria-label": t("Menu") }, "☰");
   function toggleMenu(open, refocus) {
     menu.hidden = !open;
     menuBtn.setAttribute("aria-expanded", String(open));
@@ -76,8 +78,8 @@
     menu.append(newBtn);
   }
   const rules = document.querySelector(".play-info article ul");
-  if (rules) menu.append(item("?", "How to play", openRules));
-  const fastBtn = make("button", { type: "button", class: "tm-item", role: "switch", "aria-checked": String(fast) }, make("i", { "aria-hidden": "true" }, "»"), "Fast play", make("span", { class: "tm-switch", "aria-hidden": "true" }));
+  if (rules) menu.append(item("?", t("How to play"), openRules));
+  const fastBtn = make("button", { type: "button", class: "tm-item", role: "switch", "aria-checked": String(fast) }, make("i", { "aria-hidden": "true" }, "»"), t("Fast play"), make("span", { class: "tm-switch", "aria-hidden": "true" }));
   fastBtn.addEventListener("click", () => {
     fast = !fast;
     write(FAST_KEY, fast ? "1" : "0");
@@ -89,9 +91,16 @@
   for (const [selector, icon, text] of [["[data-sheet]", "≡", "Score sheet"], ["[data-mode]", "⚙", "Game length"]]) {
     const original = bar.querySelector(selector); // gone when today's deal is being played
     if (!original) continue;
-    const b = item(icon, slug === "gin-rummy" ? "Game mode" : text, () => original.click());
+    const b = item(icon, t(slug === "gin-rummy" ? "Game mode" : text), () => original.click());
     b.classList.add("tm-phone");
     menu.append(b);
+  }
+
+  // The same game in other languages, from the links at the end of the page's rules.
+  for (const a of document.querySelectorAll(".lang-alt a")) {
+    const other = link("Aa", a.textContent, a.getAttribute("href"));
+    other.lang = other.hreflang = a.lang;
+    menu.append(other);
   }
 
   const FELTS = [
@@ -108,9 +117,9 @@
   FELTS[0].push(css.getPropertyValue("--felt-hi").trim() || "#239b4f", css.getPropertyValue("--felt-lo").trim() || "#0f4a24");
   let felt = FELTS.some(([id]) => id === read(FELT_KEY)) ? read(FELT_KEY) : "classic";
   applyFelt(felt);
-  const felts = make("div", { class: "tm-felts", role: "group", "aria-label": "Table colour" });
+  const felts = make("div", { class: "tm-felts", role: "group", "aria-label": t("Table colour") });
   for (const [id, label, hi, lo] of FELTS) {
-    const s = make("button", { type: "button", class: "felt-swatch", "data-felt-id": id, "aria-pressed": String(id === felt), "aria-label": `${label} table`, title: label });
+    const s = make("button", { type: "button", class: "felt-swatch", "data-felt-id": id, "aria-pressed": String(id === felt), "aria-label": t(`${label} table`), title: t(`${label} table`) });
     s.style.background = `radial-gradient(circle at 40% 35%, ${hi}, ${lo})`;
     s.addEventListener("click", () => {
       felt = id;
@@ -121,10 +130,10 @@
     });
     felts.append(s);
   }
-  menu.append(make("p", {}, "Table colour"), felts);
-  if (window.DATPlayer?.DEALS[slug] && !("deal" in document.body.dataset)) menu.append(link("♦", "Today's deal", "?deal=today"));
-  if (daily) menu.append(link("★", "Today's puzzle", daily.getAttribute("href"), "tm-phone"));
-  menu.append(link("♠", "All games", "/play/", "tm-phone"), link("☺", "My games", "/you/", "tm-phone"));
+  menu.append(make("p", {}, t("Table colour")), felts);
+  if (window.DATPlayer?.DEALS[slug] && !("deal" in document.body.dataset)) menu.append(link("♦", t("Today's deal"), "?deal=today"));
+  if (daily) menu.append(link("★", t("Today's puzzle"), daily.getAttribute("href"), "tm-phone"));
+  menu.append(link("♠", t("All games"), "/play/", "tm-phone"), link("☺", t("My games"), "/you/", "tm-phone"));
 
   const holder = make("div", { class: "menu-holder" }, menuBtn, menu);
   actions.append(holder);
@@ -139,9 +148,9 @@
       // The page's own rules, so there is one text to keep right.
       const article = rules.closest("article");
       const more = article.querySelector('a[href^="/how-to-play/"]');
-      const close = make("button", { type: "button", class: "dlg-btn" }, "Back to the table");
-      box = make("dialog", { class: "rules-box dialog", "aria-labelledby": "rules-title" }, make("h2", { id: "rules-title", tabindex: "-1", autofocus: "" }, `${name} in a minute`), rules.cloneNode(true));
-      if (more) box.append(make("p", {}, make("a", { href: more.getAttribute("href"), target: "_blank", rel: "noopener", "data-placement": "rules_box" }, "Full rules and tips")));
+      const close = make("button", { type: "button", class: "dlg-btn" }, t("Back to the table"));
+      box = make("dialog", { class: "rules-box dialog", "aria-labelledby": "rules-title" }, make("h2", { id: "rules-title", tabindex: "-1", autofocus: "" }, t("{name} in a minute", { name })), rules.cloneNode(true));
+      if (more) box.append(make("p", {}, make("a", { href: more.getAttribute("href"), target: "_blank", rel: "noopener", "data-placement": "rules_box" }, t("Full rules and tips"))));
       box.append(close);
       close.addEventListener("click", () => box.close());
       box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
@@ -246,9 +255,9 @@
     if (news) foot.before(news);
     if (matchOver) {
       const g = window.DATPlayer?.profile().games[slug];
-      if (g?.matches > 1) foot.before(make("p", { class: "res-record" }, `Your ${name} record: ${g.wins} won, ${g.matches} played`));
+      if (g?.matches > 1) foot.before(make("p", { class: "res-record" }, t("Your {name} record: {wins} won, {matches} played", { name, wins: g.wins, matches: g.matches })));
       const deal = window.DATPlayer?.DEALS[slug] && !window.DATPlayer.deal(slug); // a short game to stay for
-      foot.append(make("a", { class: "res-other", href: deal ? "?deal=today" : "/play/", "data-placement": "result_card" }, deal ? "Today's deal" : "Other games"));
+      foot.append(make("a", { class: "res-other", href: deal ? "?deal=today" : "/play/", "data-placement": "result_card" }, t(deal ? "Today's deal" : "Other games")));
     }
     const offer = window.DATOffer?.card(matchOver ? (last === "won" ? "match_win" : "match_end") : "round");
     if (offer) card.append(offer);
@@ -259,5 +268,5 @@
   // Side panel: the visitor's record at this game.
   const record = document.querySelector("[data-panel-record]");
   const g = window.DATPlayer?.profile().games[slug];
-  if (record && g?.matches) { record.textContent = `Your record: ${g.wins} won, ${g.matches} played`; record.hidden = false; }
+  if (record && g?.matches) { record.textContent = t("Your record: {wins} won, {matches} played", { wins: g.wins, matches: g.matches }); record.hidden = false; }
 })();

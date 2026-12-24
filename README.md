@@ -42,6 +42,26 @@ A new game needs the same markup (`.game-bar`, `.table`, `.hand`, `[data-overlay
 `data-reason` on `.side-promo`, and a QR code from `swift tools/build_qr.swift`.
 `tests/table.test.cjs` checks every game page.
 
+## Homepage hand
+
+`assets/home-hand.js` deals today's hand on the homepage. The call made there goes to the table as
+`/play/<game>/?deal=today&call=4`; `play/deal.js` ignores any call the rules do not allow.
+
+## Game pages in other languages
+
+`/fa/hokm/`, `/ar/estimation/`, `/bn/twenty-nine/`, `/hi/callbreak/` and `/ne/callbreak/` are written by
+`python3 tools/build_languages.py`; do not edit them by hand. The wording is in `tools/languages/`.
+Run it again after changing one of those four English game pages or any text at their tables.
+`--check` fails when a page is out of date or a word has no translation.
+
+## Playable rules pages
+
+`play/try.js` puts three tricks at the top of each rules guide, played with the game's own engine.
+The hand for each game is a seed in `play/try-hands.js`. After changing an engine or its computer
+players, run `node --no-warnings tools/find_try_hands.mjs` to pick hands that still show both rules.
+
+`tests/reach.test.cjs` covers all three.
+
 ## Daily Trick upkeep
 
 `.github/workflows/daily-runway.yml` checks every Monday, and fails (GitHub emails

@@ -147,7 +147,6 @@ test('the homepage and play hub offer returning players their match first; new v
   for (const [file, url] of [['index.html', '/'], ['play/index.html', '/play/']]) {
     let v = await ready(visit(file, url, {}, ['game-catalog']));
     assert.ok(v.d.querySelector('[data-player-home]').hidden);
-    assert.equal(v.d.querySelector('.site-nav a[href="/you/"]'), null);
     v.dom.window.close();
     v = await ready(visit(file, url, returning, ['game-catalog']));
     const home = v.d.querySelector('[data-player-home]');
@@ -155,7 +154,7 @@ test('the homepage and play hub offer returning players their match first; new v
     assert.deepEqual([...home.querySelectorAll('.pl-seat')].map(a => a.getAttribute('href')), ['/play/callbreak/', '/play/hokm/', '/play/hearts/']);
     assert.match(home.querySelector('.is-main').textContent, /CallbreakDeal 3 of 5 · You 4\.1Continue/);
     assert.equal(home.querySelector('b'), null, 'a stored name is shown as text, never as HTML');
-    assert.ok(home.textContent.includes('Welcome back, <b>Riya</b>'));
+    assert.ok(home.textContent.includes('Your seat is still warm, <b>Riya</b>'));
     assert.ok(v.d.querySelector('.site-nav a[href="/you/"]'));
     home.querySelector('.is-main strong').click();
     assert.equal(v.events.at(-1).name, 'play_click');
@@ -223,12 +222,10 @@ test('the homepage counts match its game cards', () => {
   const ios = cards.filter(c => c.querySelector('a[href*="apps.apple.com"]')).length;
   const chip = f => Number(d.querySelector(`[data-filter="${f}"] span`).textContent);
   assert.equal(chip('all'), cards.length);
-  for (const f of ['card', 'puzzle', 'ios']) assert.equal(chip(f), cards.filter(c => c.dataset.tags.split(' ').includes(f)).length, f);
+  for (const f of ['asia', 'arab', 'west', 'puzzle', 'ios']) assert.equal(chip(f), cards.filter(c => c.dataset.tags.split(' ').includes(f)).length, f);
   assert.equal(chip('ios'), ios);
-  assert.deepEqual([...d.querySelectorAll('.hero-trust span')].slice(0, 2).map(x => x.textContent), [String(cards.length), String(ios)]);
   assert.ok(d.querySelector('.cta-note').textContent.startsWith(`${ios} of our ${cards.length} games`));
   const web = fs.readdirSync(path.join(root, 'play'), { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(root, 'play', e.name, 'index.html'))).length;
-  assert.ok(d.querySelector('.hero-all-games').textContent.includes(`all ${web} browser games`));
   assert.equal(Object.keys((dom.window.eval(text('assets/game-catalog.js')), dom.window.DATGameCatalog.games)).length, web);
   dom.window.close();
 });

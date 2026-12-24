@@ -1,0 +1,29 @@
+/* Game pages in other languages (built by tools/build_languages.py), loaded last. */
+html:lang(fa), html:lang(ar) { --script: "Vazirmatn", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+html:lang(bn) { --script: "Kohinoor Bangla", "Noto Sans Bengali", "Bangla Sangam MN", "Nirmala UI", sans-serif; }
+html:lang(hi), html:lang(ne) { --script: "Kohinoor Devanagari", "Noto Sans Devanagari", "Devanagari Sangam MN", "Nirmala UI", sans-serif; }
+html:is(:lang(fa), :lang(ar), :lang(bn), :lang(hi), :lang(ne)) { --display: "Plus Jakarta Sans", var(--script); --body: Inter, var(--script); }
+html:is(:lang(fa), :lang(ar), :lang(bn), :lang(hi), :lang(ne)) body { font-family: Inter, var(--script); }
+/* These scripts join letters and stack marks: no letter spacing, and room above and below. */
+html:is(:lang(fa), :lang(ar), :lang(bn), :lang(hi), :lang(ne)) body * { letter-spacing: 0 !important; text-transform: none !important; }
+.play-page :is(.seat strong, .seat span, .chip-trump, .chip-contract, .deal-pill, .mode-pill, .score-pill, .bar-btn, .bid-btn, .suit-btn, .dlg-btn, .status, .bid-panel p, .dialog h2, .store-btn, .side-promo h2, .play-info h2, .game-title) { line-height: 1.5; }
+.play-info article h2 + p, .play-info article li { line-height: 1.8; }
+.play-info article h2:not(:first-child) { margin-top: 28px; }
+
+/* Right to left: the table keeps its seats and cards where they are; the words turn. */
+[dir="rtl"] :is(.table, .hand) { direction: ltr; }
+[dir="rtl"] :is(.seat > div, .table-chips > *, .bid-panel, .status, .centre, .reveal-btn) { direction: rtl; }
+[dir="rtl"] :is(.score-table td, .final-list em, .es-score b, .sc-us b, .sc-them b) { unicode-bidi: plaintext; }
+[dir="rtl"] .game-bar-actions { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .play-info ul { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .score-table tbody th { text-align: right; padding-left: 0; padding-right: 14px; }
+[dir="rtl"] .result .who-face { margin-right: 0; margin-left: 9px; }
+[dir="rtl"] .app-offer { text-align: right; }
+[dir="rtl"] .app-offer strong { padding-right: 0; padding-left: 26px; }
+[dir="rtl"] .app-offer .offer-close { right: auto; left: 2px; }
+[dir="rtl"] .table-menu { right: auto; left: 0; }
+[dir="rtl"] .tm-switch { margin-left: 0; margin-right: auto; direction: ltr; }
+[dir="rtl"] .rules-box ul { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] :is(.rules-box, .tm-item, .es-mode, .play-info, .deal-band) { text-align: right; }
+@media (max-width: 760px) { [dir="rtl"] .table-menu { left: 8px; right: 8px; } }
+html:lang(ar) .deal-vs b { direction: ltr; unicode-bidi: isolate; }

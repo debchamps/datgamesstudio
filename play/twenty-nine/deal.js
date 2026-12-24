@@ -2,6 +2,7 @@
 // points your team takes, or 0 when your team misses its own bid.
 // Pure: see play/deal.js for how these are used.
 import * as E from "./engine.js";
+import { t } from "../text.js";
 
 export const start = (rng) => E.startRound(E.SEATS[Math.floor(rng() * 4)], rng);
 export const over = (s) => s.phase === "ROUND_OVER";
@@ -20,8 +21,14 @@ export const fair = (s) => s.roundResult.bidderUs && s.roundResult.succeeded && 
 export const valid = (n) => Number.isInteger(n) && n >= 0 && n <= 28;
 export const show = (n) => String(n);
 export function line({ roundResult: r }) {
-  if (!r.bidderUs) return `Defended a bid of ${r.bidTarget}`;
-  return r.succeeded ? `Bid ${r.bidTarget} made` : `Bid ${r.bidTarget} missed, so 0`;
+  if (!r.bidderUs) return t("Defended a bid of {n}", { n: r.bidTarget });
+  return t(r.succeeded ? "Bid {n} made" : "Bid {n} missed, so 0", { n: r.bidTarget });
 }
-export const goal = "Take card points. Miss your own bid and the score is 0. No doubles today.";
-export const brag = (n) => `My team scored ${n} points with today's 29 hand.`;
+export const goal = t("Take card points. Miss your own bid and the score is 0. No doubles today.");
+export const brag = (n) => t("My team scored {n} points with today's 29 hand.", { n });
+/** Your first four cards, and the bids you may make, as the homepage shows them (assets/home-hand.js). */
+export const look = (s) => s.hands.SOUTH;
+export function choices(s) {
+  const low = E.minimumLegalBid(s, "SOUTH");
+  return ["pass", ...Array.from({ length: Math.max(0, E.MAX_BID - low + 1) }, (_, i) => String(low + i))];
+}

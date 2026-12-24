@@ -1,0 +1,127 @@
+/* The homepage: today's hand, the table list, the passport and the app. Loaded after
+   styles.css and /play/mini.css. The goal cards and passport bring their own styles (today.js). */
+.home-wrap { width: min(1160px, 100%); margin: 0 auto; }
+
+/* ---------- Today's hand ---------- */
+.home-hero { padding: 108px 32px 48px; overflow: hidden; color: #fff; background: radial-gradient(75% 90% at 72% 40%, #1c7a50 0%, #0f5138 48%, #08251d 100%); }
+.home-hand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 24px 56px; align-items: center; min-height: 440px; }
+.home-hand h1 { margin: 0; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.hh-lead { max-width: 34em; margin: 18px 0 0; color: rgba(255, 255, 255, 0.86); font-size: 18px; line-height: 1.55; }
+.hh-ask { min-height: 96px; margin-top: 22px; }
+.hh-q { margin: 0 0 10px; font: 700 17px/1.4 var(--display); }
+.hh-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.hh-choice { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 12px; color: var(--felt-deep); background: linear-gradient(180deg, #ffd977, var(--gold)); border-radius: 13px; box-shadow: 0 4px 0 #a37a1d; font: 800 20px/1 var(--display); text-decoration: none; transition: transform 120ms ease; }
+.hh-choice:hover { transform: translateY(-2px); }
+.hh-choice:active { transform: translateY(2px); box-shadow: 0 2px 0 #a37a1d; }
+.hh-choice.is-pass { color: #fff; background: #a4303d; box-shadow: 0 4px 0 #4f121a; font-size: 17px; }
+.hh-choices.is-hokm .hh-choice { min-width: 74px; height: 64px; background: #fff; box-shadow: 0 4px 0 #b9b2a2; font-size: 34px; }
+.hh-choice.is-red { color: #c62828; }
+.hh-choice:focus-visible, .home-hero .play-big:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hh-note { min-height: 1.5em; margin: 16px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 15px; line-height: 1.5; }
+
+/* The fan. --i is each card's place, counted from the middle. */
+.hh-fan { --cw: clamp(56px, 7.2vw, 96px); --turn: 5.2deg; --drop: 1.7px; --tuck: -0.64; direction: ltr; display: flex; justify-content: center; padding: 34px 0 44px; }
+.hh-fan.is-5, .hh-fan.is-4 { --cw: clamp(80px, 9vw, 124px); --turn: 7deg; --drop: 7px; --tuck: -0.42; }
+.hh-fan .pcard { transform: translateY(calc(var(--i) * var(--i) * var(--drop))) rotate(calc(var(--i) * var(--turn))); box-shadow: inset 0 0 0 1px #111, -3px 4px 10px rgba(0, 0, 0, 0.32); }
+.hh-fan .pcard.is-back { box-shadow: inset 0 0 0 1px #0b2f24, inset 0 0 0 calc(var(--s) * 5) #f6eedb, -3px 4px 10px rgba(0, 0, 0, 0.32); }
+.hh-fan .pcard + .pcard { margin-left: calc(var(--cw) * var(--tuck)); }
+.hh-fan .pcard:not(.is-back) { animation: hh-deal 380ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; animation-delay: calc((var(--i) + 6) * 28ms); }
+@keyframes hh-deal { from { translate: 0 -40px; } }
+
+/* ---------- Or a full match ---------- */
+.home-hero .hero-play { margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.home-hero .hero-play-promise { margin: 0 0 12px; font: 700 16px/1.4 var(--display); }
+
+/* ---------- Coming back: your own tables first, today's hand beside its question ---------- */
+.is-returning .home-hero .pl-home { margin: 0 0 30px; }
+.is-returning .home-hero .pl-hello { margin-bottom: 14px; font-size: clamp(27px, 3.6vw, 42px); line-height: 1.12; letter-spacing: -0.02em; }
+.is-returning .home-hand { min-height: 0; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.is-returning .home-hand h1 { font-size: clamp(23px, 2.6vw, 32px); letter-spacing: -0.015em; }
+.is-returning .hh-lead { display: none; }
+.is-returning .hh-fan { --cw: clamp(56px, 5.8vw, 74px); padding: 18px 0 30px; }
+.is-returning .hh-fan:is(.is-4, .is-5) { --cw: clamp(76px, 7vw, 92px); }
+.is-returning .home-hero .hero-play { display: none; }
+
+/* ---------- Sections ---------- */
+.home-section { padding: 72px 32px; scroll-margin-top: 10px; }
+.home-section h2 { margin: 0; font-size: clamp(27px, 3.3vw, 38px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.home-sub { max-width: 40em; margin: 12px 0 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.home-section .filter-bar { justify-content: flex-start; margin: 24px 0; }
+.home-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 72px; align-items: center; }
+
+/* ---------- Every game, once ---------- */
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.game-card { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px 14px; align-content: space-between; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 18px; scroll-margin-top: 90px; }
+.game-card[hidden] { display: none; }
+.game-card:target { box-shadow: 0 0 0 3px var(--gold); }
+.gc-icon { width: 60px; height: 60px; border-radius: 15px; }
+.gc-text h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.gc-text p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.42; }
+.gc-text .gc-record { color: #0d5a3c; font-weight: 700; }
+.gc-text .gc-record[hidden] { display: none; }
+.gc-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.gc-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 9px; color: var(--ink); border-radius: 10px; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.gc-links a:hover { background: rgba(21, 18, 14, 0.06); }
+.gc-links .gc-play { margin-right: 6px; padding: 0 22px; background: var(--gold); font: 800 15.5px/1 var(--display); }
+.gc-links .gc-play:hover { background: #ffd977; }
+.gc-store { margin-left: auto; }
+.gc-store ~ .gc-store { margin-left: 0; }
+.gc-store svg { width: 17px; height: 17px; }
+/* A computer shows both stores, so they shrink to their marks; a phone shows its own store by name. */
+:root:not([data-platform="android"], [data-platform="ios"]) .gc-store { justify-content: center; min-width: 44px; padding: 0; }
+:root:not([data-platform="android"], [data-platform="ios"]) .gc-store svg { width: 21px; height: 21px; }
+:root:not([data-platform="android"], [data-platform="ios"]) .gc-store span { display: none; }
+.gc-links a:focus-visible, .lang-row a:focus-visible, .home-links a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.lang-title { margin: 40px 0 0; font-size: 19px; }
+.lang-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.lang-row a { display: grid; place-items: center; min-height: 48px; padding: 4px 18px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 13px; font-size: 17px; font-weight: 600; line-height: 1.6; text-decoration: none; }
+.lang-row a:hover { border-color: var(--green); }
+
+/* ---------- Passport, app, studio ---------- */
+.home-passport, .home-app { color: #fff; background: var(--felt); }
+.home-passport .home-sub, .home-app .home-sub { color: rgba(255, 255, 255, 0.8); }
+.home-passport h2 small { color: var(--gold); font-size: 0.56em; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.home-passport [data-passport] { margin-top: 30px; }
+.home-app { padding-top: 0; }
+.home-app .home-wrap { padding-top: 56px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.home-app .hero-actions { margin-top: 24px; }
+.home-app .cta-note { margin-top: 16px; color: rgba(255, 255, 255, 0.72); font-size: 15px; }
+.home-qr { margin: 0; width: 200px; text-align: center; }
+.home-qr img { box-sizing: border-box; width: 172px; height: 172px; margin: 0 auto; padding: 10px; background: #fff; border-radius: 16px; }
+.home-qr figcaption { margin-top: 12px; color: rgba(255, 255, 255, 0.8); font-size: 14.5px; line-height: 1.45; }
+[data-platform="android"] .home-qr, [data-platform="ios"] .home-qr { display: none; }
+.home-about .home-split { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+.home-about h2 { font-size: clamp(22px, 2.4vw, 28px); }
+.home-about p { margin: 12px 0 0; color: var(--muted); font-size: 16.5px; line-height: 1.6; }
+.home-about [id] { scroll-margin-top: 100px; }
+.home-links { display: flex; gap: 10px; }
+.home-links a { display: grid; place-items: center; min-height: 46px; padding: 0 20px; color: #fff; background: #0d5a3c; border-radius: 12px; font-weight: 700; text-decoration: none; }
+
+@media (max-width: 900px) {
+  .home-hand { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 4px; }
+  .hh-fan { order: -1; --cw: clamp(50px, 14.6vw, 84px); padding: 8px 0 34px; }
+  .hh-fan:is(.is-4, .is-5) { --cw: clamp(84px, 23vw, 124px); }
+}
+@media (max-width: 760px) {
+  .home-hero { padding: 78px 16px 30px; }
+  .home-hand h1 { font-size: clamp(28px, 8vw, 36px); }
+  .hh-fan { --turn: 3.4deg; --drop: 0.9px; padding: 4px 0 26px; }
+  .hh-lead { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+  .hh-ask { min-height: 126px; margin-top: 16px; }
+  .hh-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hh-choice { min-width: 0; }
+  .hh-choices.is-hokm .hh-choice { min-width: 0; }
+  .hh-note { margin-top: 12px; }
+  .is-returning .home-hero .pl-home { margin-bottom: 22px; }
+  .is-returning .home-hand { padding-top: 20px; }
+  .is-returning .hh-fan { --cw: clamp(50px, 14.6vw, 70px); padding: 0 0 22px; }
+  .home-section { padding: 48px 16px; scroll-margin-top: 32px; }
+  .home-section .filter-bar { margin: 18px -16px; }
+  .games-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .game-card { padding: 14px; }
+  .home-split, .home-about .home-split { grid-template-columns: minmax(0, 1fr); }
+  .home-app { padding-top: 0; }
+  .home-app .home-wrap { padding-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .hh-fan .pcard:not(.is-back) { animation: none; } .hh-choice { transition: none; } }

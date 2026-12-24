@@ -12,10 +12,10 @@
         gtag('config', 'G-677P55P83T');
       }
     </script>
-    <script defer src="/assets/analytics.js?v=4"></script>
-    <script defer src="/assets/stores.js?v=2"></script>
-    <script defer src="/assets/player.js?v=2"></script>
-    <script defer src="/assets/today.js?v=1"></script>
+    <script defer src="/assets/analytics.js?v=5"></script>
+    <script defer src="/assets/stores.js?v=3"></script>
+    <script defer src="/assets/player.js?v=3"></script>
+    <script defer src="/assets/today.js?v=2"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DAT Games Studio | Free Card Games &amp; Puzzles for Android and iPhone</title>
@@ -32,12 +32,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/styles.css?v=8">
+    <link rel="stylesheet" href="/assets/styles.css?v=9">
+    <link rel="stylesheet" href="/play/mini.css?v=1">
+    <link rel="stylesheet" href="/assets/home.css?v=1">
     <script defer src="/assets/main.js"></script>
     <script defer src="/assets/game-catalog.js?v=1"></script>
     <script defer src="/assets/recommendations-config.js?v=1"></script>
-    <script defer src="/assets/recommendations.js?v=1"></script>
-    <script defer src="/assets/daily-teaser.js?v=1"></script>
+    <script defer src="/assets/recommendations.js?v=2"></script>
+    <script type="module" src="/assets/home-hand.js?v=1"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -70,81 +72,45 @@
           <small>Studio</small>
         </span>
       </a>
-      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span class="sr-only">Menu</span>
-      </button>
-      <nav class="site-nav" id="site-nav" data-site-nav>
-        <a href="#new">New</a>
-        <a href="#games">Games</a>
-        <a href="/daily/">Daily puzzle</a>
-        <a href="/play/">Play online</a>
-        <a href="/how-to-play/">How to play</a>
-        <a href="#studio">Studio</a>
-        <a href="#contact">Contact</a>
-        <a href="/privacy-policy/">Privacy</a>
-        <a class="nav-cta" href="#download">Download</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/play/">Play</a>
+        <a href="/daily/">Today</a>
+        <a href="/how-to-play/">Rules</a>
+        <a href="/you/">My games</a>
       </nav>
     </header>
 
     <main id="main">
-      <section class="hero hero-regional" aria-labelledby="hero-title" data-recommendations="hero_featured">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="hero-inner">
-          <div class="hero-content">
-            <a class="hero-pill" href="/daily/" data-placement="hero_pill"><span>New</span> The Daily Trick: a free card puzzle every day →</a>
-            <h1 id="hero-title">Classic card games.<br><em>Your next great hand.</em></h1>
-            <p class="hero-copy" data-regional-copy>Hearts, Callbreak and a clever puzzle — ready when you are. Play in your browser, or get our apps for Android and iPhone.</p>
-            <div class="pl-home" data-player-home hidden></div>
-            <div class="hero-play">
-              <p class="hero-play-promise">Free in your browser · No download · No signup</p>
-              <div class="hero-game-grid" data-featured-games data-game-set="hearts|callbreak|snake-uncoil" data-placement="hero_featured">
-                <article class="hero-game" data-featured-game="hearts" data-recommendation-position="1">
-                  <img src="/assets/img/icons/hearts.png" alt="" width="44" height="44">
-                  <div class="hero-game-info"><h2>Hearts</h2><p>Dodge hearts. Shoot the moon.</p></div>
-                  <a class="hero-game-play" href="/play/hearts/" aria-label="Play Hearts free in your browser"><span aria-hidden="true">▶</span> Play</a>
-                </article>
-                <article class="hero-game" data-featured-game="callbreak" data-recommendation-position="2">
-                  <img src="/assets/img/icons/callbreak.png" alt="" width="44" height="44">
-                  <div class="hero-game-info"><h2>Callbreak</h2><p>Call your tricks. Spades are trump.</p></div>
-                  <a class="hero-game-play" href="/play/callbreak/" aria-label="Play Callbreak free in your browser"><span aria-hidden="true">▶</span> Play</a>
-                </article>
-                <article class="hero-game" data-featured-game="snake-uncoil" data-recommendation-position="3">
-                  <img src="/assets/img/icons/snakeuncoil.png" alt="" width="44" height="44">
-                  <div class="hero-game-info"><h2>Snake Uncoil</h2><p>A change of pace: free every snake.</p></div>
-                  <a class="hero-game-play" href="/play/snake-uncoil/" aria-label="Play Snake Uncoil free in your browser"><span aria-hidden="true">▶</span> Play</a>
-                </article>
-              </div>
-              <a class="hero-all-games" href="/play/" data-placement="hero_all_games">Explore all 13 browser games <span aria-hidden="true">→</span></a>
+      <section class="home-hero" aria-labelledby="hero-title" data-recommendations="hero_featured">
+        <div class="home-wrap">
+          <div class="pl-home" data-player-home hidden></div>
+          <div class="home-hand" data-home-hand data-placement="home_hand">
+            <div class="hh-text">
+              <h1 id="hero-title" data-hand-title>Today's hand. What would you call?</h1>
+              <p class="hh-lead" data-hand-lead>Free card games in your browser. Everyone gets these same cards today: make your call, then play them out against the computer.</p>
+              <div class="hh-ask" data-hand-ask><a class="play-big" href="/play/callbreak/?deal=today"><span class="pb-icon" aria-hidden="true">▶</span><span><strong>Play today's hand</strong><small>Callbreak, in your browser</small></span></a></div>
+              <p class="hh-note" data-hand-note>No download, no signup.</p>
             </div>
-            <div class="hero-actions" aria-label="Download links">
-              <a class="store-badge" href="https://play.google.com/store/apps/developer?id=DAT+Games&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=hero" rel="noopener" aria-label="Get our games on Google Play">
-                <svg aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
-                <span><small>GET IT ON</small><strong>Google Play</strong></span>
-              </a>
-              <a class="store-badge" href="https://apps.apple.com/us/developer/debarghya-majumdar/id1606221938" rel="noopener" aria-label="Download our games on the App Store">
-                <svg aria-hidden="true" focusable="false"><use href="#i-apple"/></svg>
-                <span><small>Download on the</small><strong>App Store</strong></span>
-              </a>
-            </div>
-            <ul class="hero-trust" aria-label="Studio at a glance">
-              <li><span>15</span> games</li>
-              <li><span>11</span> on iPhone</li>
-              <li><span>200K+</span> players</li>
-              <li><span>100%</span> offline</li>
-            </ul>
+            <div class="hh-fan is-13" data-hand-cards role="img" aria-label="Thirteen cards, face down"><span class="pcard is-back" style="--i:-6"></span><span class="pcard is-back" style="--i:-5"></span><span class="pcard is-back" style="--i:-4"></span><span class="pcard is-back" style="--i:-3"></span><span class="pcard is-back" style="--i:-2"></span><span class="pcard is-back" style="--i:-1"></span><span class="pcard is-back" style="--i:0"></span><span class="pcard is-back" style="--i:1"></span><span class="pcard is-back" style="--i:2"></span><span class="pcard is-back" style="--i:3"></span><span class="pcard is-back" style="--i:4"></span><span class="pcard is-back" style="--i:5"></span><span class="pcard is-back" style="--i:6"></span></div>
           </div>
-          <div class="hero-media" aria-hidden="true">
-            <div class="phone phone-back">
-              <img src="/assets/img/screens/callbreak.webp" alt="" loading="lazy" width="1080" height="1920" data-regional-screen="1">
-            </div>
-            <div class="phone phone-front">
-              <img src="/assets/img/screens/hearts.webp" alt="" loading="lazy" width="1080" height="1920" data-regional-screen="0">
-            </div>
-            <div class="phone phone-side">
-              <img src="/assets/img/screens/snakeuncoil.webp" alt="" loading="lazy" width="1080" height="1920" data-regional-screen="2">
+          <div class="hero-play">
+            <p class="hero-play-promise">Or start a full match</p>
+            <div class="hero-game-grid" data-featured-games data-game-set="hearts|callbreak|snake-uncoil" data-placement="hero_featured">
+            <article class="hero-game" data-featured-game="hearts" data-recommendation-position="1">
+              <img src="/assets/img/icons/hearts.png" alt="" width="44" height="44">
+              <div class="hero-game-info"><h2>Hearts</h2><p>Dodge hearts. Shoot the moon.</p></div>
+              <a class="hero-game-play" href="/play/hearts/" aria-label="Play Hearts free in your browser"><span aria-hidden="true">▶</span> Play</a>
+            </article>
+            <article class="hero-game" data-featured-game="callbreak" data-recommendation-position="2">
+              <img src="/assets/img/icons/callbreak.png" alt="" width="44" height="44">
+              <div class="hero-game-info"><h2>Callbreak</h2><p>Call your tricks. Spades are trump.</p></div>
+              <a class="hero-game-play" href="/play/callbreak/" aria-label="Play Callbreak free in your browser"><span aria-hidden="true">▶</span> Play</a>
+            </article>
+            <article class="hero-game" data-featured-game="snake-uncoil" data-recommendation-position="3">
+              <img src="/assets/img/icons/snakeuncoil.png" alt="" width="44" height="44">
+              <div class="hero-game-info"><h2>Snake Uncoil</h2><p>A change of pace: free every snake.</p></div>
+              <a class="hero-game-play" href="/play/snake-uncoil/" aria-label="Play Snake Uncoil free in your browser"><span aria-hidden="true">▶</span> Play</a>
+            </article>
             </div>
           </div>
         </div>
@@ -152,510 +118,120 @@
 
       <div class="today-band" data-today="cards"></div>
 
-      <section class="logo-strip" aria-label="All our games">
-        <div class="logo-row">
-          <a href="#game-hearts"><img src="/assets/img/icons/hearts.png" alt="Hearts" width="64" height="64" loading="lazy"></a>
-          <a href="#game-spades"><img src="/assets/img/icons/spades.png" alt="Spades" width="64" height="64" loading="lazy"></a>
-          <a href="#game-callbreak"><img src="/assets/img/icons/callbreak.png" alt="Callbreak" width="64" height="64" loading="lazy"></a>
-          <a href="#game-bridge"><img src="/assets/img/icons/bridge.png" alt="Bridge" width="64" height="64" loading="lazy"></a>
-          <a href="#game-bray"><img src="/assets/img/icons/bray.png" alt="Bray" width="64" height="64" loading="lazy"></a>
-          <a href="#game-whist"><img src="/assets/img/icons/whist.png" alt="Whist" width="64" height="64" loading="lazy"></a>
-          <a href="#game-twentynine"><img src="/assets/img/icons/twentynine.png" alt="Twenty Nine" width="64" height="64" loading="lazy"></a>
-          <a href="#game-tarneeb"><img src="/assets/img/icons/tarneeb.png" alt="Tarneeb" width="64" height="64" loading="lazy"></a>
-          <a href="#game-hokm"><img src="/assets/img/icons/hokm.png" alt="Hokm" width="64" height="64" loading="lazy"></a>
-          <a href="#game-baloot"><img src="/assets/img/icons/baloot.png" alt="Baloot" width="64" height="64" loading="lazy"></a>
-          <a href="#game-belote"><img src="/assets/img/icons/belote.png" alt="Belote" width="64" height="64" loading="lazy"></a>
-          <a href="#game-estimation"><img src="/assets/img/icons/estimation.png" alt="Estimation" width="64" height="64" loading="lazy"></a>
-          <a href="#game-ginrummy"><img src="/assets/img/icons/ginrummy.png" alt="Gin Rummy" width="64" height="64" loading="lazy"></a>
-          <a href="#game-cardadda"><img src="/assets/img/icons/cardadda.png" alt="Card Adda" width="64" height="64" loading="lazy"></a>
-          <a href="#game-snakeuncoil"><img src="/assets/img/icons/snakeuncoil.png" alt="Snake Uncoil" width="64" height="64" loading="lazy"></a>
-        </div>
-      </section>
-
-      <section class="play-band" id="play" aria-labelledby="play-title">
-        <div class="section-inner">
-          <div class="play-band-head">
-            <div>
-              <p class="eyebrow">No download · no signup</p>
-              <h2 id="play-title">Play free in your browser</h2>
-            </div>
-            <a class="play-band-all" href="/play/">All browser games <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="play-tiles">
-          <a class="play-tile" href="/play/callbreak/" style="--accent:#128a68">
-            <img src="/assets/img/icons/callbreak.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Callbreak</span>
-            <span class="pt-sub">Spades are always trump</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/twenty-nine/" style="--accent:#d7a63f">
-            <img src="/assets/img/icons/twentynine.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">29</span>
-            <span class="pt-sub">Bid, hidden trump, partners</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/hearts/" style="--accent:#c73636">
-            <img src="/assets/img/icons/hearts.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Hearts</span>
-            <span class="pt-sub">Dodge the hearts and the Queen</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/spades/" style="--accent:#2a4f93">
-            <img src="/assets/img/icons/spades.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Spades</span>
-            <span class="pt-sub">The partnership bidding classic</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/bray/" style="--accent:#df4a44">
-            <img src="/assets/img/icons/bray.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Bray</span>
-            <span class="pt-sub">Hearts, Bengali style</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/tarneeb/" style="--accent:#5b3b6f">
-            <img src="/assets/img/icons/tarneeb.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Tarneeb</span>
-            <span class="pt-sub">Arabic partnership bidding</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/hokm/" style="--accent:#b0413c">
-            <img src="/assets/img/icons/hokm.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Hokm</span>
-            <span class="pt-sub">The Persian trump caller</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/baloot/" style="--accent:#0b6b4a">
-            <img src="/assets/img/icons/baloot.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Baloot</span>
-            <span class="pt-sub">Saudi bidding classic</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/belote/" style="--accent:#1f4fa8">
-            <img src="/assets/img/icons/belote.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Belote</span>
-            <span class="pt-sub">The French classic</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/estimation/" style="--accent:#8a5a1f">
-            <img src="/assets/img/icons/estimation.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Estimation</span>
-            <span class="pt-sub">Egypt's café favourite</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/gin-rummy/" style="--accent:#1a7a45">
-            <img src="/assets/img/icons/ginrummy.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Gin Rummy</span>
-            <span class="pt-sub">Meld, knock or go gin</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/whist/" style="--accent:#1d6fb8">
-            <img src="/assets/img/icons/whist.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Whist</span>
-            <span class="pt-sub">Pure trick-taking, no bidding</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          <a class="play-tile" href="/play/snake-uncoil/" style="--accent:#5b3fc4">
-            <img src="/assets/img/icons/snakeuncoil.png" alt="" width="64" height="64" loading="lazy">
-            <span class="pt-name">Snake Uncoil</span>
-            <span class="pt-sub">Free every snake, one tap at a time</span>
-            <span class="pt-cta"><span aria-hidden="true">▶</span> Play now</span>
-          </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-new" id="new" aria-labelledby="new-title">
-        <div class="section-inner">
-          <div class="section-heading">
-            <p class="eyebrow">Just launched</p>
-            <h2 id="new-title">Fresh off the table</h2>
-            <p>Our newest releases — on Google Play and the App Store.</p>
-          </div>
-
-          <div class="new-grid">
-            <article class="new-card" style="--accent:#1f5fae">
-              <div class="new-shot"><img src="/assets/img/screens/bridge.webp" alt="Bridge gameplay: declarer playing with the dummy's hand open" width="1080" height="1920" loading="lazy"></div>
-              <div class="new-copy">
-                <span class="new-badge">New · Card game</span>
-                <h3>Bridge</h3>
-                <p>Contract bridge against three adaptive bots. Guided SAYC bidding, play the dummy, unlimited free hints, Chicago scoring and five built-in lessons.</p>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.bridge&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=new_bridge" rel="noopener" aria-label="Bridge on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6827570630" rel="noopener" aria-label="Bridge on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
-            </article>
-
-            <article class="new-card" style="--accent:#5b3fc4">
-              <div class="new-shot"><img src="/assets/img/screens/snakeuncoil.webp" alt="Snake Uncoil puzzle: tap a snake to slide it off the board" width="1080" height="1920" loading="lazy"></div>
-              <div class="new-copy">
-                <span class="new-badge">New · Puzzle</span>
-                <h3>Snake Uncoil</h3>
-                <p>Tap a snake and it slides out the way it faces — free them all without a crash. 600 hand-tuned levels, daily puzzles and a sticker book to fill.</p>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.snakeuncoil&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=new_snakeuncoil" rel="noopener" aria-label="Snake Uncoil on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6826481395" rel="noopener" aria-label="Snake Uncoil on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-                <a class="play-card-btn" href="/play/snake-uncoil/"><span aria-hidden="true">▶</span> Play Snake Uncoil free in your browser</a>
-              </div>
-            </article>
-
-            <article class="new-card" style="--accent:#a3462b">
-              <div class="new-shot"><img src="/assets/img/screens/cardadda.webp" alt="Card Adda home screen with all card games in one app" width="1080" height="1920" loading="lazy"></div>
-              <div class="new-copy">
-                <span class="new-badge">New · All-in-one</span>
-                <h3>Card Adda</h3>
-                <p>All your favourite card games in one app — 29, Callbreak, Spades, Hearts, Tarneeb, Hokm, Whist, Bray, Bridge and Solitaire. One install, fully offline.</p>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.cardadda&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=new_cardadda" rel="noopener" aria-label="Card Adda on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6816377998" rel="noopener" aria-label="Card Adda on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-light" id="games" aria-labelledby="games-title">
-        <div class="section-inner">
-          <div class="section-heading">
-            <p class="eyebrow">Pick your game</p>
-            <h2 id="games-title">The full catalog</h2>
-            <p>From Hearts and Spades to South Asian and Middle Eastern favourites like Callbreak, 29, Tarneeb and Hokm. Every game is free — pick your store and deal yourself in.</p>
-          </div>
-
+      <section class="home-section" id="games" aria-labelledby="games-title">
+        <div class="home-wrap">
+          <h2 id="games-title">Pick a table</h2>
+          <p class="home-sub" data-games-sub>Thirteen games play right here, free. Every game has an app that works offline.</p>
           <div class="filter-bar" role="group" aria-label="Filter games" data-filters>
-            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span>15</span></button>
-            <button type="button" class="chip" data-filter="card" aria-pressed="false">Card games <span>14</span></button>
+            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All games <span>15</span></button>
+            <button type="button" class="chip" data-filter="asia" aria-pressed="false">South Asia <span>4</span></button>
+            <button type="button" class="chip" data-filter="arab" aria-pressed="false">Arab world and Iran <span>5</span></button>
+            <button type="button" class="chip" data-filter="west" aria-pressed="false">Europe and America <span>7</span></button>
             <button type="button" class="chip" data-filter="puzzle" aria-pressed="false">Puzzle <span>1</span></button>
             <button type="button" class="chip" data-filter="ios" aria-pressed="false">On iPhone <span>11</span></button>
           </div>
-
           <div class="games-grid" data-games>
-            <article class="game-card" id="game-hearts" data-tags="card ios" style="--accent:#c73636">
-              <div class="game-shot"><img src="/assets/img/screens/hearts.webp" alt="Hearts gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/hearts.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Trick avoidance</p><h3>Hearts</h3></div>
-                </div>
-                <p>Avoid points, dodge the Queen of Spades, and shoot the moon against tuned offline AI.</p>
-                <ul class="tag-list" aria-label="Hearts features"><li>4 players</li><li>Offline AI</li><li>Achievements</li></ul>
-                <a class="play-card-btn" href="/play/hearts/"><span aria-hidden="true">▶</span> Play Hearts free in your browser</a>
-                <a class="daily-link" href="/daily/hearts/" data-daily-teaser="hearts" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/hearts/">How to play Hearts <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.hearts&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=hearts" rel="noopener" aria-label="Hearts on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id1620761646" rel="noopener" aria-label="Hearts on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-hearts" data-game="hearts" data-tags="west ios">
+              <img class="gc-icon" src="/assets/img/icons/hearts.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Hearts</h3><p>Dodge the hearts and the Queen of Spades, or shoot the moon.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/hearts/" aria-label="Play Hearts free in your browser">Play</a><a href="/how-to-play/hearts/" aria-label="Hearts rules">Rules</a><a href="/daily/hearts/" aria-label="Today's Hearts puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.hearts&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=hearts" rel="noopener" title="Hearts on Google Play" aria-label="Hearts on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id1620761646" rel="noopener" title="Hearts on the App Store" aria-label="Hearts on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-spades" data-tags="card ios" style="--accent:#2a4f93">
-              <div class="game-shot"><img src="/assets/img/screens/spades.webp" alt="Spades gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/spades.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Partnership bidding</p><h3>Spades</h3></div>
-                </div>
-                <p>Bid together, protect nil, manage sandbags, and take tricks with a partner AI that thinks ahead.</p>
-                <ul class="tag-list" aria-label="Spades features"><li>Nil bidding</li><li>Partner AI</li><li>Offline</li></ul>
-                <a class="play-card-btn" href="/play/spades/"><span aria-hidden="true">▶</span> Play Spades free in your browser</a>
-                <a class="daily-link" href="/daily/spades/" data-daily-teaser="spades" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/spades/">How to play Spades <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.spade&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=spades" rel="noopener" aria-label="Spades on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6443504649" rel="noopener" aria-label="Spades on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-spades" data-game="spades" data-tags="west ios">
+              <img class="gc-icon" src="/assets/img/icons/spades.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Spades</h3><p>Bid with your partner, protect a nil, mind the sandbags.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/spades/" aria-label="Play Spades free in your browser">Play</a><a href="/how-to-play/spades/" aria-label="Spades rules">Rules</a><a href="/daily/spades/" aria-label="Today's Spades puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.spade&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=spades" rel="noopener" title="Spades on Google Play" aria-label="Spades on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6443504649" rel="noopener" title="Spades on the App Store" aria-label="Spades on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-callbreak" data-tags="card ios" style="--accent:#128a68">
-              <div class="game-shot"><img src="/assets/img/screens/callbreak.webp" alt="Callbreak gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/callbreak.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Spades trump</p><h3>Callbreak</h3></div>
-                </div>
-                <p>A popular offline Callbreak table for bidding, taking tricks, and mastering Spades as trump.</p>
-                <ul class="tag-list" aria-label="Callbreak features"><li>Solo scoring</li><li>South Asian classic</li><li>Quick rounds</li></ul>
-                <a class="play-card-btn" href="/play/callbreak/"><span aria-hidden="true">▶</span> Play Callbreak free in your browser</a>
-                <a class="daily-link" href="/daily/callbreak/" data-daily-teaser="callbreak" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/callbreak/">How to play Callbreak <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.CallbreakCardGame&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=callbreak" rel="noopener" aria-label="Callbreak on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id1606221936" rel="noopener" aria-label="Callbreak on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-callbreak" data-game="callbreak" data-tags="asia ios">
+              <img class="gc-icon" src="/assets/img/icons/callbreak.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Callbreak</h3><p>Call your tricks, then make them. Spades are always trump.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/callbreak/" aria-label="Play Callbreak free in your browser">Play</a><a href="/how-to-play/callbreak/" aria-label="Callbreak rules">Rules</a><a href="/daily/callbreak/" aria-label="Today's Callbreak puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.CallbreakCardGame&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=callbreak" rel="noopener" title="Callbreak on Google Play" aria-label="Callbreak on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id1606221936" rel="noopener" title="Callbreak on the App Store" aria-label="Callbreak on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-bridge" data-tags="card ios" style="--accent:#1f5fae">
-              <div class="game-shot"><img src="/assets/img/screens/bridge.webp" alt="Bridge gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/bridge.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Contract bidding</p><h3>Bridge</h3></div>
-                </div>
-                <p>Bid with guided SAYC, play the dummy, and learn as you go with free hints and five short lessons.</p>
-                <ul class="tag-list" aria-label="Bridge features"><li>Chicago scoring</li><li>Free hints</li><li>Lessons</li></ul>
-                <a class="daily-link" href="/daily/bridge/" data-daily-teaser="bridge" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/bridge/">How to play Bridge <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.bridge&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=bridge" rel="noopener" aria-label="Bridge on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6827570630" rel="noopener" aria-label="Bridge on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-twentynine" data-game="twenty-nine" data-tags="asia">
+              <img class="gc-icon" src="/assets/img/icons/twentynine.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>29 (Twenty Nine)</h3><p>Bid for card points and hide the trump. Jacks are high.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/twenty-nine/" aria-label="Play 29 free in your browser">Play</a><a href="/how-to-play/twenty-nine/" aria-label="29 rules">Rules</a><a href="/daily/twenty-nine/" aria-label="Today's 29 puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=debakesh.com.twentynine&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=twentynine" rel="noopener" title="29 on Google Play" aria-label="29 on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a></div>
             </article>
-
-            <article class="game-card" id="game-bray" data-tags="card ios" style="--accent:#df4a44">
-              <div class="game-shot"><img src="/assets/img/screens/bray.webp" alt="Bray gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/bray.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Hearts family</p><h3>Bray</h3></div>
-                </div>
-                <p>A Hearts-style game where every trick matters and the Queen of Spades can reshape the round.</p>
-                <ul class="tag-list" aria-label="Bray features"><li>Strategy</li><li>Offline AI</li><li>Fast table</li></ul>
-                <a class="play-card-btn" href="/play/bray/"><span aria-hidden="true">▶</span> Play Bray free in your browser</a>
-                <a class="daily-link" href="/daily/bray/" data-daily-teaser="bray" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/bray/">How to play Bray <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.bray&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=bray" rel="noopener" aria-label="Bray on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id1607650705" rel="noopener" aria-label="Bray on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-hokm" data-game="hokm" data-tags="arab">
+              <img class="gc-icon" src="/assets/img/icons/hokm.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Hokm</h3><p>Be the Hâkem, name the trump, race to seven tricks.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/hokm/" aria-label="Play Hokm free in your browser">Play</a><a href="/how-to-play/hokm/" aria-label="Hokm rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.hokm&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=hokm" rel="noopener" title="Hokm on Google Play" aria-label="Hokm on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a></div>
             </article>
-
-            <article class="game-card" id="game-whist" data-tags="card ios" style="--accent:#1d6fb8">
-              <div class="game-shot"><img src="/assets/img/screens/whist.webp" alt="Whist gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/whist.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Classic tricks</p><h3>Whist</h3></div>
-                </div>
-                <p>Pure partnership trick-taking with clear rules, quick hands, and a readable mobile table.</p>
-                <ul class="tag-list" aria-label="Whist features"><li>Partnership</li><li>Trump play</li><li>Offline</li></ul>
-                <a class="play-card-btn" href="/play/whist/"><span aria-hidden="true">▶</span> Play Whist free in your browser</a>
-                <a class="rules-link" href="/how-to-play/whist/">How to play Whist <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.whist&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=whist" rel="noopener" aria-label="Whist on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6443517269" rel="noopener" aria-label="Whist on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-tarneeb" data-game="tarneeb" data-tags="arab ios">
+              <img class="gc-icon" src="/assets/img/icons/tarneeb.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Tarneeb</h3><p>Bid as partners. The winner of the auction picks the trump.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/tarneeb/" aria-label="Play Tarneeb free in your browser">Play</a><a href="/how-to-play/tarneeb/" aria-label="Tarneeb rules">Rules</a><a href="/daily/tarneeb/" aria-label="Today's Tarneeb puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.tarneeb&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=tarneeb" rel="noopener" title="Tarneeb on Google Play" aria-label="Tarneeb on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6785555890" rel="noopener" title="Tarneeb on the App Store" aria-label="Tarneeb on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-twentynine" data-tags="card" style="--accent:#d7a63f">
-              <div class="game-shot"><img src="/assets/img/screens/twentynine.webp" alt="Twenty Nine gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/twentynine.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Bidding classic</p><h3>29 (Twenty Nine)</h3></div>
-                </div>
-                <p>Bid, choose trump, chase points, and play a beloved partnership card game on mobile.</p>
-                <ul class="tag-list" aria-label="Twenty Nine features"><li>Partner play</li><li>Trump bidding</li><li>South Asian classic</li></ul>
-                <a class="play-card-btn" href="/play/twenty-nine/"><span aria-hidden="true">▶</span> Play 29 free in your browser</a>
-                <a class="daily-link" href="/daily/twenty-nine/" data-daily-teaser="twenty-nine" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/twenty-nine/">How to play 29 <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=debakesh.com.twentynine&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=twentynine" rel="noopener" aria-label="Twenty Nine on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-                </div>
-              </div>
+            <article class="game-card" id="game-estimation" data-game="estimation" data-tags="arab">
+              <img class="gc-icon" src="/assets/img/icons/estimation.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Estimation</h3><p>Say exactly how many tricks you will take. End as King.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/estimation/" aria-label="Play Estimation free in your browser">Play</a><a href="/how-to-play/estimation/" aria-label="Estimation rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.estimation&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=estimation" rel="noopener" title="Estimation on Google Play" aria-label="Estimation on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a></div>
             </article>
-
-            <article class="game-card" id="game-tarneeb" data-tags="card ios" style="--accent:#5b3b6f">
-              <div class="game-shot"><img src="/assets/img/screens/tarneeb.webp" alt="Tarneeb gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/tarneeb.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Partnership bidding</p><h3>Tarneeb</h3></div>
-                </div>
-                <p>A partnership Tarneeb table with auction bidding, your-choice trump, and polished mobile-first play. English &amp; Arabic.</p>
-                <ul class="tag-list" aria-label="Tarneeb features"><li>Partner teams</li><li>Trump bidding</li><li>English / Arabic</li></ul>
-                <a class="play-card-btn" href="/play/tarneeb/"><span aria-hidden="true">▶</span> Play Tarneeb free in your browser</a>
-                <a class="daily-link" href="/daily/tarneeb/" data-daily-teaser="tarneeb" data-placement="game_card"><span class="dl-icon" aria-hidden="true">🧩</span><span class="dl-text"><small>Today's puzzle</small><b data-dtz-goal>Daily Trick</b></span><span class="dl-go" aria-hidden="true">→</span></a>
-                <a class="rules-link" href="/how-to-play/tarneeb/">How to play Tarneeb <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.tarneeb&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=tarneeb" rel="noopener" aria-label="Tarneeb on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6785555890" rel="noopener" aria-label="Tarneeb on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-baloot" data-game="baloot" data-tags="arab ios">
+              <img class="gc-icon" src="/assets/img/icons/baloot.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Baloot</h3><p>Sun or Hokum, projects and Baloot. First to 152.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/baloot/" aria-label="Play Baloot free in your browser">Play</a><a href="/how-to-play/baloot/" aria-label="Baloot rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.baloot&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=baloot" rel="noopener" title="Baloot on Google Play" aria-label="Baloot on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6841274523" rel="noopener" title="Baloot on the App Store" aria-label="Baloot on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-hokm" data-tags="card" style="--accent:#b0413c">
-              <div class="game-shot"><img src="/assets/img/screens/hokm.webp" alt="Hokm gameplay screenshot" width="1080" height="1920" loading="lazy"></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/hokm.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Trump &amp; tricks</p><h3>Hokm</h3></div>
-                </div>
-                <p>Be the Hâkem, name the trump, and race your team to seven tricks against three smart AI rivals. English &amp; Arabic.</p>
-                <ul class="tag-list" aria-label="Hokm features"><li>Persian classic</li><li>Partner AI</li><li>English / Arabic</li></ul>
-                <a class="play-card-btn" href="/play/hokm/"><span aria-hidden="true">▶</span> Play Hokm free in your browser</a>
-                <a class="rules-link" href="/how-to-play/hokm/">How to play Hokm <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.hokm&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=hokm" rel="noopener" aria-label="Hokm on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-                </div>
-              </div>
+            <article class="game-card" id="game-bray" data-game="bray" data-tags="asia ios">
+              <img class="gc-icon" src="/assets/img/icons/bray.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Bray</h3><p>The Bengali cousin of Hearts. Lose every trick you can.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/bray/" aria-label="Play Bray free in your browser">Play</a><a href="/how-to-play/bray/" aria-label="Bray rules">Rules</a><a href="/daily/bray/" aria-label="Today's Bray puzzle">Puzzle</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.bray&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=bray" rel="noopener" title="Bray on Google Play" aria-label="Bray on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id1607650705" rel="noopener" title="Bray on the App Store" aria-label="Bray on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-baloot" data-tags="card ios" style="--accent:#0b6b4a">
-              <div class="game-shot"><img src="/assets/img/screens/baloot.webp" alt="Baloot gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/baloot.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Saudi classic</p><h3>Baloot</h3></div>
-                </div>
-                <p>Bid Sun, Hokum or Ashkal on the turned card, score projects and Baloot, and race to 152 against smart AI rivals. English &amp; Arabic.</p>
-                <ul class="tag-list" aria-label="Baloot features"><li>Saudi classic</li><li>Sun &amp; Hokum</li><li>English / Arabic</li></ul>
-                <a class="play-card-btn" href="/play/baloot/"><span aria-hidden="true">▶</span> Play Baloot free in your browser</a>
-                <a class="rules-link" href="/how-to-play/baloot/">How to play Baloot <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.baloot&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=baloot" rel="noopener" aria-label="Baloot on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6841274523" rel="noopener" aria-label="Baloot on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-belote" data-game="belote" data-tags="west ios">
+              <img class="gc-icon" src="/assets/img/icons/belote.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Belote</h3><p>Take the turned card and win the dix de der.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/belote/" aria-label="Play Belote free in your browser">Play</a><a href="/how-to-play/belote/" aria-label="Belote rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.belote&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=belote" rel="noopener" title="Belote on Google Play" aria-label="Belote on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6841275008" rel="noopener" title="Belote on the App Store" aria-label="Belote on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-belote" data-tags="card ios" style="--accent:#1f4fa8">
-              <div class="game-shot"><img src="/assets/img/screens/belote.webp" alt="Belote gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/belote.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">French classic</p><h3>Belote</h3></div>
-                </div>
-                <p>Take the turned card, declare tierces and belote-rebelote, and win the dix de der against smart AI rivals. English &amp; French.</p>
-                <ul class="tag-list" aria-label="Belote features"><li>French classic</li><li>Declarations</li><li>English / French</li></ul>
-                <a class="play-card-btn" href="/play/belote/"><span aria-hidden="true">▶</span> Play Belote free in your browser</a>
-                <a class="rules-link" href="/how-to-play/belote/">How to play Belote <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.belote&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=belote" rel="noopener" aria-label="Belote on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6841275008" rel="noopener" aria-label="Belote on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-ginrummy" data-game="gin-rummy" data-tags="west">
+              <img class="gc-icon" src="/assets/img/icons/ginrummy.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Gin Rummy</h3><p>Sets and runs for two. Knock at 10 or go gin.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/gin-rummy/" aria-label="Play Gin Rummy free in your browser">Play</a><a href="/play/gin-rummy/#rules" aria-label="Gin Rummy rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.ginrummy&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=ginrummy" rel="noopener" title="Gin Rummy on Google Play" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a></div>
             </article>
-
-            <article class="game-card" id="game-estimation" data-tags="card" style="--accent:#8a5a1f">
-              <div class="game-shot"><img src="/assets/img/screens/estimation.webp" alt="Estimation gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/estimation.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Egyptian classic</p><h3>Estimation</h3></div>
-                </div>
-                <p>Dash Call, bid tricks and trump, then say exactly how many you'll take. The four estimates never make 13. Finish King, not Kooz. English, Arabic &amp; Franco.</p>
-                <ul class="tag-list" aria-label="Estimation features"><li>Egyptian classic</li><li>Exact bidding</li><li>English / Arabic / Franco</li></ul>
-                <a class="play-card-btn" href="/play/estimation/"><span aria-hidden="true">▶</span> Play Estimation free in your browser</a>
-                <a class="rules-link" href="/how-to-play/estimation/">How to play Estimation <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.estimation&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=estimation" rel="noopener" aria-label="Estimation on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-                </div>
-              </div>
+            <article class="game-card" id="game-whist" data-game="whist" data-tags="west ios">
+              <img class="gc-icon" src="/assets/img/icons/whist.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Whist</h3><p>No bidding, just good partnership card play.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/whist/" aria-label="Play Whist free in your browser">Play</a><a href="/how-to-play/whist/" aria-label="Whist rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.whist&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=whist" rel="noopener" title="Whist on Google Play" aria-label="Whist on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6443517269" rel="noopener" title="Whist on the App Store" aria-label="Whist on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-ginrummy" data-tags="card" style="--accent:#1a7a45">
-              <div class="game-shot"><img src="/assets/img/screens/ginrummy.webp" alt="Gin Rummy gameplay screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/ginrummy.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Two-player classic</p><h3>Gin Rummy</h3></div>
-                </div>
-                <p>Meld sets and runs, knock at 10 or go for gin. Five difficulty levels, daily puzzles, stats and offline play.</p>
-                <ul class="tag-list" aria-label="Gin Rummy features"><li>2 players</li><li>Daily puzzles</li><li>Offline AI</li></ul>
-                <a class="play-card-btn" href="/play/gin-rummy/"><span aria-hidden="true">▶</span> Play Gin Rummy free in your browser</a>
-                <a class="rules-link" href="/play/gin-rummy/#rules">How to play Gin Rummy <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.ginrummy&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=ginrummy" rel="noopener" aria-label="Gin Rummy on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <span class="store-btn is-soon"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>iPhone</small>Coming soon</span></span>
-                </div>
-              </div>
+            <article class="game-card" id="game-snakeuncoil" data-game="snake-uncoil" data-tags="puzzle ios">
+              <img class="gc-icon" src="/assets/img/icons/snakeuncoil.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Snake Uncoil</h3><p>Slide every snake off the board without a crash.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/play/snake-uncoil/" aria-label="Play Snake Uncoil free in your browser">Play</a><a href="/how-to-play/snake-uncoil/" aria-label="Snake Uncoil rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.snakeuncoil&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=snakeuncoil" rel="noopener" title="Snake Uncoil on Google Play" aria-label="Snake Uncoil on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6826481395" rel="noopener" title="Snake Uncoil on the App Store" aria-label="Snake Uncoil on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-cardadda" data-tags="card ios" style="--accent:#a3462b">
-              <div class="game-shot"><img src="/assets/img/screens/cardadda.webp" alt="Card Adda home screen" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/cardadda.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">All-in-one</p><h3>Card Adda</h3></div>
-                </div>
-                <p>Ten classic card games in a single offline app — switch tables in a tap, no extra installs.</p>
-                <ul class="tag-list" aria-label="Card Adda features"><li>10 games</li><li>Offline</li><li>No signup</li></ul>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.cardadda&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=cardadda" rel="noopener" aria-label="Card Adda on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6816377998" rel="noopener" aria-label="Card Adda on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-bridge" data-game="bridge" data-tags="west ios">
+              <img class="gc-icon" src="/assets/img/icons/bridge.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Bridge</h3><p>Guided bidding, free hints and five short lessons.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-play" href="/daily/bridge/" aria-label="Play today's Bridge puzzle">Puzzle</a><a href="/how-to-play/bridge/" aria-label="Bridge rules">Rules</a><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.bridge&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=bridge" rel="noopener" title="Bridge on Google Play" aria-label="Bridge on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6827570630" rel="noopener" title="Bridge on the App Store" aria-label="Bridge on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
-
-            <article class="game-card" id="game-snakeuncoil" data-tags="puzzle ios" style="--accent:#5b3fc4">
-              <div class="game-shot"><img src="/assets/img/screens/snakeuncoil.webp" alt="Snake Uncoil puzzle screenshot" width="1080" height="1920" loading="lazy"><span class="new-flag">New</span></div>
-              <div class="game-copy">
-                <div class="game-head">
-                  <img class="game-icon" src="/assets/img/icons/snakeuncoil.png" alt="" width="56" height="56" loading="lazy">
-                  <div><p class="game-type">Logic puzzle</p><h3>Snake Uncoil</h3></div>
-                </div>
-                <p>Tap each snake to slide it free in the direction it faces. Plan the order, avoid the crash, clear the board.</p>
-                <ul class="tag-list" aria-label="Snake Uncoil features"><li>600 levels</li><li>Daily puzzle</li><li>Offline</li></ul>
-                <a class="rules-link" href="/how-to-play/snake-uncoil/">How to play Snake Uncoil <span aria-hidden="true">→</span></a>
-                <div class="store-row">
-                  <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.datgames.snakeuncoil&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=snakeuncoil" rel="noopener" aria-label="Snake Uncoil on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span><small>Get it on</small>Google Play</span></a>
-                  <a class="store-btn" href="https://apps.apple.com/app/id6826481395" rel="noopener" aria-label="Snake Uncoil on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Download on the</small>App Store</span></a>
-                </div>
-              </div>
+            <article class="game-card" id="game-cardadda" data-game="card-adda" data-tags="asia arab west ios">
+              <img class="gc-icon" src="/assets/img/icons/cardadda.png" alt="" width="60" height="60" loading="lazy">
+              <div class="gc-text"><h3>Card Adda</h3><p>Ten classic card games in one offline app.</p><p class="gc-record" data-record hidden></p></div>
+              <div class="gc-links"><a class="gc-store" href="https://play.google.com/store/apps/details?id=com.datgames.cardadda&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=cardadda" rel="noopener" title="Card Adda on Google Play" aria-label="Card Adda on Google Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Android</span></a><a class="gc-store" href="https://apps.apple.com/app/id6816377998" rel="noopener" title="Card Adda on the App Store" aria-label="Card Adda on the App Store"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>iPhone</span></a></div>
             </article>
           </div>
+          <h3 class="lang-title">Play in your language</h3>
+          <ul class="lang-row" aria-label="Play in your language">
+            <li><a href="/fa/hokm/" lang="fa" dir="rtl" hreflang="fa">حکم به فارسی</a></li>
+            <li><a href="/ar/estimation/" lang="ar" dir="rtl" hreflang="ar">إستيميشن بالعربي</a></li>
+            <li><a href="/bn/twenty-nine/" lang="bn" hreflang="bn">বাংলায় ২৯</a></li>
+            <li><a href="/hi/callbreak/" lang="hi" hreflang="hi">हिन्दी में कॉलब्रेक</a></li>
+            <li><a href="/ne/callbreak/" lang="ne" hreflang="ne">नेपालीमा कलब्रेक</a></li>
+          </ul>
         </div>
       </section>
 
-
-      <section class="guide-band" id="how-to-play" aria-labelledby="htp-title">
-        <div class="section-inner">
-          <div class="section-heading">
-            <p class="eyebrow">New to a game?</p>
-            <h2 id="htp-title">Learn the rules in minutes</h2>
-            <p>Short, clear guides that match exactly how each game plays in our apps.</p>
-          </div>
-          <div class="hub-grid">
-            <a class="hub-card" href="/how-to-play/callbreak/" style="--accent:#128a68"><img src="/assets/img/icons/callbreak.png" alt="" width="52" height="52" loading="lazy"><h2>Callbreak</h2></a>
-            <a class="hub-card" href="/how-to-play/twenty-nine/" style="--accent:#b98a2b"><img src="/assets/img/icons/twentynine.png" alt="" width="52" height="52" loading="lazy"><h2>29</h2></a>
-            <a class="hub-card" href="/how-to-play/tarneeb/" style="--accent:#5b3b6f"><img src="/assets/img/icons/tarneeb.png" alt="" width="52" height="52" loading="lazy"><h2>Tarneeb</h2></a>
-            <a class="hub-card" href="/how-to-play/hokm/" style="--accent:#b0413c"><img src="/assets/img/icons/hokm.png" alt="" width="52" height="52" loading="lazy"><h2>Hokm</h2></a>
-            <a class="hub-card" href="/how-to-play/baloot/" style="--accent:#0b6b4a"><img src="/assets/img/icons/baloot.png" alt="" width="52" height="52" loading="lazy"><h2>Baloot</h2></a>
-            <a class="hub-card" href="/how-to-play/belote/" style="--accent:#1f4fa8"><img src="/assets/img/icons/belote.png" alt="" width="52" height="52" loading="lazy"><h2>Belote</h2></a>
-            <a class="hub-card" href="/how-to-play/estimation/" style="--accent:#8a5a1f"><img src="/assets/img/icons/estimation.png" alt="" width="52" height="52" loading="lazy"><h2>Estimation</h2></a>
-            <a class="hub-card" href="/how-to-play/hearts/" style="--accent:#c73636"><img src="/assets/img/icons/hearts.png" alt="" width="52" height="52" loading="lazy"><h2>Hearts</h2></a>
-            <a class="hub-card" href="/how-to-play/spades/" style="--accent:#2a4f93"><img src="/assets/img/icons/spades.png" alt="" width="52" height="52" loading="lazy"><h2>Spades</h2></a>
-            <a class="hub-card" href="/how-to-play/bridge/" style="--accent:#1f5fae"><img src="/assets/img/icons/bridge.png" alt="" width="52" height="52" loading="lazy"><h2>Bridge</h2></a>
-            <a class="hub-card" href="/how-to-play/whist/" style="--accent:#1d6fb8"><img src="/assets/img/icons/whist.png" alt="" width="52" height="52" loading="lazy"><h2>Whist</h2></a>
-            <a class="hub-card" href="/how-to-play/bray/" style="--accent:#df4a44"><img src="/assets/img/icons/bray.png" alt="" width="52" height="52" loading="lazy"><h2>Bray</h2></a>
-            <a class="hub-card" href="/how-to-play/snake-uncoil/" style="--accent:#5b3fc4"><img src="/assets/img/icons/snakeuncoil.png" alt="" width="52" height="52" loading="lazy"><h2>Snake Uncoil</h2></a>
-          </div>
+      <section class="home-section home-passport" id="passport" aria-labelledby="passport-title">
+        <div class="home-wrap">
+          <h2 id="passport-title">Your card table passport <small data-passport-count></small></h2>
+          <p class="home-sub">Win once at a table to collect its stamp. It is kept in this browser, with no account.</p>
+          <div data-passport></div>
         </div>
       </section>
 
-      <section class="section section-dark" id="studio" aria-labelledby="studio-title">
-        <div class="section-inner split-layout">
+      <section class="home-section home-app" id="download" aria-labelledby="cta-title">
+        <div class="home-wrap home-split">
           <div>
-            <p class="eyebrow">Why players stay</p>
-            <h2 id="studio-title">Made to feel like a real table — wherever you are.</h2>
-            <p>DAT Games Studio builds classic card games and bite-size puzzles with quick sessions, readable mobile UI, and computer opponents that play like people. Loved by players in over a dozen countries, on Android and iPhone.</p>
-          </div>
-          <div class="values-grid" aria-label="Studio principles">
-            <div><span class="value-icon" aria-hidden="true">✈</span><strong>Offline first</strong><span>Every game stays playable on commutes, flights, or low-signal moments.</span></div>
-            <div><span class="value-icon" aria-hidden="true">♠</span><strong>Classic rules</strong><span>Familiar rule sets done right, with the variants players expect.</span></div>
-            <div><span class="value-icon" aria-hidden="true">◆</span><strong>Smart AI</strong><span>Opponents tuned for bidding, partner awareness, and real trick-taking.</span></div>
-            <div><span class="value-icon" aria-hidden="true">✓</span><strong>No signup</strong><span>Install and play instantly — no accounts, no paywalls to start.</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-cta" id="download" aria-labelledby="cta-title">
-        <div class="section-inner cta-panel">
-          <p class="eyebrow">Start playing today</p>
-          <h2 id="cta-title">Your next favourite game is one tap away.</h2>
-          <p>Free to download. Free to play. Pick your store and deal yourself in.</p>
-          <div class="hero-actions" aria-label="Download links">
+            <h2 id="cta-title">Take the table with you</h2>
+            <p class="home-sub">The apps play offline, on the train or on a flight, with themes, achievements and lessons. Free, and no account needed.</p>
+            <div class="hero-actions" aria-label="Download links">
             <a class="store-badge" href="https://play.google.com/store/apps/developer?id=DAT+Games&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=cta_section" rel="noopener" aria-label="Get our games on Google Play">
               <svg aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
               <span><small>GET IT ON</small><strong>Google Play</strong></span>
@@ -665,20 +241,22 @@
               <span><small>Download on the</small><strong>App Store</strong></span>
             </a>
           </div>
-          <p class="cta-note">11 of our 15 games are on iPhone. 29, Hokm, Estimation and Gin Rummy are coming soon.</p>
+            <p class="cta-note">11 of our 15 games are on iPhone. 29, Hokm, Estimation and Gin Rummy are coming soon.</p>
+          </div>
+          <figure class="home-qr"><img src="/play/qr/home.svg" alt="QR code that opens this site on your phone" width="172" height="172" loading="lazy"><figcaption>On a computer? Point your phone camera here.</figcaption></figure>
         </div>
       </section>
 
-      <section class="section section-contact" id="contact" aria-labelledby="contact-title">
-        <div class="section-inner contact-panel">
-          <div>
-            <p class="eyebrow">Get in touch</p>
-            <h2 id="contact-title">Have feedback for a DAT Games title?</h2>
-            <p>Player feedback shapes rules, AI behaviour, table layouts, and which game comes next.</p>
+      <section class="home-section home-about">
+        <div class="home-wrap home-split">
+          <div id="studio">
+            <h2>A small studio that likes cards</h2>
+            <p>DAT Games makes the card games people grew up with, from Callbreak and 29 to Hokm and Hearts, with the house rules players expect and computer opponents worth beating. More than 200,000 people have played them.</p>
           </div>
-          <div class="contact-actions">
-            <a class="button button-secondary" href="https://www.facebook.com/DATMobileGames" rel="noopener">Facebook</a>
-            <a class="button button-secondary" href="https://www.instagram.com/datgamesstudio/" rel="noopener">Instagram</a>
+          <div id="contact">
+            <h2>Tell us what to fix</h2>
+            <p>Your messages shape the rules, the computer players and which game comes next.</p>
+            <p class="home-links"><a href="https://www.facebook.com/DATMobileGames" rel="noopener">Facebook</a> <a href="https://www.instagram.com/datgamesstudio/" rel="noopener">Instagram</a></p>
           </div>
         </div>
       </section>
@@ -691,6 +269,8 @@
       </div>
       <nav aria-label="Footer">
         <a href="/how-to-play/">How to play</a>
+        <a href="/#studio">Studio</a>
+        <a href="/#contact">Contact</a>
         <a href="/privacy-policy/">Privacy Policy</a>
         <a href="/app-ads.txt">app-ads.txt</a>
         <a href="https://play.google.com/store/apps/developer?id=DAT+Games&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=homepage&amp;utm_content=footer" rel="noopener">Google Play</a>

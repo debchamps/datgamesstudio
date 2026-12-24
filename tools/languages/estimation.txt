@@ -1,0 +1,160 @@
+# Estimation in Egyptian Arabic (/ar/estimation/). Terms follow the app: لمّة, قطوع, كول, ويذ, داش كول, أوفر, أندر, ريسك, كينج, كوز.
+en | ar
+Estimation | إستيميشن
+Nadia | نادية
+Faisal | فيصل
+Omar | عمر
+Sans | صنز
+no trump | من غير قطوع
+No trump | من غير قطوع
+Trump | القطوع
+{suit} trump | القطوع {suit}
+Over by {n} | أوفر بـ {n}
+Under by {n} | أندر بـ {n}
+Round {n} of {total} · You {score} | دور {n} من {total} · أنت {score}
+Round {n} | دور {n}
+Speed | سريع
+Quick · 10 | سريعة · 10
+Classic · 18 | كاملة · 18
+Tricks taken / estimate | اللمّات / الطلب
+Caller | صاحب الكول
+Said the Caller's number | طلب نفس رقم صاحب الكول
+With | ويذ
+Dash Call: promised zero tricks | داش كول: ولا لمّة
+Dash | داش
+Last estimator takes the Risk | آخر واحد بياخد الريسك
+Risk | ريسك
+Has no cards in at least one suit | ناقصه نوع واحد على الأقل
+Void | أفويد
+Your turn | دورك
+Thinking… | بيفكّر…
+Starts | البداية
+Over | أوفر
+Under | أندر
+Estimates | الطلبات
+before the auction | قبل المزاد
+Dash Call? | داش كول؟
+Promise zero tricks: +33 if Under, +25 if Over | ولا لمّة: 33 لو أندر، و25 لو أوفر
+Auction | المزاد
+Open | مفتوح
+Bid 4–13 tricks and a trump | اطلب من 4 لـ 13 لمّة وقطوع
+Top bid | أعلى كول
+{n} tricks | {n} لمّات
+{n} to go | فاضل {n}
+Promise to take zero tricks. Make it: +33 if the round goes Under, +25 if Over. Take a trick and you lose that much. | تتعهد إنك مش هتاخد ولا لمّة. لو نجحت: 33 لو الدور أندر، و25 لو أوفر. لو أخدت لمّة واحدة تخسر نفس الرقم.
+No, play normally | هلعب على لمّات
+Dash Call | داش كول
+zero tricks | ولا لمّة
+{name} raised to {bid}. Join at {n} (With), raise, or stay at your call. | {name}: الكول زاد لـ {bid}. ادخل ويذ على {n}، أو زوّد، أو خليك على كولك.
+Everyone else is out. Keep {bid} and become Caller, or raise. | الكل خرج. ثبّت {bid} وتبقى صاحب الكول، أو زوّد.
+Open the auction: how many tricks (4–13) and which trump? On a tie the higher trump wins, in this order: Sans, ♠, ♥, ♦, ♣. | افتح المزاد: كام لمّة (من 4 لـ 13) وأنهي قطوع؟ لو الأرقام متساوية القطوع الأقوى يكسب، بالترتيب ده: صنز، ♠، ♥، ♦، ♣.
+Top bid {bid}, {name}. Raise it, go With (you'll also say {n}), or pass. | أعلى كول {bid}، {name}. زوّد، أو ادخل ويذ (بنفس الرقم {n})، أو قول باس.
+Fewer tricks | لمّات أقل
+More tricks | لمّات أكتر
+tricks | لمّات
+Keep {bid} | ثبّت {bid}
+become Caller | وتبقى صاحب الكول
+Stay | خليك
+keep your call | على كولك
+Pass | باس
+With {bid} | ويذ {bid}
+say {n} too | بنفس الرقم {n}
+Bid {bid} | كول {bid}
+Speed round, trump is {suit}. How many tricks will you take? The highest estimate becomes Caller. | دور سريع، القطوع {suit}. هتاخد كام لمّة؟ أعلى طلب يبقى صاحب الكول.
+You called {suit} earlier, so you're With. Choose {range} tricks. | إنت طلبت {suit} قبل كده، يبقى إنت ويذ. اختار {range} لمّات.
+{name} is Caller with {bid}. How many tricks will you take? | صاحب الكول {name} بـ {bid}. هتاخد كام لمّة؟
+You're last: {n} would make 13, so it's blocked. | إنت آخر واحد: {n} يكمّل 13، فممنوع.
+makes 13 | يكمّل 13
+= With | ويذ
+Dash Call! | داش كول!
+No dash | لا داش
+Keeps it | تثبيت
+Stays | على كوله
+Says {n} | طلب {n}
+You make a Dash Call: zero tricks. | إنت قلت داش كول: ولا لمّة.
+{name} makes a Dash Call: zero tricks. | {name}: داش كول، ولا لمّة.
+You play normally. | هتلعب على لمّات.
+{name} plays normally. | {name}: لا داش.
+You bid {bid}. | الكول بتاعك {bid}.
+{name} bids {bid}. | {name}: كول {bid}.
+You go With {bid}. | إنت ويذ {bid}.
+{name} goes With {bid}. | {name}: ويذ {bid}.
+You pass. | إنت قلت باس.
+{name} passes. | {name}: باس.
+You say {n}. | إنت طلبت {n}.
+{name} says {n}. | {name}: {n}.
+Your turn. Follow suit if you can. | دورك. انزل من نفس النوع لو معاك.
+Your call: Dash Call, or play normally? | داش كول ولا هتلعب على لمّات؟
+Keep your bid, or raise? | تثبّت ولا تزوّد؟
+Your bid. | الكول بتاعك.
+Answer the raise. | رد على الزيادة.
+Your estimate. | الطلب بتاعك.
+You take Risk {n}. | إنت عليك ريسك {n}.
+{name} takes Risk {n}. | ريسك {n} على {name}.
+You lead. | إنت اللي هتبدأ.
+{name} leads. | البداية عند {name}.
+Exactly on target. | مظبوط بالظبط.
+One too many! | لمّة زيادة!
+Round skipped | الدور اتلغى
+Dash Call made! 🎯 | الداش كول نجح! 🎯
+Only winner! 🎯 | الكسبان الوحيد! 🎯
+Exactly right! 🎯 | مظبوط! 🎯
+{n} too many | زيادة بـ {n}
+{n} short | ناقص {n}
+Estimate | الطلب
+Only winner | الكسبان الوحيد
+Only loser | الخسران الوحيد
+Super call | سوبر كول
+Nobody made a bid (or all four Dash Called), so this round doesn't count. The next round is worth double. | محدش طلب كول (أو الأربعة داش)، فالدور ده اتلغى. الدور الجاي ×2.
+💥 All four missed. Nobody scores this round, and the next round is worth double. | 💥 الكل خسر. الدور ده مالوش نقط، والدور الجاي ×2.
+Three or more players called the same number (Caller + With), so this round counts ×2. | 3 أو أكتر بين صاحب الكول والويذ، فالدور ده ×2.
+A double carried over from the last round: {n}. | مرحّل من الدور اللي فات: {n}.
+A super call changed the trump, so this speed round's trump is played again. | سوبر كول غيّر القطوع، فالقطوع بتاع الدور السريع ده هيتلعب تاني.
+⚡ Speed rounds next. No auction: the trump is fixed (Sans, ♠, ♥, ♦, ♣), everyone estimates 0–13 and the highest estimate is Caller. | ⚡ الجاي الأدوار السريعة. مفيش مزاد: القطوع ثابت (صنز، ♠، ♥، ♦، ♣)، وكل واحد يطلب من 0 لـ 13، وأعلى طلب هو صاحب الكول.
+Said | طلب
+Took | أخد
+Round | الدور
+Next round | الدور اللي بعده
+You're the King! 👑 | إنت كينج القهوة! 👑
+You hold the Kooz ☕ | الكوز معاك ☕
+You finished {place} | ترتيبك: {place}
+King | كينج
+Sub-King | صب كينج
+Sub-Kooz | صب كوز
+Kooz | كوز
+Bola complete | البولة خلصت
+skip | اتلغى
+No rounds finished yet. | لسه مفيش أدوار خلصت.
+Round {n} of {total} | دور {n} من {total}
+Each cell shows tricks taken / estimate, then the round's points. | كل خانة فيها اللمّات / الطلب، وبعدها نقط الدور.
+New Bola | بولة جديدة
+Choose a game length | اختار طول البولة
+Quick Bola | بولة سريعة
+10 rounds · 5 auction + 5 speed | 10 أدوار · 5 مزاد + 5 سريعة
+About 15 minutes | حوالي 15 دقيقة
+Classic Bola | بولة كاملة
+18 rounds · 13 auction + 5 speed | 18 دور · 13 مزاد + 5 سريعة
+The full café game | لعبة القهوة الكاملة
+Keep playing this game | كمّل البولة دي
+Nobody bid | محدش طلب كول
+Said {n}, took {took} | الطلب {n}، اللمّات {took}
+Say how many tricks you will take, then take exactly that many. | قول هتاخد كام لمّة، وخد العدد ده بالظبط.
+I scored {n} with today's Estimation hand. | جبت {n} في دور الإستيميشن بتاع النهارده.
+# The page
+@title | العب إستيميشن أونلاين مجانًا ضد الكمبيوتر، من غير تنزيل
+@description | العب إستيميشن المصرية مجانًا في المتصفح: داش كول، مزاد، ويذ، أوفر وأندر، وريسك. بولة سريعة أو كاملة ضد 3 لاعبين كمبيوتر، من غير تنزيل ولا تسجيل، وبالعربي.
+@legend | <span>قول هتاخد كام لمّة، وخد العدد ده <b>بالظبط</b>.</span> <span>مجموع الطلبات عمره ما يبقى <b>13</b>.</span>
+Estimation card game | لعبة ورق إستيميشن
+Play Estimation online, free | العب إستيميشن أونلاين، مجانًا
+Round 1 | دور 1
+Change game length | غيّر طول البولة
+Scores | السكور
+Sheet | السكور
+New game | لعبة جديدة
+Get the Estimation app | نزّل تطبيق إستيميشن
+Arabic and Franco, super calls, nine lessons and a Bola score calculator. | بالعربي والفرانكو، وفيه السوبر كول وتسع دروس وحاسبة نقط البولة.
+QR code that opens Estimation on your phone | كود QR يفتح إستيميشن على موبايلك
+Scan with your camera to open Estimation there, or get the free app for Android and play offline. | صوّر الكود بالكاميرا تفتح اللعبة هناك، أو نزّل التطبيق المجاني للأندرويد والعب من غير نت.
+Estimation on Google Play | إستيميشن على Google Play
+Get the full Estimation app | نزّل تطبيق إستيميشن الكامل
+Arabic, English and Franco, super calls, lessons, stats and trophies. Free on Android. | عربي وفرانكو وإنجليزي، سوبر كول ودروس وكؤوس. مجاني على الأندرويد.

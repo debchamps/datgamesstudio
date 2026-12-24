@@ -1,10 +1,13 @@
 import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
+import { t } from "../text.js";
 
-const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
+const NAMES = { SOUTH: t("You"), EAST: t("Emma"), NORTH: t("Arthur"), WEST: t("William") };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
-const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
+const SUIT_NAME = { S: t("Spades"), H: t("Hearts"), C: t("Clubs"), D: t("Diamonds") };
+/** What happened at a seat, said to you or about someone else. */
+const say = (seat, you, other, vars) => t(seat === "SOUTH" ? you : other, { name: NAMES[seat], ...vars });
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
 const SPEED = FAST ? { play: 5, trickHold: 5, draw: 5 } : { play: 700, trickHold: 1100, draw: 1800 };
 
@@ -33,7 +36,7 @@ const keep = window.DATPlayer?.table({
   read: () => ({ state }),
   write: (saved) => { state = saved.state; },
   render: () => render(),
-  label: () => `Hand ${state.handNumber} · Us ${state.teamScores[1]}, Them ${state.teamScores[2]}`,
+  label: () => t("Hand {n} · Us {us}, Them {them}", { n: state.handNumber, us: state.teamScores[1], them: state.teamScores[2] }),
   ...deal?.keep,
 });
 let run = 0;
@@ -51,33 +54,34 @@ function cardEl(card) {
   const d = document.createElement("div");
   d.className = `pcard ${isRed(card) ? "red" : "black"}${FACE.has(card.rank) ? " face" : ""}`;
   d.setAttribute("role", "img");
-  d.setAttribute("aria-label", `${card.rank} of ${SUIT_NAME[card.suit].toLowerCase()}`);
+  d.setAttribute("aria-label", t("{rank} of {suit}", { rank: card.rank, suit: SUIT_NAME[card.suit].toLowerCase() }));
   d.innerHTML = `<span class="pc-corner">${card.rank}<i>${GLYPH[card.suit]}</i></span><span class="pc-pip" data-rank="${card.rank}">${GLYPH[card.suit]}</span><span class="pc-corner pc-br">${card.rank}<i>${GLYPH[card.suit]}</i></span>`;
   return d;
 }
 
 function render() {
   if (!state) return;
-  el.score.innerHTML = `<span class="sc-us">Us <b>${state.teamScores[1]}</b></span><span class="sc-them">Them <b>${state.teamScores[2]}</b></span><small>to ${E.POINTS_TO_WIN}</small>`;
-  el.round.textContent = `Hand ${state.handNumber}`;
+  el.score.innerHTML = `<span class="sc-us">${t("Us")} <b>${state.teamScores[1]}</b></span><span class="sc-them">${t("Them")} <b>${state.teamScores[2]}</b></span><small>${t("to {n}", { n: E.POINTS_TO_WIN })}</small>`;
+  el.round.textContent = t("Hand {n}", { n: state.handNumber });
 
   const playing = state.phase === "PLAYING" || state.phase === "ROUND_OVER" || state.phase === "MATCH_OVER";
   for (const s of E.SEATS) {
     const seat = el.seats[s];
-    seat.querySelector("[data-name]").textContent = NAMES[s] + (s === "NORTH" ? " (partner)" : "");
-    seat.querySelector("[data-call]").textContent = playing ? `${state.tricksWon[s]} trick${state.tricksWon[s] === 1 ? "" : "s"}` : s === state.hakem ? "Hâkem" : "–";
+    seat.querySelector("[data-name]").textContent = s === "NORTH" ? t("{name} (partner)", { name: NAMES[s] }) : NAMES[s];
+    seat.querySelector("[data-call]").textContent = playing ? t(state.tricksWon[s] === 1 ? "{n} trick" : "{n} tricks", { n: state.tricksWon[s] }) : s === state.hakem ? t("Hâkem") : "–";
     seat.classList.toggle("is-turn", state.turn === s && state.phase !== "ROUND_OVER" && state.phase !== "MATCH_OVER" && !shownTrick);
     seat.classList.toggle("is-winner", !!shownTrick && shownTrick.winner === s);
     seat.classList.toggle("is-bidder", s === state.hakem);
   }
 
+  const hakem = t("Hâkem: {name}", { name: `<b>${NAMES[state.hakem]}</b>` });
   el.hakemChip.innerHTML = playing
-    ? `Hâkem: <b>${NAMES[state.hakem]}</b> · tricks <b>${teamTricks(1)}</b>–<b>${teamTricks(2)}</b> (first to ${E.TRICKS_TO_WIN_HAND})`
-    : `Hâkem: <b>${NAMES[state.hakem]}</b>`;
+    ? `${hakem} · ${t("tricks {us}–{them} (first to {n})", { us: `<b>${teamTricks(1)}</b>`, them: `<b>${teamTricks(2)}</b>`, n: E.TRICKS_TO_WIN_HAND })}`
+    : hakem;
   el.trumpChip.hidden = !playing;
   if (playing) {
     el.trumpChip.className = "chip-trump " + (state.trump === "H" || state.trump === "D" ? "red" : "");
-    el.trumpChip.innerHTML = `Trump <b>${GLYPH[state.trump]}</b> ${SUIT_NAME[state.trump]}`;
+    el.trumpChip.innerHTML = `${t("Trump")} <b>${GLYPH[state.trump]}</b> ${SUIT_NAME[state.trump]}`;
   }
 
   // Hand. While trump is being chosen only the Hâkem's first five cards are known.
@@ -113,7 +117,7 @@ function render() {
   el.trumpPanel.hidden = !picking;
   el.trumpButtons.replaceChildren();
   if (picking) {
-    el.trumpInfo.textContent = "You are the Hâkem. Pick trump from your first five cards.";
+    el.trumpInfo.textContent = t("You are the Hâkem. Pick trump from your first five cards.");
     for (const suit of E.SUITS) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -127,7 +131,7 @@ function render() {
   el.hint.disabled = !(picking || legal.length);
 }
 
-const setStatus = (t) => (el.status.textContent = t);
+const setStatus = (text) => (el.status.textContent = text);
 
 async function advance() {
   const token = run;
@@ -135,20 +139,25 @@ async function advance() {
     render();
     keep?.save();
     if (state.phase === "TRUMP_SELECT") {
+      const call = state.hakem === "SOUTH" && deal?.asked(Rules.choices(state));
+      if (call) {
+        state = E.selectTrump(state, "SOUTH", call);
+        continue;
+      }
       if (state.hakem === "SOUTH") {
-        setStatus("You are the Hâkem. Choose the trump suit.");
+        setStatus(t("You are the Hâkem. Choose the trump suit."));
         return;
       }
-      setStatus(`${NAMES[state.hakem]} is the Hâkem and is choosing trump…`);
+      setStatus(t("{name} is the Hâkem and is choosing trump…", { name: NAMES[state.hakem] }));
       await sleep(SPEED.play * 1.3);
       if (token !== run) return;
       state = E.selectTrump(state, state.hakem, E.chooseTrump(state, state.hakem));
     } else if (state.phase === "PLAYING") {
       if (state.turn === "SOUTH") {
-        setStatus(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays.");
+        setStatus(t(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays."));
         return;
       }
-      setStatus(`${NAMES[state.turn]} is thinking…`);
+      setStatus(t("{name} is thinking…", { name: NAMES[state.turn] }));
       await sleep(SPEED.play);
       if (token !== run) return;
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
@@ -169,7 +178,7 @@ async function playCard(seat, card, token) {
   if (state.completedTricks.length > before) {
     shownTrick = { plays: state.lastCompletedTrick, winner: state.lastTrickWinner };
     render();
-    setStatus(`${NAMES[state.lastTrickWinner]} takes the trick.`);
+    setStatus(say(state.lastTrickWinner, "You take the trick.", "{name} takes the trick."));
     await sleep(SPEED.trickHold);
     if (token !== run) return;
     shownTrick = null;
@@ -207,26 +216,28 @@ function showRoundOver() {
   if (matchDone) window.DATAnalytics?.finishMatch({ result: state.matchWinnerTeam === 1 ? "won" : "lost" });
   const hakemUs = r.hakemTeam === 1;
   const kotNote = r.kot
-    ? `<p class="dlg-note moon">🧹 <b>Kot!</b> ${weWon ? "You swept" : "They swept"} all ${E.TRICKS_TO_WIN_HAND} tricks${r.hakemTeam === r.winningTeam ? "" : " against the Hâkem"}: <b>${r.points} points</b>.</p>`
+    ? `<p class="dlg-note moon">🧹 <b>${t("Kot!")}</b> ${t(weWon ? "Your team took all {n} tricks: {points} points." : "They took all {n} tricks: {points} points.", { n: E.TRICKS_TO_WIN_HAND, points: `<b>${r.points}</b>` })}</p>`
     : "";
   const nextHakem = r.hakemLost ? E.nextSeat(state.hakem) : state.hakem;
   const next = matchDone
     ? ""
-    : `<p class="dlg-note">${r.hakemLost ? `The Hâkem's team lost, so the Hâkem role passes to <b>${NAMES[nextHakem]}</b>.` : `The Hâkem's team won, so <b>${NAMES[state.hakem]}</b> stays Hâkem.`}</p>`;
+    : `<p class="dlg-note">${r.hakemLost
+      ? say(nextHakem, "The Hâkem's team lost, so you are the next Hâkem.", "The Hâkem's team lost, so {name} is the next Hâkem.", { name: `<b>${NAMES[nextHakem]}</b>` })
+      : say(state.hakem, "The Hâkem's team won, so you stay Hâkem.", "The Hâkem's team won, so {name} stays Hâkem.", { name: `<b>${NAMES[state.hakem]}</b>` })}</p>`;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Hand ${state.handNumber} · Trump ${fmtSuit(r.trump)}</p>
-      <h2 id="dlg-title" class="${weWon ? "good" : "bad"}">${weWon ? "You won the hand!" : "They won the hand"}</h2>
+      <p class="dlg-eyebrow">${t("Hand {n}", { n: state.handNumber })} · ${t("Trump")} ${fmtSuit(r.trump)}</p>
+      <h2 id="dlg-title" class="${weWon ? "good" : "bad"}">${t(weWon ? "You won the hand!" : "They won the hand")}</h2>
       <table class="score-table">
-        <thead><tr><th></th><th>Tricks</th><th>Points</th><th>Total</th></tr></thead>
+        <thead><tr><th></th><th>${t("Tricks")}</th><th>${t("Points")}</th><th>${t("Total")}</th></tr></thead>
         <tbody>
-          <tr class="me"><th>Us${hakemUs ? " (Hâkem)" : ""}</th><td>${r.teamTricks[1]}</td><td class="${r.delta[1] ? "good" : ""}">${r.delta[1] ? "+" + r.delta[1] : "0"}</td><td><strong>${r.teamScores[1]}</strong></td></tr>
-          <tr><th>Them${hakemUs ? "" : " (Hâkem)"}</th><td>${r.teamTricks[2]}</td><td class="${r.delta[2] ? "good" : ""}">${r.delta[2] ? "+" + r.delta[2] : "0"}</td><td><strong>${r.teamScores[2]}</strong></td></tr>
+          <tr class="me"><th>${t(hakemUs ? "Us (Hâkem)" : "Us")}</th><td>${r.teamTricks[1]}</td><td class="${r.delta[1] ? "good" : ""}">${r.delta[1] ? "+" + r.delta[1] : "0"}</td><td><strong>${r.teamScores[1]}</strong></td></tr>
+          <tr><th>${t(hakemUs ? "Them" : "Them (Hâkem)")}</th><td>${r.teamTricks[2]}</td><td class="${r.delta[2] ? "good" : ""}">${r.delta[2] ? "+" + r.delta[2] : "0"}</td><td><strong>${r.teamScores[2]}</strong></td></tr>
         </tbody>
       </table>
       ${kotNote}
       ${next}
-      <button class="dlg-btn" type="button" data-next autofocus>${matchDone ? "See final result" : "Next hand"}</button>
+      <button class="dlg-btn" type="button" data-next autofocus>${t(matchDone ? "See final result" : "Next hand")}</button>
     </div>`;
   el.overlay.querySelector("[data-next]").addEventListener("click", () => {
     el.overlay.hidden = true;
@@ -242,10 +253,10 @@ function showMatchOver() {
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <p class="dlg-eyebrow">Match complete</p>
-      <h2 id="dlg-title" class="${won ? "good" : "bad"}">${won ? "You won the match! 🏆" : "The opponents won the match"}</h2>
-      <p class="dlg-score">Final: <b>Us ${state.teamScores[1]}</b> · <b>Them ${state.teamScores[2]}</b></p>
-      <button class="dlg-btn" type="button" data-again autofocus>Play again</button>
+      <p class="dlg-eyebrow">${t("Match complete")}</p>
+      <h2 id="dlg-title" class="${won ? "good" : "bad"}">${t(won ? "You won the match! 🏆" : "The opponents won the match")}</h2>
+      <p class="dlg-score">${t("Final:")} <b>${t("Us")} ${state.teamScores[1]}</b> · <b>${t("Them")} ${state.teamScores[2]}</b></p>
+      <button class="dlg-btn" type="button" data-again autofocus>${t("Play again")}</button>
     </div>`;
   el.overlay.querySelector("[data-again]").addEventListener("click", newMatch);
 }
@@ -265,7 +276,7 @@ async function newMatch(event) {
   state = E.startGame(draw.hakem);
   render();
   const last = draw.flips[draw.flips.length - 1];
-  setStatus(`Drawing for the Hâkem: cards go round until an Ace. ${NAMES[last.player]} gets the ${last.card.rank}${GLYPH[last.card.suit]} and is the Hâkem.`);
+  setStatus(`${t("The first Ace picks the Hâkem.")} ${say(last.player, "You get the {card}, so you are the Hâkem.", "{name} gets the {card} and is the Hâkem.", { card: last.card.rank + GLYPH[last.card.suit] })}`);
   await sleep(SPEED.draw);
   if (token !== run) return;
   advance();

@@ -2,11 +2,15 @@
 import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
+import { t } from "../text.js";
 
-const NAMES = { SOUTH: "You", EAST: "Nadia", NORTH: "Faisal", WEST: "Omar" };
+const NAMES = { SOUTH: t("You"), EAST: t("Nadia"), NORTH: t("Faisal"), WEST: t("Omar") };
+/** What happened at a seat, said to you or about someone else. */
+const say = (seat, you, other, vars) => t(seat === "SOUTH" ? you : other, { name: NAMES[seat], ...vars });
 const VIEW = ["SOUTH", "EAST", "NORTH", "WEST"]; // display order, starting with you
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦", N: "NT" };
-const STRAIN_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds", N: "Sans" };
+const STRAIN_NAME = { S: t("Spades"), H: t("Hearts"), C: t("Clubs"), D: t("Diamonds"), N: t("Sans") };
+const trumpWords = (st) => (st === "N" ? t("no trump") : t("{suit} trump", { suit: STRAIN_NAME[st].toLowerCase() }));
 const RED = (s) => s === "H" || s === "D";
 const FACE = new Set(["J", "Q", "K"]);
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
@@ -16,12 +20,12 @@ const MODE_KEY = "dat_estimation_mode";
 
 const $ = (sel) => document.querySelector(sel);
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
-const strainHtml = (st, cls = "") => st === "N" ? `<span class="st-sans ${cls}">Sans</span>` : `<span class="${RED(st) ? "st-red" : "st-black"} ${cls}">${GLYPH[st]}</span>`;
-const bidHtml = (b) => `${b.tricks}&thinsp;${strainHtml(b.strain)}`;
-const bidText = (b) => `${b.tricks} ${b.strain === "N" ? "Sans" : GLYPH[b.strain]}`;
+const strainHtml = (st, cls = "") => st === "N" ? `<span class="st-sans ${cls}">${STRAIN_NAME.N}</span>` : `<span class="${RED(st) ? "st-red" : "st-black"} ${cls}">${GLYPH[st]}</span>`;
+const bidHtml = (b) => `<bdi>${b.tricks}&thinsp;${strainHtml(b.strain)}</bdi>`;
+const bidText = (b) => `${b.tricks} ${b.strain === "N" ? STRAIN_NAME.N : GLYPH[b.strain]}`;
 const signed = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0");
 const num = (n) => (n < 0 ? "−" + Math.abs(n) : String(n));
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const overUnder = (sum) => (sum > 13 ? t("Over by {n}", { n: sum - 13 }) : t("Under by {n}", { n: 13 - sum }));
 
 let mode = "QUICK";
 try { if (localStorage.getItem(MODE_KEY) === "CLASSIC") mode = "CLASSIC"; } catch { /* private mode */ }
@@ -42,7 +46,7 @@ const keep = window.DATPlayer?.table({
   read: () => ({ state }),
   write: (saved) => { state = saved.state; mode = state.mode; },
   render: () => render(),
-  label: () => `Round ${state.round} of ${E.totalRounds(state)} · You ${num(state.scores.SOUTH)}`,
+  label: () => t("Round {n} of {total} · You {score}", { n: state.round, total: E.totalRounds(state), score: num(state.scores.SOUTH) }),
   ...deal?.keep,
 });
 let run = 0;
@@ -63,7 +67,7 @@ function cardEl(card) {
   const d = document.createElement("div");
   d.className = `pcard ${RED(card.suit) ? "red" : "black"}${FACE.has(card.rank) ? " face" : ""}`;
   d.setAttribute("role", "img");
-  d.setAttribute("aria-label", `${card.rank} of ${STRAIN_NAME[card.suit].toLowerCase()}`);
+  d.setAttribute("aria-label", t("{rank} of {suit}", { rank: card.rank, suit: STRAIN_NAME[card.suit].toLowerCase() }));
   d.innerHTML = `<span class="pc-corner">${card.rank}<i>${GLYPH[card.suit]}</i></span><span class="pc-pip" data-rank="${card.rank}">${GLYPH[card.suit]}</span>`;
   return d;
 }
@@ -71,8 +75,8 @@ function cardEl(card) {
 function render() {
   if (!state) return;
   const total = E.totalRounds(state);
-  el.round.innerHTML = state.fixedTrump ? `<span class="rp-speed">⚡<span class="wide-only"> Speed</span></span> Round ${state.round}<small>/${total}</small>` : `Round ${state.round}<small>/${total}</small>`;
-  el.modeBtn.textContent = mode === "QUICK" ? "Quick · 10" : "Classic · 18";
+  el.round.innerHTML = `${state.fixedTrump ? `<span class="rp-speed">⚡<span class="wide-only"> ${t("Speed")}</span></span> ` : ""}${t("Round {n}", { n: `${state.round}<small>/${total}</small>` })}`;
+  el.modeBtn.textContent = t(mode === "QUICK" ? "Quick · 10" : "Classic · 18");
   renderScores();
   renderSeats();
   renderChips();
@@ -102,17 +106,17 @@ function tallyFor(s) {
   else if (tk === est) cls = "t-exact";
   else if (est - tk > left) cls = "t-bust";
   else if (est - tk === 1) cls = "t-close";
-  return `<span class="tally ${cls}" title="Tricks taken / estimate"><b>${tk}</b>/${est}</span>`;
+  return `<span class="tally ${cls}" title="${t("Tricks taken / estimate")}"><b>${tk}</b>/${est}</span>`;
 }
 
 function badgesFor(s) {
   const b = [];
   const playing = ["PLAY", "ROUND_OVER", "GAME_OVER"].includes(state.phase);
-  if (state.caller === s && (playing || ["ESTIMATE", "WITH_CHOOSE"].includes(state.phase))) b.push(`<i class="bdg bdg-caller" title="Caller">👑 Caller</i>`);
-  else if (playing && state.withPlayers.includes(s)) b.push(`<i class="bdg bdg-with" title="Said the Caller's number">With</i>`);
-  if (state.dashCallers.includes(s)) b.push(`<i class="bdg bdg-dash" title="Dash Call: promised zero tricks">Dash</i>`);
-  if (playing && state.lastEstimator === s && state.risks > 0) b.push(`<i class="bdg bdg-risk" title="Last estimator takes the Risk">Risk×${state.risks}</i>`);
-  if (state.voids.includes(s) && !playing) b.push(`<i class="bdg bdg-void" title="Has no cards in at least one suit">Void</i>`);
+  if (state.caller === s && (playing || ["ESTIMATE", "WITH_CHOOSE"].includes(state.phase))) b.push(`<i class="bdg bdg-caller" title="${t("Caller")}">👑 ${t("Caller")}</i>`);
+  else if (playing && state.withPlayers.includes(s)) b.push(`<i class="bdg bdg-with" title="${t("Said the Caller's number")}">${t("With")}</i>`);
+  if (state.dashCallers.includes(s)) b.push(`<i class="bdg bdg-dash" title="${t("Dash Call: promised zero tricks")}">${t("Dash")}</i>`);
+  if (playing && state.lastEstimator === s && state.risks > 0) b.push(`<i class="bdg bdg-risk" title="${t("Last estimator takes the Risk")}">${t("Risk")}×${state.risks}</i>`);
+  if (state.voids.includes(s) && !playing) b.push(`<i class="bdg bdg-void" title="${t("Has no cards in at least one suit")}">${t("Void")}</i>`);
   return b.join("");
 }
 
@@ -124,8 +128,8 @@ function renderSeats() {
     let text;
     if (playing || ["ROUND_OVER", "GAME_OVER"].includes(state.phase)) text = tallyFor(s) || "–";
     else if (said[s]) text = `<span class="say ${said[s].cls}">${said[s].html}</span>`;
-    else if (state.turn === s && inDecision()) text = s === "SOUTH" ? "Your turn" : "Thinking…";
-    else text = s === state.first ? "Starts" : "–";
+    else if (state.turn === s && inDecision()) text = t(s === "SOUTH" ? "Your turn" : "Thinking…");
+    else text = s === state.first ? t("Starts") : "–";
     line.innerHTML = text;
     seat.querySelector("[data-badges]").innerHTML = badgesFor(s);
     seat.classList.toggle("is-turn", state.turn === s && (inDecision() || playing) && !shownTrick);
@@ -141,24 +145,24 @@ function renderChips() {
   if (show) {
     const est = E.estimateTotal(state);
     const done = state.phase === "PLAY" || state.phase === "ROUND_OVER" || state.phase === "GAME_OVER";
-    const ou = done ? (est > 13 ? `<span class="ou over">Over +${est - 13}</span>` : `<span class="ou under">Under −${13 - est}</span>`) : "";
-    el.contract.innerHTML = `<span class="cc-kind">${state.contract.tricks}</span><span class="cc-main">Caller <b>${NAMES[state.caller]}</b></span><span class="cc-pts">Estimates ${est}/13 ${ou}</span>`;
+    const ou = done ? (est > 13 ? `<span class="ou over">${t("Over")} <bdi>+${est - 13}</bdi></span>` : `<span class="ou under">${t("Under")} <bdi>−${13 - est}</bdi></span>`) : "";
+    el.contract.innerHTML = `<span class="cc-kind">${state.contract.tricks}</span><span class="cc-main">${t("Caller")} <b>${NAMES[state.caller]}</b></span><span class="cc-pts">${t("Estimates")} ${est}/13 ${ou}</span>`;
   }
   const trump = show ? state.contract.strain : state.fixedTrump;
   if (trump) {
     const mult = state.carry > 1 ? `<em class="mult">×${state.carry}</em>` : "";
     el.trumpChip.className = "chip-trump" + (RED(trump) ? " red" : "");
-    el.trumpChip.innerHTML = trump === "N" ? `<small>Trump</small><b class="sans">Sans</b><span>No trump</span>${mult}` : `<small>Trump</small><b>${GLYPH[trump]}</b><span>${STRAIN_NAME[trump]}</span>${mult}`;
+    el.trumpChip.innerHTML = trump === "N" ? `<small>${t("Trump")}</small><b class="sans">${STRAIN_NAME.N}</b><span>${t("No trump")}</span>${mult}` : `<small>${t("Trump")}</small><b>${GLYPH[trump]}</b><span>${STRAIN_NAME[trump]}</span>${mult}`;
   }
 }
 
 function plaqueHtml() {
   if (state.phase === "DASH_CALL") {
-    return `<div class="plaque"><small>Round ${state.round} · before the auction</small><b>Dash Call?</b><span>Promise zero tricks: +33 if Under, +25 if Over</span></div>`;
+    return `<div class="plaque"><small>${t("Round {n}", { n: state.round })} · ${t("before the auction")}</small><b>${t("Dash Call?")}</b><span>${t("Promise zero tricks: +33 if Under, +25 if Over")}</span></div>`;
   }
   if (state.phase === "AUCTION" || state.phase === "ANSWER_RAISE") {
-    if (!state.contract) return `<div class="plaque"><small>Auction</small><b>Open</b><span>Bid 4–13 tricks and a trump</span></div>`;
-    return `<div class="plaque stamp"><small>Top bid · ${NAMES[state.caller]}</small><b>${bidHtml(state.contract)}</b><span>${state.contract.tricks} tricks, ${state.contract.strain === "N" ? "no trump" : STRAIN_NAME[state.contract.strain].toLowerCase() + " trump"}</span></div>`;
+    if (!state.contract) return `<div class="plaque"><small>${t("Auction")}</small><b>${t("Open")}</b><span>${t("Bid 4–13 tricks and a trump")}</span></div>`;
+    return `<div class="plaque stamp"><small>${t("Top bid")} · ${NAMES[state.caller]}</small><b>${bidHtml(state.contract)}</b><span>${t("{n} tricks", { n: state.contract.tricks })}, ${trumpWords(state.contract.strain)}</span></div>`;
   }
   return "";
 }
@@ -175,9 +179,9 @@ function meterHtml(preview = null) {
   }
   if (preview !== null) { segs.push(`<i class="seg seg-preview" style="--from:${sum};--w:${preview}"></i>`); sum += preview; }
   const full = Object.keys(state.estimates).length === 4 || preview !== null && Object.keys(state.estimates).length === 3;
-  const verdict = full ? (sum > 13 ? `<b class="ou over">Over by ${sum - 13}</b>` : `<b class="ou under">Under by ${13 - sum}</b>`) : `<span>${4 - Object.keys(state.estimates).length} to go</span>`;
+  const verdict = full ? `<b class="ou ${sum > 13 ? "over" : "under"}">${overUnder(sum)}</b>` : `<span>${t("{n} to go", { n: 4 - Object.keys(state.estimates).length })}</span>`;
   const scale = Math.max(16, sum + 1);
-  return `<div class="meter" style="--scale:${scale}"><div class="m-head"><small>Estimates</small><b>${sum}</b><span>/ 13</span></div><div class="m-track">${segs.join("")}<span class="m-line" style="--at:13"></span></div><div class="m-verdict">${verdict}</div></div>`;
+  return `<div class="meter" style="--scale:${scale}"><div class="m-head"><small>${t("Estimates")}</small><b>${sum}</b><span>/ 13</span></div><div class="m-track">${segs.join("")}<span class="m-line" style="--at:13"></span></div><div class="m-verdict">${verdict}</div></div>`;
 }
 
 function renderCentre() {
@@ -254,10 +258,10 @@ function renderPanel() {
   row.className = "panel-row";
 
   if (state.phase === "DASH_CALL") {
-    info.innerHTML = `<b>Dash Call?</b> Promise to take <b>zero</b> tricks. Make it: <b>+33</b> if the round goes Under, <b>+25</b> if Over. Take a trick and you lose that much.`;
+    info.innerHTML = `<b>${t("Dash Call?")}</b> ${t("Promise to take zero tricks. Make it: +33 if the round goes Under, +25 if Over. Take a trick and you lose that much.")}`;
     row.append(
-      actionButton({ type: "DASH", yes: false }, "<strong>No, play normally</strong>", "bid-btn bid-no pb-wide"),
-      ...legal.filter((a) => a.yes).map((a) => actionButton(a, "<strong>Dash Call</strong><small>zero tricks</small>", "bid-btn pb-dash pb-wide")),
+      actionButton({ type: "DASH", yes: false }, `<strong>${t("No, play normally")}</strong>`, "bid-btn bid-no pb-wide"),
+      ...legal.filter((a) => a.yes).map((a) => actionButton(a, `<strong>${t("Dash Call")}</strong><small>${t("zero tricks")}</small>`, "bid-btn pb-dash pb-wide")),
     );
     el.panel.append(info, row);
     return;
@@ -268,10 +272,10 @@ function renderPanel() {
     const withA = legal.find((a) => a.type === "WITH");
     const pass = legal.find((a) => a.type === "PASS");
     const top = state.contract;
-    if (state.phase === "ANSWER_RAISE") info.innerHTML = `<b>${NAMES[state.caller]}</b> raised to <b>${bidHtml(top)}</b>. Join at ${top.tricks} (With), raise, or stay at your call.`;
-    else if (state.finalTurn && state.caller === "SOUTH") info.innerHTML = `Everyone else is out. Keep <b>${bidHtml(top)}</b> and become Caller, or raise.`;
-    else if (!top) info.innerHTML = `Open the auction: how many tricks (4–13) and which trump? Ties go to the higher trump: Sans › ♠ › ♥ › ♦ › ♣.`;
-    else info.innerHTML = `Top bid <b>${bidHtml(top)}</b> by ${NAMES[state.caller]}. Raise it, go <b>With</b> (you'll also say ${top.tricks}), or pass.`;
+    if (state.phase === "ANSWER_RAISE") info.innerHTML = t("{name} raised to {bid}. Join at {n} (With), raise, or stay at your call.", { name: `<b>${NAMES[state.caller]}</b>`, bid: `<b>${bidHtml(top)}</b>`, n: top.tricks });
+    else if (state.finalTurn && state.caller === "SOUTH") info.innerHTML = t("Everyone else is out. Keep {bid} and become Caller, or raise.", { bid: `<b>${bidHtml(top)}</b>` });
+    else if (!top) info.innerHTML = t("Open the auction: how many tricks (4–13) and which trump? On a tie the higher trump wins, in this order: Sans, ♠, ♥, ♦, ♣.");
+    else info.innerHTML = t("Top bid {bid}, {name}. Raise it, go With (you'll also say {n}), or pass.", { bid: `<b>${bidHtml(top)}</b>`, name: NAMES[state.caller], n: top.tricks });
 
     if (bids.length) {
       const ns = [...new Set(bids.map((a) => a.tricks))].sort((a, b) => a - b);
@@ -287,14 +291,14 @@ function renderPanel() {
       const idx = ns.indexOf(sel.n);
       const step = (d) => { sel.n = ns[Math.max(0, Math.min(ns.length - 1, idx + d))]; renderPanel(); };
       const minus = Object.assign(document.createElement("button"), { type: "button", className: "step-btn", textContent: "−", disabled: idx === 0 });
-      minus.setAttribute("aria-label", "Fewer tricks");
+      minus.setAttribute("aria-label", t("Fewer tricks"));
       minus.addEventListener("click", () => step(-1));
       const plus = Object.assign(document.createElement("button"), { type: "button", className: "step-btn", textContent: "+", disabled: idx === ns.length - 1 });
-      plus.setAttribute("aria-label", "More tricks");
+      plus.setAttribute("aria-label", t("More tricks"));
       plus.addEventListener("click", () => step(1));
       const num = document.createElement("output");
       num.className = "step-num";
-      num.innerHTML = `${sel.n}<small>tricks</small>`;
+      num.innerHTML = `${sel.n}<small>${t("tricks")}</small>`;
       stepper.append(minus, num, plus);
 
       const strains = document.createElement("div");
@@ -302,7 +306,7 @@ function renderPanel() {
       for (const st of E.STRAINS) {
         const ok = okStrains(sel.n).includes(st);
         const c = Object.assign(document.createElement("button"), { type: "button", className: `strain-chip${st === sel.strain ? " is-on" : ""}${RED(st) ? " red" : ""}${hintBid && hintBid.tricks === sel.n && hintBid.strain === st ? " is-hint" : ""}`, disabled: !ok });
-        c.innerHTML = st === "N" ? "<b>Sans</b>" : `<b>${GLYPH[st]}</b>`;
+        c.innerHTML = st === "N" ? `<b>${STRAIN_NAME.N}</b>` : `<b>${GLYPH[st]}</b>`;
         c.setAttribute("aria-label", STRAIN_NAME[st]);
         c.setAttribute("aria-pressed", String(st === sel.strain));
         c.addEventListener("click", () => { sel.strain = st; renderPanel(); });
@@ -313,13 +317,13 @@ function renderPanel() {
     } else el.panel.append(info);
 
     if (pass) {
-      const label = state.phase === "AUCTION" && state.finalTurn && state.caller === "SOUTH" ? `<strong>Keep ${bidHtml(top)}</strong><small>become Caller</small>` : state.phase === "ANSWER_RAISE" ? "<strong>Stay</strong><small>keep your call</small>" : "<strong>Pass</strong>";
+      const label = state.phase === "AUCTION" && state.finalTurn && state.caller === "SOUTH" ? `<strong>${t("Keep {bid}", { bid: bidHtml(top) })}</strong><small>${t("become Caller")}</small>` : state.phase === "ANSWER_RAISE" ? `<strong>${t("Stay")}</strong><small>${t("keep your call")}</small>` : `<strong>${t("Pass")}</strong>`;
       row.appendChild(actionButton(pass, label, "bid-btn bid-pass"));
     }
-    if (withA) row.appendChild(actionButton(withA, `<strong>With ${bidHtml(top)}</strong><small>say ${top.tricks} too</small>`, "bid-btn pb-with"));
+    if (withA) row.appendChild(actionButton(withA, `<strong>${t("With {bid}", { bid: bidHtml(top) })}</strong><small>${t("say {n} too", { n: top.tricks })}</small>`, "bid-btn pb-with"));
     if (bids.length) {
       const a = { type: "BID", tricks: sel.n, strain: sel.strain };
-      row.appendChild(actionButton(a, `<strong>Bid ${bidHtml(a)}</strong><small>${sel.strain === "N" ? "no trump" : STRAIN_NAME[sel.strain].toLowerCase() + " trump"}</small>`, "bid-btn pb-bid"));
+      row.appendChild(actionButton(a, `<strong>${t("Bid {bid}", { bid: bidHtml(a) })}</strong><small>${trumpWords(sel.strain)}</small>`, "bid-btn pb-bid"));
     }
     el.panel.appendChild(row);
     return;
@@ -331,9 +335,9 @@ function renderPanel() {
   const fixed = state.phase === "FIXED_ESTIMATE";
   const low = fixed ? 0 : state.withFloors.SOUTH ?? 0;
   const high = fixed ? 13 : state.contract.tricks;
-  if (fixed) info.innerHTML = `<b>Speed round</b>, trump is <b>${STRAIN_NAME[state.fixedTrump]}</b>. How many tricks will you take? The highest estimate becomes Caller.`;
-  else if (state.phase === "WITH_CHOOSE") info.innerHTML = `You called ${STRAIN_NAME[state.contract.strain].toLowerCase()} earlier, so you're With. Choose ${low}–${high} tricks.`;
-  else info.innerHTML = `<b>${NAMES[state.caller]}</b> is Caller with <b>${bidHtml(state.contract)}</b>. How many tricks will you take?` + (forbidden !== null && forbidden <= high ? ` You're last: <b>${forbidden}</b> would make 13, so it's blocked.` : "");
+  if (fixed) info.innerHTML = t("Speed round, trump is {suit}. How many tricks will you take? The highest estimate becomes Caller.", { suit: `<b>${STRAIN_NAME[state.fixedTrump]}</b>` });
+  else if (state.phase === "WITH_CHOOSE") info.innerHTML = t("You called {suit} earlier, so you're With. Choose {range} tricks.", { suit: STRAIN_NAME[state.contract.strain].toLowerCase(), range: `${low}–${high}` });
+  else info.innerHTML = t("{name} is Caller with {bid}. How many tricks will you take?", { name: `<b>${NAMES[state.caller]}</b>`, bid: `<b>${bidHtml(state.contract)}</b>` }) + (forbidden !== null && forbidden <= high ? ` ${t("You're last: {n} would make 13, so it's blocked.", { n: `<b>${forbidden}</b>` })}` : "");
   const pm = document.createElement("div");
   pm.className = "panel-meter";
   pm.innerHTML = meterHtml(null);
@@ -343,7 +347,7 @@ function renderPanel() {
     const a = ests.find((x) => x.n === n);
     const blocked = n === forbidden;
     const withMark = !fixed && n === state.contract.tricks;
-    const sub = blocked ? "makes 13" : withMark ? "= With" : "";
+    const sub = blocked ? t("makes 13") : withMark ? t("= With") : "";
     const b = a ? actionButton(a, `<strong>${n}</strong>${sub ? `<small>${sub}</small>` : ""}`, "bid-btn est-chip" + (withMark ? " is-with" : "")) : Object.assign(document.createElement("button"), { type: "button", className: "est-chip is-blocked", disabled: true, innerHTML: `<strong>${n}</strong>${sub ? `<small>${sub}</small>` : ""}` });
     if (a) {
       b.addEventListener("mouseenter", () => previewMeter(n));
@@ -363,27 +367,25 @@ function previewMeter(n) {
 
 // ── Game loop ────────────────────────────────────────────────────────────────
 
-const setStatus = (t) => (el.status.innerHTML = t);
+const setStatus = (html) => (el.status.innerHTML = html);
 
 function sayFor(seat, a) {
   switch (a.type) {
-    case "DASH": return a.yes ? { html: "Dash Call!", cls: "say-dash" } : { html: "No dash", cls: "say-pass" };
+    case "DASH": return a.yes ? { html: t("Dash Call!"), cls: "say-dash" } : { html: t("No dash"), cls: "say-pass" };
     case "BID": return { html: bidHtml(a), cls: "say-bid" };
-    case "WITH": return { html: `With ${bidHtml(state.contract)}`, cls: "say-with" };
-    case "PASS": return { html: state.phase === "AUCTION" && state.finalTurn && seat === state.caller ? "Keeps it" : state.phase === "ANSWER_RAISE" ? "Stays" : "Pass", cls: "say-pass" };
-    case "EST": return { html: `Says ${a.n}`, cls: "say-est" };
+    case "WITH": return { html: t("With {bid}", { bid: bidHtml(state.contract) }), cls: "say-with" };
+    case "PASS": return { html: t(state.phase === "AUCTION" && state.finalTurn && seat === state.caller ? "Keeps it" : state.phase === "ANSWER_RAISE" ? "Stays" : "Pass"), cls: "say-pass" };
+    case "EST": return { html: t("Says {n}", { n: a.n }), cls: "say-est" };
     default: return null;
   }
 }
 function phrase(seat, a) {
-  const who = NAMES[seat];
-  const you = seat === "SOUTH";
   switch (a.type) {
-    case "DASH": return a.yes ? `${who} ${you ? "make" : "makes"} a <b>Dash Call</b>: zero tricks.` : `${who} ${you ? "play" : "plays"} normally.`;
-    case "BID": return `${who} ${you ? "bid" : "bids"} <b>${bidHtml(a)}</b>.`;
-    case "WITH": return `${who} ${you ? "go" : "goes"} <b>With</b> ${bidHtml(state.contract)}.`;
-    case "PASS": return `${who} ${you ? "pass" : "passes"}.`;
-    case "EST": return `${who} ${you ? "say" : "says"} <b>${a.n}</b>.`;
+    case "DASH": return a.yes ? say(seat, "You make a Dash Call: zero tricks.", "{name} makes a Dash Call: zero tricks.") : say(seat, "You play normally.", "{name} plays normally.");
+    case "BID": return say(seat, "You bid {bid}.", "{name} bids {bid}.", { bid: `<b>${bidHtml(a)}</b>` });
+    case "WITH": return say(seat, "You go With {bid}.", "{name} goes With {bid}.", { bid: bidHtml(state.contract) });
+    case "PASS": return say(seat, "You pass.", "{name} passes.");
+    case "EST": return say(seat, "You say {n}.", "{name} says {n}.", { n: `<b>${a.n}</b>` });
     default: return "";
   }
 }
@@ -398,8 +400,8 @@ function applyAction(seat, a) {
   if (before.phase !== state.phase && !(before.phase === "AUCTION" && state.phase === "ANSWER_RAISE") && !(before.phase === "ANSWER_RAISE" && state.phase === "AUCTION")) {
     if (["ESTIMATE", "WITH_CHOOSE"].includes(state.phase) && ["AUCTION", "ANSWER_RAISE"].includes(before.phase)) {
       said = {};
-      for (const [k, v] of Object.entries(state.estimates)) said[k] = { html: k === state.caller ? `Caller ${v}` : state.dashCallers.includes(k) ? "Dash 0" : `With ${v}`, cls: k === state.caller ? "say-bid" : "say-with" };
-    } else if (state.phase === "AUCTION" && before.phase === "DASH_CALL") said = Object.fromEntries(state.dashCallers.map((d) => [d, { html: "Dash Call", cls: "say-dash" }]));
+      for (const [k, v] of Object.entries(state.estimates)) said[k] = { html: `${t(k === state.caller ? "Caller" : state.dashCallers.includes(k) ? "Dash" : "With")} ${v}`, cls: k === state.caller ? "say-bid" : "say-with" };
+    } else if (state.phase === "AUCTION" && before.phase === "DASH_CALL") said = Object.fromEntries(state.dashCallers.map((d) => [d, { html: t("Dash Call"), cls: "say-dash" }]));
   }
   hintAction = null;
 }
@@ -425,11 +427,11 @@ async function advance() {
       }
     } else if (state.phase === "PLAY") {
       if (state.turn === "SOUTH") {
-        setStatus(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Follow suit if you can.");
+        setStatus(t(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Follow suit if you can."));
         render();
         return;
       }
-      setStatus(`${NAMES[state.turn]} is thinking…`);
+      setStatus(t("{name} is thinking…", { name: NAMES[state.turn] }));
       await sleep(SPEED.play);
       if (token !== run) return;
       if (state.phase !== "PLAY" || state.turn === "SOUTH") continue;
@@ -441,18 +443,17 @@ async function advance() {
 
 function promptFor() {
   switch (state.phase) {
-    case "DASH_CALL": return "Your call: Dash Call, or play normally?";
-    case "AUCTION": return state.finalTurn && state.caller === "SOUTH" ? "Keep your bid, or raise?" : "Your bid.";
-    case "ANSWER_RAISE": return "Answer the raise.";
-    default: return "Your estimate.";
+    case "DASH_CALL": return t("Your call: Dash Call, or play normally?");
+    case "AUCTION": return t(state.finalTurn && state.caller === "SOUTH" ? "Keep your bid, or raise?" : "Your bid.");
+    case "ANSWER_RAISE": return t("Answer the raise.");
+    default: return t("Your estimate.");
   }
 }
 
 async function announcePlay(token) {
   const est = E.estimateTotal(state);
-  const ou = est > 13 ? `Over by ${est - 13}` : `Under by ${13 - est}`;
-  const risk = state.risks > 0 ? ` ${NAMES[state.lastEstimator]} ${state.lastEstimator === "SOUTH" ? "take" : "takes"} Risk ×${state.risks}.` : "";
-  setStatus(`<b>${ou}</b>.${risk} ${NAMES[state.caller]} ${state.caller === "SOUTH" ? "lead" : "leads"}.`);
+  const risk = state.risks > 0 ? ` ${say(state.lastEstimator, "You take Risk {n}.", "{name} takes Risk {n}.", { n: `×${state.risks}` })}` : "";
+  setStatus(`<b>${overUnder(est)}</b>.${risk} ${say(state.caller, "You lead.", "{name} leads.")}`);
   said = {};
   el.table.classList.add("verdict-" + (est > 13 ? "over" : "under"));
   await sleep(SPEED.note);
@@ -470,8 +471,8 @@ async function playCard(seat, card, token) {
     const w = shownTrick.winner;
     const est = state.estimates[w];
     const tk = E.taken(state)[w];
-    const note = tk === est ? " Exactly on target." : tk === est + 1 ? " One too many!" : "";
-    setStatus(`${NAMES[w]} ${w === "SOUTH" ? "take" : "takes"} the trick (${tk}/${est}).${note}`);
+    const note = tk === est ? ` ${t("Exactly on target.")}` : tk === est + 1 ? ` ${t("One too many!")}` : "";
+    setStatus(`${say(w, "You take the trick.", "{name} takes the trick.")} <bdi>${tk}/${est}</bdi>.${note}`);
     await sleep(SPEED.trickHold);
     if (token !== run) return;
     shownTrick = null;
@@ -524,9 +525,9 @@ function closeDialog() {
 }
 
 function roundTitle(r) {
-  if (r.skipped) return "Round skipped";
+  if (r.skipped) return t("Round skipped");
   const c = r.contract;
-  return `${bidText(c)} · ${r.over ? `Over by ${r.estimateTotal - 13}` : `Under by ${13 - r.estimateTotal}`}`;
+  return `<bdi>${bidText(c)}</bdi> · ${overUnder(r.estimateTotal)}`;
 }
 
 function showRoundOver() {
@@ -537,29 +538,29 @@ function showRoundOver() {
   if (gameDone) window.DATAnalytics?.finishMatch({ result: E.finalRanks(state).SOUTH === 0 ? "won" : "lost" });
   let head;
   let tone;
-  if (r.skipped) { head = "Round skipped"; tone = ""; }
-  else if (me.won) { head = me.dash ? "Dash Call made! 🎯" : r.players.SOUTH.lines.some((l) => l.kind === "ONLY_WINNER") ? "Only winner! 🎯" : "Exactly right! 🎯"; tone = "good"; }
-  else { head = me.taken > me.estimate ? `${me.taken - me.estimate} too many` : `${me.estimate - me.taken} short`; tone = "bad"; }
+  if (r.skipped) { head = t("Round skipped"); tone = ""; }
+  else if (me.won) { head = t(me.dash ? "Dash Call made! 🎯" : r.players.SOUTH.lines.some((l) => l.kind === "ONLY_WINNER") ? "Only winner! 🎯" : "Exactly right! 🎯"); tone = "good"; }
+  else { head = me.taken > me.estimate ? t("{n} too many", { n: me.taken - me.estimate }) : t("{n} short", { n: me.estimate - me.taken }); tone = "bad"; }
   const rows = VIEW.map((s, i) => {
     const p = r.players[s];
-    const role = p.caller ? "👑" : p.dash ? "<em class=\"r-dash\">Dash</em>" : p.with ? "<em class=\"r-with\">With</em>" : "";
-    const lines = p.lines.map((l) => `${E.LINE_LABEL[l.kind]} ${signed(l.points)}`).join(" · ");
+    const role = p.caller ? "👑" : p.dash ? `<em class="r-dash">${t("Dash")}</em>` : p.with ? `<em class="r-with">${t("With")}</em>` : "";
+    const lines = p.lines.map((l) => `${t(E.LINE_LABEL[l.kind])} <bdi>${signed(l.points)}</bdi>`).join(" · ");
     return `<tr class="${s === "SOUTH" ? "me" : ""} rr" style="--i:${i}"><th>${NAMES[s]} ${role}${lines ? `<small>${lines}</small>` : ""}</th><td>${r.skipped ? "–" : p.estimate}</td><td class="${p.won ? "good" : r.skipped ? "" : "bad"}">${r.skipped ? "–" : p.taken}</td><td class="${p.total > 0 ? "good" : p.total < 0 ? "bad" : ""}">${signed(p.total)}</td><td><strong>${num(state.scores[s])}</strong></td></tr>`;
   }).join("");
   const notes = [];
-  if (r.skipped) notes.push("Nobody made a bid (or all four Dash Called), so this round doesn't count. The next round is worth <b>double</b>.");
-  if (r.allLose) notes.push("💥 <b>All four missed.</b> Nobody scores this round, and the next round is worth <b>double</b>.");
-  if (r.threeCallDouble && !r.allLose) notes.push("Three or more players called the same number (Caller + With), so this round counts <b>×2</b>.");
-  if (r.carryIn > 1 && r.multiplier > 0) notes.push(`A double carried over from the last round: <b>×${r.carryIn}</b>.`);
-  if (r.trumpChanged) notes.push("A super call changed the trump, so this speed round's trump is played again.");
+  if (r.skipped) notes.push(t("Nobody made a bid (or all four Dash Called), so this round doesn't count. The next round is worth double."));
+  if (r.allLose) notes.push(t("💥 All four missed. Nobody scores this round, and the next round is worth double."));
+  if (r.threeCallDouble && !r.allLose) notes.push(t("Three or more players called the same number (Caller + With), so this round counts ×2."));
+  if (r.carryIn > 1 && r.multiplier > 0) notes.push(t("A double carried over from the last round: {n}.", { n: `<b>×${r.carryIn}</b>` }));
+  if (r.trumpChanged) notes.push(t("A super call changed the trump, so this speed round's trump is played again."));
   const nextIsSpeed = !gameDone && !r.fixed && state.round === E.MODES[state.mode].openRounds;
-  if (nextIsSpeed) notes.push("⚡ <b>Speed rounds next.</b> No auction: the trump is fixed (Sans, ♠, ♥, ♦, ♣), everyone estimates 0–13 and the highest estimate is Caller.");
+  if (nextIsSpeed) notes.push(t("⚡ Speed rounds next. No auction: the trump is fixed (Sans, ♠, ♥, ♦, ♣), everyone estimates 0–13 and the highest estimate is Caller."));
   const ov = openDialog(`
-    <p class="dlg-eyebrow">Round ${r.round}${r.fixed ? " · speed" : ""} · ${roundTitle(r)}</p>
+    <p class="dlg-eyebrow">${t("Round {n}", { n: r.round })}${r.fixed ? ` · ${t("Speed")}` : ""} · ${roundTitle(r)}</p>
     <h2 id="dlg-title" class="${tone}">${head}</h2>
-    <table class="score-table es-table"><thead><tr><th></th><th>Said</th><th>Took</th><th>Round</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="score-table es-table"><thead><tr><th></th><th>${t("Said")}</th><th>${t("Took")}</th><th>${t("Round")}</th><th>${t("Total")}</th></tr></thead><tbody>${rows}</tbody></table>
     ${notes.map((n) => `<p class="dlg-note">${n}</p>`).join("")}
-    <button class="dlg-btn" type="button" data-next autofocus>${gameDone ? "See final result" : "Next round"}</button>`);
+    <button class="dlg-btn" type="button" data-next autofocus>${t(gameDone ? "See final result" : "Next round")}</button>`);
   ov.querySelector("[data-next]").addEventListener("click", () => {
     closeDialog();
     if (gameDone) return showGameOver();
@@ -575,13 +576,13 @@ function showGameOver() {
   const ranks = E.finalRanks(state);
   const order = E.SEATS.slice().sort((a, b) => state.scores[b] - state.scores[a]);
   const mine = ranks.SOUTH;
-  const head = mine === 0 ? "You're the King! 👑" : mine === 3 ? "You hold the Kooz ☕" : `You finished ${E.RANK_NAMES[mine]}`;
-  const items = order.map((s) => `<li class="${s === "SOUTH" ? "me" : ""} rank-${ranks[s]}"><span>${ranks[s] === 0 ? "👑" : ranks[s] === 3 ? "☕" : ranks[s] + 1}</span><b>${NAMES[s]}</b><small>${E.RANK_NAMES[ranks[s]]}</small><em>${num(state.scores[s])}</em></li>`).join("");
+  const head = mine === 0 ? t("You're the King! 👑") : mine === 3 ? t("You hold the Kooz ☕") : t("You finished {place}", { place: t(E.RANK_NAMES[mine]) });
+  const items = order.map((s) => `<li class="${s === "SOUTH" ? "me" : ""} rank-${ranks[s]}"><span>${ranks[s] === 0 ? "👑" : ranks[s] === 3 ? "☕" : ranks[s] + 1}</span><b>${NAMES[s]}</b><small>${t(E.RANK_NAMES[ranks[s]])}</small><em>${num(state.scores[s])}</em></li>`).join("");
   const ov = openDialog(`
-    <p class="dlg-eyebrow">Bola complete · ${E.MODES[state.mode].label}</p>
+    <p class="dlg-eyebrow">${t("Bola complete")} · ${t(E.MODES[state.mode].label)}</p>
     <h2 id="dlg-title" class="${mine === 0 ? "good" : mine === 3 ? "bad" : ""}">${head}</h2>
     <ol class="final-list es-final">${items}</ol>
-    <button class="dlg-btn" type="button" data-again autofocus>Play again</button>`);
+    <button class="dlg-btn" type="button" data-again autofocus>${t("Play again")}</button>`);
   if (mine === 0 && !FAST) confetti();
   ov.querySelector("[data-again]").addEventListener("click", newGame);
 }
@@ -596,28 +597,28 @@ function showSheet() {
       running[s] += p.total;
       return `<td class="${p.won ? "good" : r.skipped ? "" : "bad"}"><small>${r.skipped ? "–" : `${p.taken}/${p.estimate}`}</small>${signed(p.total)}</td>`;
     }).join("");
-    return `<tr><th>${r.round}<small>${r.skipped ? "skip" : bidText(r.contract)}</small></th>${cells}</tr>`;
-  }).join("") || `<tr><td colspan="5">No rounds finished yet.</td></tr>`;
-  const totals = `<tr class="tot"><th>Total</th>${VIEW.map((s) => `<td><strong>${num(state.scores[s])}</strong></td>`).join("")}</tr>`;
+    return `<tr><th>${r.round}<small>${r.skipped ? t("skip") : bidText(r.contract)}</small></th>${cells}</tr>`;
+  }).join("") || `<tr><td colspan="5">${t("No rounds finished yet.")}</td></tr>`;
+  const totals = `<tr class="tot"><th>${t("Total")}</th>${VIEW.map((s) => `<td><strong>${num(state.scores[s])}</strong></td>`).join("")}</tr>`;
   const ov = openDialog(`
-    <p class="dlg-eyebrow">${E.MODES[state.mode].label} · round ${state.round} of ${E.totalRounds(state)}</p>
-    <h2 id="dlg-title">Score sheet</h2>
+    <p class="dlg-eyebrow">${t(E.MODES[state.mode].label)} · ${t("Round {n} of {total}", { n: state.round, total: E.totalRounds(state) })}</p>
+    <h2 id="dlg-title">${t("Score sheet")}</h2>
     <div class="sheet-wrap"><table class="score-table es-sheet"><thead>${head}</thead><tbody>${rows}${totals}</tbody></table></div>
-    <p class="dlg-note">Each cell shows tricks taken / estimate, then the round's points.</p>
-    <button class="dlg-btn" type="button" data-close>Back to the table</button>`);
+    <p class="dlg-note">${t("Each cell shows tricks taken / estimate, then the round's points.")}</p>
+    <button class="dlg-btn" type="button" data-close>${t("Back to the table")}</button>`);
   ov.querySelector("[data-close]").addEventListener("click", closeDialog);
 }
 
 function showModePicker() {
   if (!el.overlay.hidden) return;
   const ov = openDialog(`
-    <p class="dlg-eyebrow">New Bola</p>
-    <h2 id="dlg-title">Choose a game length</h2>
+    <p class="dlg-eyebrow">${t("New Bola")}</p>
+    <h2 id="dlg-title">${t("Choose a game length")}</h2>
     <div class="mode-grid">
-      <button type="button" class="mode-btn${mode === "QUICK" ? " is-on" : ""}" data-pick="QUICK"><strong>Quick Bola</strong><span>10 rounds · 5 auction + 5 speed</span><small>About 15 minutes</small></button>
-      <button type="button" class="mode-btn${mode === "CLASSIC" ? " is-on" : ""}" data-pick="CLASSIC"><strong>Classic Bola</strong><span>18 rounds · 13 auction + 5 speed</span><small>The full café game</small></button>
+      <button type="button" class="mode-btn${mode === "QUICK" ? " is-on" : ""}" data-pick="QUICK"><strong>${t("Quick Bola")}</strong><span>${t("10 rounds · 5 auction + 5 speed")}</span><small>${t("About 15 minutes")}</small></button>
+      <button type="button" class="mode-btn${mode === "CLASSIC" ? " is-on" : ""}" data-pick="CLASSIC"><strong>${t("Classic Bola")}</strong><span>${t("18 rounds · 13 auction + 5 speed")}</span><small>${t("The full café game")}</small></button>
     </div>
-    <button class="dlg-btn dlg-ghost" type="button" data-close>Keep playing this game</button>`);
+    <button class="dlg-btn dlg-ghost" type="button" data-close>${t("Keep playing this game")}</button>`);
   ov.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", (event) => {
     mode = b.dataset.pick;
     try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }

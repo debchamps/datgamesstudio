@@ -16,10 +16,10 @@
   const aliases = { twentynine: "twenty-nine", cardadda: "card-adda", snakeuncoil: "snake-uncoil", ginrummy: "gin-rummy" };
   const normalize = (game) => aliases[game] || game;
   const path = location.pathname;
-  const match = path.match(/^\/(play|how-to-play|daily)\/([^/]+)(?:\/|$)/);
+  const match = path.match(/^\/(play|how-to-play|daily|fa|ar|bn|hi|ne)\/([^/]+)(?:\/|$)/); // /fa/hokm/ is Hokm in Persian
   const pageGame = match ? normalize(match[2]) : "";
   const pageType = path === "/" ? "home" : path === "/you/" ? "my_games" : /^\/daily\//.test(path)
-    ? (pageGame ? "daily" : "daily_hub") : /^\/play\//.test(path)
+    ? (pageGame ? "daily" : "daily_hub") : /^\/(?:play|fa|ar|bn|hi|ne)\//.test(path)
     ? (pageGame ? "game" : "play_hub") : /^\/how-to-play\//.test(path)
     ? (pageGame ? "guide" : "guide_hub") : "other";
   window.DAT_GAME = pageType === "game" ? pageGame : "";
@@ -49,7 +49,7 @@
       const context = recommendationContext(entry);
       if (Object.keys(context).length && Number.isInteger(entry.recommendation_position)
         && entry.recommendation_position >= 0 && entry.recommendation_position <= 3
-        && ["hero_featured", "play_band", "play_hub_card", "game_card"].includes(entry.entry_placement)) {
+        && ["home_hand", "hero_featured", "play_hub_card", "game_card"].includes(entry.entry_placement)) {
         entryContext = { ...context, recommendation_position: entry.recommendation_position, entry_placement: entry.entry_placement };
       }
     }
@@ -126,7 +126,7 @@
       [".guide-side", "guide_sidebar"], [".guide-cta", "guide_download"],
       [".guide-more", "related_guides"], [".guide-toc", "guide_contents"],
       [".guide-hero", "guide_hero"], [".hero", "hero"],
-      [".play-band", "play_band"], [".guide-band", "guide_band"],
+
       ["section[id]", (el) => el.id],
     ];
     for (let el = element; el && el !== document.body; el = el.parentElement) {
@@ -143,7 +143,7 @@
       const id = url.searchParams.get("id") || url.pathname.match(/\/(id\d+)(?:\/|$)/)?.[1];
       return APPS[id] || "all_games";
     }
-    const target = url.pathname.match(/^\/(?:play|how-to-play|daily)\/([^/]+)(?:\/|$)/);
+    const target = url.pathname.match(/^\/(?:play|how-to-play|daily|fa|ar|bn|hi|ne)\/([^/]+)(?:\/|$)/);
     if (url.origin === location.origin && target) return normalize(target[1]);
     const card = element.closest(".game-card[id]");
     const anchorGame = url.hash.match(/^#game-(.+)$/);
@@ -161,7 +161,7 @@
     const control = target.closest("button");
     if (control && !control.disabled) {
       const controls = { "data-new": "new_match", "data-again": "play_again", "data-next": "next_round",
-        "data-hint": "hint", "data-reveal": "reveal_trump", "data-nav-toggle": "menu" };
+        "data-hint": "hint", "data-reveal": "reveal_trump" };
       let action = Object.entries(controls).find(([attr]) => control.hasAttribute(attr))?.[1];
       if (control.hasAttribute("data-filter")) action = `filter_${control.dataset.filter}`;
       if (action) window.datTrack(window.DAT_GAME ? "game_control" : "site_control", {
@@ -180,7 +180,7 @@
       // Drop query strings, which can contain campaign tokens or user input.
       link_url: url.origin + url.pathname + url.hash,
     };
-    if (url.origin === location.origin && /^\/play\/[^/]+\/$/.test(url.pathname) && ["home", "play_hub"].includes(pageType)) {
+    if (url.origin === location.origin && /^\/(?:play|fa|ar|bn|hi|ne)\/[^/]+\/$/.test(url.pathname) && ["home", "play_hub"].includes(pageType)) {
       const context = recommendationContext(window.DATRecommendationContext);
       if (Object.keys(context).length) {
         const rank = context.recommendation_set.split("|").indexOf(params.game);
@@ -197,7 +197,7 @@
       window.datTrack("store_click", { ...params, store: url.hostname === "apps.apple.com" ? "app_store" : "google_play" });
     } else if (url.origin === location.origin && /^\/daily\//.test(url.pathname)) {
       window.datTrack("daily_click", params);
-    } else if (url.origin === location.origin && /^\/play\//.test(url.pathname)) {
+    } else if (url.origin === location.origin && /^\/(?:play|fa|ar|bn|hi|ne)\//.test(url.pathname)) {
       window.datTrack("play_click", params);
     } else if (url.origin === location.origin && /^\/how-to-play\//.test(url.pathname)) {
       window.datTrack("guide_click", params);

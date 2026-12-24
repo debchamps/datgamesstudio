@@ -388,9 +388,9 @@ def head(title: str, desc: str, path: str, ld: list[dict]) -> str:
         gtag('config', 'G-677P55P83T');
       }}
     </script>
-    <script defer src="/assets/analytics.js?v=4"></script>
-    <script defer src="/assets/stores.js?v=2"></script>
-    <script defer src="/assets/player.js?v=2"></script>
+    <script defer src="/assets/analytics.js?v=5"></script>
+    <script defer src="/assets/stores.js?v=3"></script>
+    <script defer src="/assets/player.js?v=3"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{html.escape(title)}</title>
@@ -405,7 +405,7 @@ def head(title: str, desc: str, path: str, ld: list[dict]) -> str:
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/styles.css?v=7">
+    <link rel="stylesheet" href="/assets/styles.css?v=9">
     <script defer src="/assets/main.js"></script>
     <script defer src="/assets/daily-teaser.js?v=1"></script>
 {ld_json}
@@ -421,20 +421,11 @@ def head(title: str, desc: str, path: str, ld: list[dict]) -> str:
           <small>Studio</small>
         </span>
       </a>
-      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span class="sr-only">Menu</span>
-      </button>
-      <nav class="site-nav" id="site-nav" data-site-nav>
-        <a href="/#games">Games</a>
-        <a href="/daily/">Daily puzzle</a>
-        <a href="/play/">Play online</a>
-        <a href="/how-to-play/">How to play</a>
-        <a href="/#studio">Studio</a>
-        <a href="/#contact">Contact</a>
-        <a class="nav-cta" href="/#download">Download</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/play/">Play</a>
+        <a href="/daily/">Today</a>
+        <a href="/how-to-play/">Rules</a>
+        <a href="/you/">My games</a>
       </nav>
     </header>
 """
@@ -449,6 +440,8 @@ FOOT = """    <footer class="site-footer">
         <a href="/daily/">Daily puzzle</a>
         <a href="/play/">Play online</a>
         <a href="/how-to-play/">How to play</a>
+        <a href="/#studio">Studio</a>
+        <a href="/#contact">Contact</a>
         <a href="/privacy-policy/">Privacy Policy</a>
         <a href="https://play.google.com/store/apps/developer?id=DAT+Games&amp;utm_source=website&amp;utm_medium=organic&amp;utm_campaign=how_to_play&amp;utm_content=footer" rel="noopener">Google Play</a>
         <a href="https://apps.apple.com/us/developer/debarghya-majumdar/id1606221938" rel="noopener">App Store</a>
@@ -490,6 +483,23 @@ PLAY_TAG = {
     "whist": "Pure trick-taking, no bidding",
     "snake-uncoil": "Free every snake, one tap at a time",
 }
+
+
+TRY = {  # what the full game adds to the three tricks at the top of each guide (play/try.js)
+    "callbreak": "your call before each deal, and the score", "hokm": "choosing trump as the Hâkem, and the score",
+    "twenty-nine": "the bidding, and a trump that starts hidden", "tarneeb": "the bidding and the score", "spades": "the bidding and the score",
+    "whist": "the score, up to five points", "hearts": "passing three cards, and the score", "bray": "the score, up to 100 points",
+    "estimation": "the auction and the estimates", "baloot": "the bidding and the projects", "belote": "choosing trump, and the declarations",
+}
+
+
+def try_hand(g: dict) -> str:
+    """The playable hand; without JavaScript it is the plain play button."""
+    if g["slug"] not in TRY:
+        return play_button(g)
+    return (f'<section class="try" data-try="{g["slug"]}" data-try-more="{TRY[g["slug"]]}" data-placement="guide_try" aria-label="Play three tricks">\n'
+            '            <h2>Learn by playing three tricks</h2>\n'
+            f'            <div class="try-body">{play_button(g)}</div>\n          </section>')
 
 
 def play_button(g: dict, cls: str = "play-big") -> str:
@@ -585,7 +595,7 @@ def game_page(g: dict) -> str:
     ]
     return head(title, desc, path, ld) + f"""
     <main id="main" class="guide-page" style="--accent:{g['accent']}">
-      <section class="guide-hero">
+      <section class="guide-hero{' has-try' if g['slug'] in TRY else ''}">
         <div class="guide-hero-inner">
           <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/how-to-play/">How to play</a><span aria-hidden="true">/</span><span aria-current="page">{html.escape(s)}</span></nav>
           <div class="guide-title">
@@ -596,7 +606,7 @@ def game_page(g: dict) -> str:
             </div>
           </div>
           <p class="guide-lede">{html.escape(g['lede'])}</p>
-          {play_button(g)}
+          {try_hand(g)}
           {daily_teaser(g, "guide_hero")}
           <ul class="guide-facts">{facts}</ul>
         </div>

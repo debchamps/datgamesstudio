@@ -31,10 +31,11 @@ test('clicks identify game and placement, including nested icons and store devel
   d.querySelector('.site-footer a[href*="apps.apple.com"]').click();
   assert.equal(events.at(-1).game, 'all_games');
   assert.equal(events.at(-1).placement, 'footer');
-  d.querySelector('a[href="#game-twentynine"]').click();
+  d.querySelector('#game-twentynine a[href="/how-to-play/twenty-nine/"]').click();
+  assert.equal(events.at(-1).name, 'guide_click');
   assert.equal(events.at(-1).game, 'twenty-nine');
-  d.querySelector('[data-filter="card"]').click();
-  assert.equal(events.at(-1).action, 'filter_card');
+  d.querySelector('[data-filter="asia"]').click();
+  assert.equal(events.at(-1).action, 'filter_asia');
   assert.equal(count(events, 'play_click'), 1);
   assert.ok(events.every(e => e.send_to === 'G-677P55P83T'));
   dom.window.close();
@@ -78,13 +79,13 @@ test('match lifecycle deduplicates results and resets engagement on replay', () 
 
 test('Daily Trick entry points report where they were clicked and which game they open', () => {
   let { dom, document: d, events } = page();
-  d.querySelector('#game-twentynine .daily-link').click();
+  d.querySelector('#game-twentynine a[href="/daily/twenty-nine/"]').click();
   assert.equal(events.at(-1).name, 'daily_click');
   assert.equal(events.at(-1).game, 'twenty-nine');
   assert.equal(events.at(-1).placement, 'game_card');
-  d.querySelector('.hero-pill').click();
+  d.querySelector('.site-nav a[href="/daily/"]').click();
   assert.equal(events.at(-1).name, 'daily_click');
-  assert.equal(events.at(-1).placement, 'hero_pill');
+  assert.equal(events.at(-1).placement, 'header');
   dom.window.close();
   ({ dom, document: d, events } = page('play/spades/index.html', 'https://www.datgamesstudio.com/play/spades/'));
   d.querySelector('.bar-daily').click();
@@ -131,7 +132,7 @@ test('every tagged page loads one shared tracker before its game module', () => 
       if (!file.endsWith('.html')) continue;
       const html = fs.readFileSync(file, 'utf8');
       if (!html.includes('G-677P55P83T')) continue;
-      assert.equal((html.match(/src="\/assets\/analytics.js\?v=4"/g) || []).length, 1, file);
+      assert.equal((html.match(/src="\/assets\/analytics.js\?v=5"/g) || []).length, 1, file);
       assert.ok(!html.includes('var DAT_APPS'), file);
       const module = html.indexOf('<script type="module"');
       if (module !== -1) assert.ok(html.indexOf('/assets/analytics.js') < module, file);

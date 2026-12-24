@@ -1,8 +1,10 @@
 # Regional browser-game recommendations
 
-The homepage has three featured games, real links in the HTML before JavaScript
-runs. The first two are regional card games; the third is Snake Uncoil for
-discovery. The play band, full catalog and `/play/` hub use the same priorities.
+Since December 24, 2026 the homepage opens with today's hand instead of three
+featured games. The visitor's region chooses which game that hand is from
+(`assets/home-hand.js`) and orders the catalog below it; the `/play/` hub uses the
+same priorities. In the profiles, the first two games are regional card games and
+the third is Snake Uncoil for discovery.
 Individual game URLs never redirect or change games based on location.
 
 ## Country profiles
@@ -92,6 +94,9 @@ for simulated `request.cf` metadata. Do not add an endpoint accepting arbitrary
 visitor-supplied IP headers as a source of truth.
 
 ## Mobile and accessible layout
+
+This describes the homepage before December 24, 2026; `assets/home.css` and
+`play/mini.css` hold the current layout.
 
 The hero uses three cards across on desktop and stacked rows at 760px and below.
 Play targets are at least 48px high, text wraps, and controls move to another row

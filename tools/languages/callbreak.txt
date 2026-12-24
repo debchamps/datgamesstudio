@@ -1,0 +1,40 @@
+# Callbreak in Hindi (/hi/callbreak/) and Nepali (/ne/callbreak/).
+en | hi | ne
+Callbreak | कॉलब्रेक | कलब्रेक
+Emma | पूजा | पूजा
+Arthur | आरव | आरव
+William | बिबेक | बिबेक
+Deal {n} of {total} · You {score} | डील {n} / {total} · आप {score} | डिल {n} / {total} · तपाईं {score}
+Deal {n} of {total} | डील {n} / {total} | डिल {n} / {total}
+How many tricks will you win? Pick your call. | आप कितने हाथ जीतेंगे? अपनी बोली चुनें। | तपाईं कति हात जित्नुहुन्छ? आफ्नो कल छान्नुहोस्।
+{name} is calling… | {name} की बोली… | {name} कल गर्दै…
+Call | बोली | कल
+Won | जीते | जिते
+Deal | डील | डिल
+You made your call | आपकी बोली पूरी हुई | तपाईंको कल पूरा भयो
+Call missed | बोली पूरी नहीं हुई | कल पूरा भएन
+Next deal | अगली डील | अर्को डिल
+You finished 2nd | आप दूसरे स्थान पर रहे | तपाईं दोस्रो हुनुभयो
+You finished 3rd | आप तीसरे स्थान पर रहे | तपाईं तेस्रो हुनुभयो
+You finished 4th | आप चौथे स्थान पर रहे | तपाईं चौथो हुनुभयो
+Called {bid}, won {won} | बोली {bid}, जीते {won} | कल {bid}, जिते {won}
+Call your tricks, then make them. | बोली लगाएँ, फिर उतने हाथ जीतें। | कल गर्नुहोस्, अनि त्यति हात जित्नुहोस्।
+I scored {n} with today's Callbreak hand. | आज की कॉलब्रेक डील में मेरा स्कोर {n} रहा। | आजको कलब्रेक डिलमा मेरो स्कोर {n} भयो।
+# The page
+@title | कॉलब्रेक ऑनलाइन खेलें: मुफ़्त ताश का खेल, बिना डाउनलोड | कलब्रेक अनलाइन खेल्नुहोस्: नि:शुल्क तास खेल, डाउनलोड बिना
+@description | कॉलब्रेक मुफ़्त में सीधे ब्राउज़र में खेलें। बोली लगाएँ, हुकुम से काटें और पाँच डील में सबसे ज़्यादा अंक बनाएँ। न डाउनलोड, न साइन अप, पूरा खेल हिन्दी में। | कलब्रेक नि:शुल्क सिधै ब्राउजरमा खेल्नुहोस्। कल गर्नुहोस्, हुकुमले काट्नुहोस् र पाँच डिलमा सबैभन्दा बढी अंक ल्याउनुहोस्। डाउनलोड र साइन अप बिना, पूरै नेपालीमा।
+@legend | <span>नाम के नीचे: <b>जीते हाथ / बोली</b>, फिर मैच का स्कोर।</span> <span>हुकुम <b>♠</b> हमेशा तुरुप है।</span> | <span>नामको तल: <b>जितेका हात / कल</b>, अनि खेलको स्कोर।</span> <span>हुकुम <b>♠</b> सधैँ तुरुप हो।</span>
+Callbreak game | कॉलब्रेक का खेल | कलब्रेक खेल
+Play Callbreak online, free | कॉलब्रेक ऑनलाइन खेलें, मुफ़्त | कलब्रेक अनलाइन खेल्नुहोस्, नि:शुल्क
+Deal 1 of 5 | डील 1 / 5 | डिल 1 / 5
+Your call | आपकी बोली | तपाईंको कल
+Today's Callbreak puzzle | आज की कॉलब्रेक पहेली | आजको कलब्रेक पहेली
+Daily puzzle | आज की पहेली | आजको पहेली
+Get the Callbreak app | कॉलब्रेक ऐप लें | कलब्रेक एप लिनुहोस्
+Achievements, themes, stats and offline play. | हिन्दी में पूरा खेल, आँकड़े, थीम और बिना इंटरनेट खेल। | नेपालीमा पूरा खेल, तथ्याङ्क, थिम र इन्टरनेट बिना खेल।
+QR code that opens Callbreak on your phone | फ़ोन पर कॉलब्रेक खोलने का QR कोड | फोनमा कलब्रेक खोल्ने QR कोड
+Scan with your camera to open Callbreak there, or get the free app for Android and iPhone and play offline. | कैमरे से स्कैन करें, या Android और iPhone का मुफ़्त ऐप लें और बिना इंटरनेट खेलें। | क्यामेराले स्क्यान गर्नुहोस्, वा Android र iPhone को नि:शुल्क एप लिएर इन्टरनेट बिना खेल्नुहोस्।
+Callbreak on Google Play | Google Play पर कॉलब्रेक | Google Play मा कलब्रेक
+Callbreak on the App Store | App Store पर कॉलब्रेक | App Store मा कलब्रेक
+Get the full Callbreak app | पूरा कॉलब्रेक ऐप लें | पूरा कलब्रेक एप लिनुहोस्
+Offline play, achievements, themes, stats and lessons. Free on Android and iPhone. | हिन्दी में खेलें, बिना इंटरनेट भी। आँकड़े, थीम और पाठ। Android और iPhone पर मुफ़्त। | नेपालीमा खेल्नुहोस्, इन्टरनेट बिना पनि। तथ्याङ्क, थिम र पाठ। Android र iPhone मा नि:शुल्क।
