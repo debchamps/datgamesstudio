@@ -3,7 +3,7 @@
 // To switch it on, paste the page's full address below, such as "https://buymeacoffee.com/yourname".
 // While it is empty, visitors see no tip link anywhere. On localhost a sample link always shows.
 // Clicks are counted by assets/analytics.js as site_click, with the placements used here:
-// support_result, support_game, support_guide, support_home and support_page.
+// support_sticky, support_result, support_game, support_guide, support_home and support_page.
 (() => {
   const LINK = "https://buymeacoffee.com/debarghyamajumdar";
 
@@ -20,7 +20,29 @@
 .tip-note { margin-top: 28px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .tip-note p { margin: 0 0 12px; color: #3f3a33; font-size: 16px; line-height: 1.6; }
 .tip-line { margin: 14px 0 0; color: #3f3a33; font-size: 14.5px; line-height: 1.5; text-align: center; }
-.tip-line a { display: inline-block; padding: 8px 4px; color: #0d5a3c; font-weight: 700; }`;
+.tip-line a { display: inline-block; padding: 8px 4px; color: #0d5a3c; font-weight: 700; }
+.tip-pill, .site-nav a.tip-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 40px; margin-left: 10px; padding: 4px 16px 4px 11px; color: #3a2408; background: linear-gradient(180deg, #ffe9a8, #f2c14e 55%, #dda52f); border: 1px solid rgba(255, 246, 214, .75); border-radius: 99px; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); font: 800 14px/1.2 var(--display); text-decoration: none; white-space: nowrap; }
+.tip-pill svg { flex: none; width: 24px; height: 24px; }
+.tip-pill .steam { opacity: .75; }
+.tip-pill:hover, .site-nav a.tip-pill:hover { color: #3a2408; background: linear-gradient(180deg, #fff1c4, #f7cf6a 55%, #e6b23f); }
+.tip-pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.table > .tip-pill { display: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tip-pill:hover .steam { animation: tip-steam 1.1s ease-in-out infinite; }
+  @keyframes tip-steam { 0% { opacity: 0; transform: translateY(2px); } 50% { opacity: .9; } 100% { opacity: 0; transform: translateY(-2px); } }
+}
+@media (max-width: 760px) {
+  .site-nav a.tip-pill { width: 40px; margin-left: 2px; padding: 0; }
+  .tip-pill span { display: none; }
+}
+@media (max-width: 359px) { .site-nav a.tip-pill { display: none; } }
+/* A phone's table hides the site header, so there the cup sits on the felt, under the corner chip.
+   Very narrow and sideways phones have players in that corner, so they go without. */
+@media (min-width: 360px) and (max-width: 760px) and (min-height: 501px) {
+  .table > .tip-pill { position: absolute; top: 44px; right: 6px; z-index: 1; display: inline-flex; width: 40px; height: 40px; margin: 0; padding: 0; }
+  .table > .tip-pill span { display: none; }
+  [data-game="estimation"] .table > .tip-pill { right: 64px; } /* a player sits in the corner */
+}`;
   document.head.append(style);
 
   const make = (tag, attrs = {}, ...children) => {
@@ -36,9 +58,19 @@
     a.append(make("span", { "aria-hidden": "true" }, "☕"), t("Buy me a coffee"));
     return a;
   };
+  const CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="steam" d="M8.5 7c-1-1.200 1-1.900 0-3.300M12.500 7c-1-1.200 1-1.900 0-3.300" fill="none" stroke="#7a4a16" stroke-width="1.500" stroke-linecap="round"/><path d="M16 11.200h1.600a2.600 2.600 0 0 1 0 5.200H15.400" fill="none" stroke="#5b3410" stroke-width="1.800"/><path d="M4.500 9.300h12v5.200a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="#fff" stroke="#5b3410" stroke-width="1.600" stroke-linejoin="round"/><path d="M5.300 11.600h10.400" stroke="#8a5420" stroke-width="2.400"/><path d="M3.500 21.600h14" stroke="#5b3410" stroke-width="1.600" stroke-linecap="round"/></svg>';
+  // Always in view: in the fixed header, and on a phone's card table, which has no header.
+  const pill = () => {
+    const a = link({ class: "tip-pill", "data-placement": "support_sticky", "aria-label": t("Buy me a coffee"), title: t("Buy me a coffee") });
+    a.innerHTML = CUP;
+    a.append(make("span", {}, t("Buy me a coffee")));
+    return a;
+  };
   const note = (placement) => make("aside", { class: "tip-note", "data-placement": placement, "aria-label": t("Buy me a coffee") },
     make("p", {}, t("An independent developer makes these games. This website has no ads.")), button());
 
+  document.querySelector(".site-nav")?.append(pill());
+  document.querySelector(".play-page .table")?.append(pill());
   document.querySelector(".play-page .play-info article")?.append(note("support_game"));
   document.querySelector(".guide-cta")?.after(note("support_guide"));
   document.querySelector("#studio")?.append(make("p", { "data-placement": "support_home" }, button()));

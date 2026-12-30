@@ -75,3 +75,20 @@ test('the result card asks after a second win, once a week, and never after a lo
   assert.equal(await show('data-next'), 0, 'a round in the next match');
   dom.window.close();
 });
+
+test("the sticky coffee button sits in the header and on the phone table, and every page loads the same version", () => {
+  const fs = require("node:fs"), path = require("node:path"), root = path.join(__dirname, "..");
+  const js = fs.readFileSync(path.join(root, "assets/support.js"), "utf8");
+  assert.match(js, /"data-placement": "support_sticky"/);
+  assert.match(js, /querySelector\("\.site-nav"\)\?\.append\(pill\(\)\)/);
+  assert.match(js, /querySelector\("\.play-page \.table"\)\?\.append\(pill\(\)\)/);
+  const versions = new Set();
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    if (e.name.startsWith(".") || e.name === "node_modules") return;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (e.name.endsWith(".html")) for (const m of fs.readFileSync(p, "utf8").matchAll(/support\.js\?v=(\d+)/g)) versions.add(m[1]);
+  });
+  walk(root);
+  assert.equal(versions.size, 1);
+});
