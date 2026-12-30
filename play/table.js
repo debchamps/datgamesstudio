@@ -267,6 +267,8 @@
     }
     const offer = window.DATOffer?.card(matchOver ? (last === "won" ? "match_win" : "match_end") : "round");
     if (offer) card.append(offer);
+    const tip = matchOver && last === "won" && window.DATSupport?.winLine();
+    if (tip) card.append(tip);
     next.focus({ preventScroll: true });
   }
   if (overlay) { new MutationObserver(dressResult).observe(overlay, { childList: true }); dressResult(); }
