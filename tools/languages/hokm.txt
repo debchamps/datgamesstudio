@@ -16,6 +16,9 @@ Hâkem | حاکم
 Hâkem: {name} | حاکم: {name}
 tricks {us}–{them} (first to {n}) | دست‌ها: ما {us}، آنها {them} (تا {n})
 Trump | حکم
+Trump: {suit} | حکم: {suit}
+You are the Hâkem | شما حاکم هستید
+{name} is the Hâkem | {name} حاکم است
 You are the Hâkem. Pick trump from your first five cards. | شما حاکم هستید. حکم را از پنج کارت اول خود انتخاب کنید.
 You are the Hâkem. Choose the trump suit. | شما حاکم هستید. خال حکم را انتخاب کنید.
 {name} is the Hâkem and is choosing trump… | {name} حاکم است و حکم را انتخاب می‌کند…

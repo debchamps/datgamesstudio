@@ -1,6 +1,7 @@
 import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { createTrick } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 import { openDeal } from "../deal.js";
 import { t } from "../text.js";
 
@@ -57,6 +58,7 @@ let hintReveal = false;
 let hintChallenge = undefined; // true = call it, false = decline, undefined = none
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 let bubbles = {}; // seat -> short text shown on the chip during bidding
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
@@ -267,7 +269,7 @@ async function advance() {
         bubbles[seat] = `${STEP_LABEL[step]}!`;
         render();
         setStatus(t(step === "DOUBLE" ? "{name} doubles! Stakes are ×2." : step === "REDOUBLE" ? "{name} redoubles! Stakes are ×4." : "{name} plays a Single Hand: all 8 tricks alone.", { name: NAMES[seat] }));
-        await sleep(SPEED.bid * 1.3);
+        await Promise.all([sleep(SPEED.bid * 1.3), step === "SINGLE_HAND" ? null : showStake(step, seat)]);
         if (token !== run) return;
       }
       if (state.phase === "PLAYING") {
@@ -298,12 +300,14 @@ async function advance() {
         state = E.revealTrump(state, seat);
         render();
         setStatus(t("{name} asks to see trump: {suit}!", { name: NAMES[seat], suit: SUIT_NAME[state.trump] }));
-        await sleep(SPEED.play + 300);
+        await Promise.all([sleep(SPEED.play + 300), showTrump(seat)]);
         if (token !== run) return;
       }
       await playCard(seat, E.chooseCard(state, seat), token);
       if (token !== run) return;
     } else {
+      await roundMoment();
+      if (token !== run) return;
       if (deal) deal.finish(state);
       else showRoundOver();
       return;
@@ -318,18 +322,58 @@ async function playCard(seat, card, token) {
   if (seat === "SOUTH") window.DATAnalytics?.cardPlayed();
   hintCard = null;
   hintReveal = false;
-  if (!hadPair && state.pairDeclaredBy) setStatus(say(state.pairDeclaredBy, "You declared the K+Q pair of trump!", "{name} declared the K+Q pair of trump!"));
+  let sign;
+  if (!hadPair && state.pairDeclaredBy) {
+    const by = state.pairDeclaredBy, bidder = E.roundBidder(state), bid = E.winningBid(state.bidding), target = E.adjustedTarget(state, bidder, bid);
+    render();
+    setStatus(say(by, "You declared the K+Q pair of trump!", "{name} declared the K+Q pair of trump!"));
+    sign = moments.pair({ suit: state.trump, cardEl, mine: by === "SOUTH", words: say(by, "Your pair!", "{name}'s pair!"), sub: target === bid ? "" : t("Target {from} → {to}", { from: bid, to: target }) });
+  }
   if (state.completedTricks.length > before) {
     const last = state.completedTricks[state.completedTricks.length - 1];
     shownTrick = { plays: last.plays, winner: last.winner };
     render();
     const trickPts = last.plays.reduce((n, p) => n + E.pts(p.card), 0);
     setStatus(`${say(last.winner, "You take the trick.", "{name} takes the trick.")}${trickPts ? ` +${trickPts}` : ""}`);
-    await sleep(SPEED.trickHold);
-    if (token === run) await trick.collect(shownTrick.winner);
+    const { plays, winner } = last, ours = US.includes(winner);
+    const jackLost = !ours && plays.some((p) => p.player === "SOUTH" && p.card.rank === "J");
+    const paid = moments.points({ plays, winner, worth: (p) => E.pts(p.card) && { points: E.pts(p.card), kind: p.card.rank !== "J" ? "coin" : jackLost && p.player === "SOUTH" ? "lost" : "jack" } });
+    await Promise.all([sleep(SPEED.trickHold), sign]);
+    if (token === run) await trick.collect(winner);
+    if (token !== run) return;
+    if (jackLost && paid) moments.hit("SOUTH");
+    await paid?.fly();
     if (token !== run) return;
     shownTrick = null;
+    const bidder = E.roundBidder(state), points = state.pointsWon.SOUTH + state.pointsWon.NORTH;
+    const target = E.adjustedTarget(state, bidder, E.winningBid(state.bidding));
+    if (ours && US.includes(bidder) && !state.isSingleHand && state.phase === "PLAYING" && points >= target && points - trickPts < target) moments.play("flourish");
+  } else if (state.turn !== "SOUTH") await sign;
+}
+
+const US = ["SOUTH", "NORTH"];
+const showTrump = (seat) => moments.trump({ place: "under", suit: state.trump, cardEl, words: t("Trump: {suit}", { suit: SUIT_NAME[state.trump] }), sub: say(seat, "You showed the trump", "{name} showed the trump") });
+const showStake = (step, seat) => moments.stake({ times: step === "DOUBLE" ? "×2" : "×4", words: `${STEP_LABEL[step]}!`, sub: NAMES[seat] });
+
+/** The best thing your team did in this round, if there is one. */
+function roundMoment() {
+  const r = state.roundResult, tricks = state.completedTricks, last = tricks.at(-1);
+  if (r.bidderUs !== r.succeeded) return;
+  const cards = trickWinners(tricks).filter((x) => US.includes(x.seat)).map((x) => x.card);
+  const took = t("Bid {n}, took {points}", { n: r.effectiveTarget, points: r.bidderUs ? r.ourPoints : r.theirPoints });
+  if (r.isSingleHand) {
+    if (r.bidderUs) return moments.play("alone", { cards, words: t("Single Hand made!"), sub: t("All 8 tricks, alone"), dark: E.SEATS.filter((s) => s !== r.bidder) });
+    return moments.play("set", { bid: 8, seat: r.bidder, card: cards.at(-1), words: t("Stopped!"), sub: t("No Single Hand today") });
   }
+  if (r.multiplier > 1) return moments.play("double", { times: r.multiplier, words: t(r.bidderUs ? "Doubled and made!" : "Doubled and set!"), sub: took });
+  if (r.ourTricks === 8) return moments.play("sweep", { cards, words: t("Every trick!"), sub: t("{n} of {total}", { n: 8, total: 8 }), dark: ["EAST", "WEST"] });
+  if (!r.bidderUs) {
+    if (r.bidTarget >= 20) return moments.play("set", { bid: r.bidTarget, seat: r.bidder, card: cards.at(-1), words: t("Set!"), sub: took });
+    return;
+  }
+  if (r.bidTarget >= 20) return moments.play("big", { cards, words: t("Big bid made!"), sub: took });
+  const lastPoints = last.plays.reduce((n, p) => n + E.pts(p.card), 0);
+  if (US.includes(last.winner) && r.ourPoints - lastPoints < r.effectiveTarget) return moments.play("clutch", { words: t("Made it!"), sub: t("On the last trick") });
 }
 
 function onBid(value) {
@@ -358,6 +402,7 @@ function onChallenge(call) {
   hintChallenge = undefined;
   state = E.challengeAnswer(state, call);
   if (call) bubbles.SOUTH = `${STEP_LABEL[step]}!`;
+  if (call && step !== "SINGLE_HAND") showStake(step, "SOUTH");
   if (state.phase === "PLAYING") bubbles = {};
   advance();
 }
@@ -374,6 +419,7 @@ function onReveal() {
   if (!E.canRevealTrump(state, "SOUTH")) return;
   state = E.revealTrump(state, "SOUTH");
   hintReveal = false;
+  showTrump("SOUTH");
   const mustCut = E.legalMoves(state, "SOUTH").every((c) => c.suit === state.trump);
   render();
   setStatus(`${t("Trump is {suit}.", { suit: SUIT_NAME[state.trump] })} ${t(mustCut ? "You must play a trump." : "You hold no trump, so play any card.")}`);
@@ -444,9 +490,12 @@ function showRoundOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const won = match.us >= E.MATCH_SCORE || match.them <= -E.MATCH_SCORE;
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: t("You win!") });
+  if (token !== run) return;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">${t("Match complete")}</p>
@@ -466,6 +515,7 @@ function resetHints() {
 
 function startRound() {
   run++;
+  moments.clear();
   bubbles = {};
   shownTrick = null;
   resetHints();

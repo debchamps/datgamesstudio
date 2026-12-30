@@ -214,10 +214,32 @@ test('the trick cards fit their space, keep every rank in view and show who lead
   assert.equal(leader(trick, 'S'), 'EAST');
 });
 
+test('the celebrations know who took each trick, and never hold up a game that does not animate', async () => {
+  const { trickWinners } = await import('../play/moments.js');
+  const play = (player, suit, rank) => ({ player, card: { suit, rank } });
+  const tricks = [
+    { winner: 'EAST', plays: [play('WEST', 'H', '10'), play('NORTH', 'H', 'K'), play('EAST', 'S', '2'), play('SOUTH', 'C', 'A')] },
+  ];
+  assert.deepEqual(trickWinners(tricks, 'S').map((x) => [x.seat, x.card.suit + x.card.rank]), [['EAST', 'S2']]);
+  for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'tarneeb', 'hokm', 'whist', 'baloot-core', 'estimation', 'gin-rummy']) {
+    const app = read(`play/${game}/app.js`);
+    assert.match(app, /await moments\.play\("win"/, `${game}: a won match has its celebration`);
+    assert.match(app, /moments\.clear\(\)/, `${game}: a new game stops the old celebration`);
+  }
+});
+
+test('every celebration a game asks for exists', async () => {
+  globalThis.Path2D ??= class {}; // browsers only
+  const { SCENES } = await import('../play/scenes.js');
+  for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'tarneeb', 'hokm', 'whist', 'baloot-core', 'estimation', 'gin-rummy']) {
+    for (const [, name] of read(`play/${game}/app.js`).matchAll(/moments\.play\("(\w+)"/g)) assert.ok(SCENES[name]?.ms > 0, `${game}: ${name}`);
+  }
+});
+
 test('every trick game draws its trick with play/trick.js', () => {
   for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'tarneeb', 'hokm', 'whist', 'baloot-core', 'estimation']) {
     const app = read(`play/${game}/app.js`);
     assert.match(app, /createTrick\(el\.trick, cardEl\)/, game);
-    assert.match(app, /await trick\.collect\(shownTrick\.winner\)/, game);
+    assert.match(app, /await trick\.collect\((shownTrick\.)?winner\)/, game);
   }
 });

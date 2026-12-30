@@ -1,6 +1,7 @@
 // Shared table UI for the browser Baloot and Belote games. boot("BALOOT" | "BELOTE").
 import * as E from "./engine.js";
 import { createTrick } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -43,6 +44,7 @@ export function boot(variant) {
   let shownTrick = null;
   let handsPlayed = 0; // thrown-in deals don't count as rounds
   const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+  const moments = createMoments(); // hearts broken, trump shown, bids made, the win
   const tricksOf = (seat) => state.completedTricks.filter((t) => t.winner === seat).length;
   const teamTricks = (team) => state.completedTricks.filter((t) => E.teamOf(t.winner) === team).length;
   const bidding = () => ["BID_ROUND_1", "BID_ROUND_2", "CHOOSE_TRUMP"].includes(state.phase);
@@ -220,8 +222,7 @@ export function boot(variant) {
           if (token !== run) return;
         } else if (state.phase === "PLAY") {
           setStatus(callPhrase(call) + ` ${contractName()} it is.`);
-          render();
-          await sleep(SPEED.note);
+          await Promise.all([sleep(SPEED.note), showContract()]);
           if (token !== run) return;
         }
       } else if (state.phase === "PLAY") {
@@ -236,7 +237,8 @@ export function boot(variant) {
         await playCard(state.turn, E.chooseCard(state, state.turn), token);
         if (token !== run) return;
       } else {
-        showHandOver();
+        await handMoment();
+        if (token === run) showHandOver();
         return;
       }
     }
@@ -258,28 +260,52 @@ export function boot(variant) {
     state = E.playCard(state, seat, card);
     if (seat === "SOUTH") window.DATAnalytics?.cardPlayed();
     hintCard = null;
+    let sign;
     const notes = state.announcements.filter((a) => !a.projects);
     if (notes.length) {
       render();
       setStatus(notes.map((a) => `${NAMES[a.player]}: ${a.text}`).join(" "));
+      const { player, text } = notes[0], mine = player === "SOUTH";
+      if (text === "Belote!") moments.badge(player, text);
+      else sign = moments.pair({ suit: state.trump, cardEl, mine, words: text.split("! ")[0].replace(/!?$/, "!"), sub: `${mine ? "Your" : `${NAMES[player]}'s`} King and Queen of trump · ${BALOOT ? "+2" : "+20"}` });
     }
     if (state.completedTricks.length > before) {
       shownTrick = { plays: state.lastCompletedTrick, winner: state.lastTrickWinner };
       render();
       const lines = state.completedTricks.length === 1 ? projectLines() : "";
       setStatus(`${NAMES[state.lastTrickWinner]} takes the trick.` + (lines ? ` Projects: ${lines}` : ""));
-      await sleep(lines ? SPEED.trickHold + SPEED.note : SPEED.trickHold);
+      await Promise.all([sleep(lines ? SPEED.trickHold + SPEED.note : SPEED.trickHold), sign]);
       if (token === run) await trick.collect(shownTrick.winner);
       if (token !== run) return;
       shownTrick = null;
-    }
+    } else if (state.turn !== "SOUTH") await sign;
+  }
+
+  /** The contract is settled: everyone sees the trump, or that there is none. */
+  function showContract() {
+    render();
+    const suit = state.trump, words = BALOOT ? (suit ? `Hokum · ${SUIT_NAME[suit]}` : "Sun · no trump") : `${SUIT_NAME[suit]} are trump`;
+    return moments.trump({ suit, mark: "☀", cardEl, words, sub: `${NAMES[state.taker]} ${BALOOT ? "called it" : "took it"}` });
+  }
+
+  /** The best thing your team did in this hand, if there is one. */
+  function handMoment() {
+    const r = state.handResult, ours = E.teamOf(r.taker) === 1;
+    if (r.winner !== 1) return;
+    const cards = trickWinners(state.completedTricks).filter((x) => E.teamOf(x.seat) === 1).map((x) => x.card);
+    if (r.kaboot === 1) return moments.play("sweep", { cards, words: BALOOT ? "Kaboot!" : "Capot!", sub: "All 8 tricks", dark: ["EAST", "WEST"] });
+    if (!ours) return moments.play("set", { bid: r.trump ? GLYPH[r.trump] : "☀", seat: r.taker, card: cards.at(-1), words: BALOOT ? "Khasara!" : "Dedans!", sub: `${NAMES[r.taker]}'s contract is broken` });
+    return moments.play("flourish", { strong: true });
   }
 
   function onCall(call) {
     if (!bidding() || state.turn !== "SOUTH") return;
     hintCall = null;
     state = E.applyCall(state, call);
-    advance();
+    if (state.phase !== "PLAY") return void advance();
+    const token = ++run;
+    setStatus(state.trump ? `You called it: ${SUIT_NAME[state.trump]} are trump.` : "You called it: Sun, no trump.");
+    showContract().then(() => { if (token === run) advance(); });
   }
 
   async function onPlay(card) {
@@ -344,8 +370,11 @@ export function boot(variant) {
     });
   }
 
-  function showMatchOver() {
+  async function showMatchOver() {
+    const token = run;
     const won = state.matchWinnerTeam === 1;
+    if (won) await moments.play("win", { words: "You win!", sub: `${state.scores[1]} to ${state.scores[2]}` });
+    if (token !== run) return;
     el.overlay.hidden = false;
     el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
         <p class="dlg-eyebrow">Match complete</p>
@@ -359,6 +388,7 @@ export function boot(variant) {
   async function newMatch(event) {
     window.DATAnalytics?.startMatch(event);
     run++;
+    moments.clear();
     el.overlay.hidden = true;
     hintCard = hintCall = null;
     shownTrick = null;

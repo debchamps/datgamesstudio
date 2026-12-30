@@ -1,5 +1,6 @@
 import * as E from "./engine.js";
 import { createTrick, leader } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 // The same page script runs Hearts and Bray; <html data-game="bray"> picks the Bray rules.
 const GAME = document.documentElement.dataset.game === "bray"
@@ -54,6 +55,7 @@ let selected = []; // cards chosen to pass
 let hintCards = []; // highlighted by the Hint button
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
@@ -126,6 +128,7 @@ function render() {
   // Trick
   const plays = (shownTrick ? shownTrick.plays : state.currentTrick).map((p) => ({ seat: p.position, card: p.card }));
   trick.show(plays, shownTrick ? shownTrick.winner : leader(plays));
+  moments.dread(plays.find((p) => isQueen(p.card))?.card, wantHer());
 
   // Pass panel
   el.passPanel.hidden = !passing;
@@ -188,7 +191,8 @@ async function advance() {
       await playCard(state.turn, bot.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
-      showDealOver();
+      await dealMoment();
+      if (token === run) showDealOver();
       return;
     }
   }
@@ -200,17 +204,61 @@ async function playCard(seat, c, token) {
   state = E.play(state, seat, c);
   if (seat === "SOUTH") window.DATAnalytics?.cardPlayed();
   hintCards = [];
-  if (!wasBroken && state.heartsBroken) setStatus("Hearts are broken.");
+  let sign;
+  if (!wasBroken && state.heartsBroken && !state.rules.freeLead) {
+    render();
+    setStatus("Hearts are broken.");
+    sign = moments.sign({ look: "heart", words: "Hearts broken", sub: "Hearts can be led now", place: "under", delay: 330, hold: 1000 });
+  }
   if (state.completedTricks.length > before) {
     shownTrick = { plays: state.lastCompletedTrick, winner: state.lastTrickWinner };
     render();
     const pts = state.lastCompletedTrick.reduce((n, p) => n + E.penalty(p.card, state.rules), 0);
     setStatus(`${NAMES[state.lastTrickWinner]} takes the trick${pts ? ` and ${pts} point${pts > 1 ? "s" : ""}` : ""}.`);
-    await sleep(SPEED.trickHold);
-    if (token === run) await trick.collect(shownTrick.winner);
+    const winner = shownTrick.winner, gold = wantHer();
+    const queen = shownTrick.plays.some((p) => isQueen(p.card));
+    const paid = moments.points({
+      plays: shownTrick.plays, winner, gold,
+      worth: (p) => (isQueen(p.card) ? { points: state.rules.queenOfSpadesValue, kind: "queen" } : p.card.suit === "H" && { points: 1, kind: "heart" }),
+    });
+    await Promise.all([sleep(SPEED.trickHold * (queen ? 1.2 : 1)), sign]);
+    if (token !== run) return;
+    moments.dread(null);
+    await trick.collect(winner);
+    if (token !== run) return;
+    const flown = paid?.fly();
+    if (queen && flown) {
+      await flown;
+      moments.hit(winner, gold);
+    }
     if (token !== run) return;
     shownTrick = null;
+  } else if (state.turn !== "SOUTH") await sign;
+}
+
+const isQueen = (c) => c.suit === "S" && c.rank === "Q";
+/** You are on the way to the moon: every point so far is yours, with six hearts or more. Then she is welcome. */
+function wantHer() {
+  if (!state.rules.moonEnabled) return false;
+  const paid = state.completedTricks.filter((x) => x.some((p) => E.penalty(p.card, state.rules)));
+  return paid.flat().filter((p) => p.card.suit === "H").length >= 6 && trickWinners(paid).every((x) => x.seat === "SOUTH");
+}
+
+/** The best thing you did in this deal, if there is one. */
+function dealMoment() {
+  const r = state.dealResult;
+  const others = E.POSITIONS.filter((p) => p !== "SOUTH");
+  const scored = state.completedTricks.flat().map((p) => p.card).filter((c) => E.penalty(c, state.rules));
+  const sorted = scored.sort((a, b) => E.RANKS.indexOf(b.rank) - E.RANKS.indexOf(a.rank));
+  if (r.moonShooter === "SOUTH") return moments.play("moon", { cards: sorted, others, cost: E.MOON, words: "You shot the moon!", sub: `Everyone else takes ${E.MOON}` });
+  if (r.moonShooter) return;
+  if (r.zeroTrickPlayers.includes("SOUTH")) return moments.play("zero", { words: "Not one trick!", sub: `${state.rules.zeroTrickBonus} points`.replace("-", "−") });
+  const nearly = state.rules.moonEnabled && others.find((p) => r.rawPoints[p] === E.MOON - 1);
+  if (nearly && r.rawPoints.SOUTH === 1) {
+    const taken = state.completedTricks.find((x, i) => trickWinners(state.completedTricks)[i].seat === "SOUTH" && x.some((p) => p.card.suit === "H")).find((p) => p.card.suit === "H").card;
+    return moments.play("eclipse", { seat: nearly, count: `${E.MOON - 1} of ${E.MOON}`, card: taken, words: "Moon stopped!", sub: `One heart kept ${NAMES[nearly]} from it` });
   }
+  if (r.dealScores.SOUTH === 0) return moments.play("clean", { words: "Clean deal!" });
 }
 
 async function onPlay(c) {
@@ -279,11 +327,14 @@ function showDealOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const order = ranking();
   const place = order.indexOf("SOUTH") + 1;
   const won = order[0] === "SOUTH";
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: "You win!", sub: `Lowest score: ${state.matchScores.SOUTH}` });
+  if (token !== run) return;
   const list = order
     .map((s, i) => `<li class="${s === "SOUTH" ? "me" : ""}"><span>${i + 1}</span><strong>${NAMES[s]}</strong><em>${state.matchScores[s]}</em></li>`)
     .join("");
@@ -300,6 +351,7 @@ function showMatchOver() {
 function newMatch(event) {
   window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   el.overlay.hidden = true;
   selected = [];
   hintCards = [];

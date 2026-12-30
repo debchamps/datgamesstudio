@@ -32,7 +32,7 @@ LANGS = {  # code: (game, direction, locale for dates, its own name, version of 
 }
 GAME_NAME = {"hokm": "Hokm", "estimation": "Estimation", "twenty-nine": "29", "callbreak": "Callbreak"}
 MONTHS = {"ne": "जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर".split()}  # many browsers have no Nepali dates
-VERSION = 1  # of assets/lang/*.js; raise it when wording changes
+VERSION = 2  # of assets/lang/*.js; raise it when wording changes
 # Said through a variable, so not visible as t("...") in the scripts.
 EXTRA = {
     "": ["Get it on Google Play", "Get it on the App Store", "Classic table", "Emerald table", "Sapphire table",

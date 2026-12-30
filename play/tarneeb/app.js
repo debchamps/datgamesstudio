@@ -1,5 +1,6 @@
 import * as E from "./engine.js";
 import { createTrick, leader } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -42,6 +43,7 @@ let hintBid = undefined; // number = bid this, null = pass, undefined = none
 let hintTrump = null;
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 let notice = ""; // one-off banner, e.g. after an all-pass redeal
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
@@ -176,6 +178,8 @@ async function advance() {
       await sleep(SPEED.bid * 1.2);
       if (token !== run) return;
       state = E.selectTrump(state, state.turn, E.chooseTrump(state, state.turn));
+      await showTrump();
+      if (token !== run) return;
     } else if (state.phase === "PLAYING") {
       if (state.turn === "SOUTH") {
         setStatus(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays.");
@@ -187,7 +191,8 @@ async function advance() {
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
-      showRoundOver();
+      await roundMoment();
+      if (token === run) showRoundOver();
       return;
     }
   }
@@ -206,8 +211,33 @@ async function playCard(seat, card, token) {
     await sleep(SPEED.trickHold);
     if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
+    const won = state.completedTricks.length && trickWinners(state.completedTricks, state.trump).filter((x) => US.includes(x.seat)).length;
+    if (state.phase === "PLAYING" && US.includes(shownTrick.winner) && US.includes(state.highBidder) && won === state.contractBid) moments.play("flourish");
     shownTrick = null;
   }
+}
+
+const US = ["SOUTH", "NORTH"];
+/** The trump is named: everyone sees it. */
+function showTrump() {
+  render();
+  setStatus(`${SUIT_NAME[state.trump]} are trump.`);
+  return moments.trump({ suit: state.trump, cardEl, words: `${SUIT_NAME[state.trump]} are trump`, sub: `${NAMES[state.highBidder]} bid ${state.contractBid}` });
+}
+
+/** The best thing your team did in this round, if there is one. */
+function roundMoment() {
+  const r = state.roundResult, bid = r.contractBid;
+  const tricks = trickWinners(state.completedTricks, r.trump);
+  const cards = tricks.filter((x) => US.includes(x.seat)).map((x) => x.card);
+  if (cards.length === 13) return moments.play("sweep", { cards, words: "Every trick!", sub: "13 of 13", dark: ["EAST", "WEST"] });
+  if (r.contractTeam === 2) {
+    if (bid >= 10 && !r.made) return moments.play("set", { bid, seat: state.highBidder, card: cards.at(-1), words: "Set!", sub: `They bid ${bid} and took ${r.teamTricks[2]}` });
+    return;
+  }
+  if (!r.made) return;
+  if (bid >= 10) return moments.play("big", { cards, words: "Big bid made!", sub: `Bid ${bid}, won ${cards.length}` });
+  if (cards.length === bid && US.includes(tricks[12].seat)) return moments.play("clutch", { words: "Made it!", sub: "On the last trick" });
 }
 
 function onBid(value) {
@@ -224,7 +254,8 @@ function onTrump(suit) {
   if (state.phase !== "TRUMP_SELECT" || state.turn !== "SOUTH") return;
   hintTrump = null;
   state = E.selectTrump(state, "SOUTH", suit);
-  advance();
+  const token = run;
+  showTrump().then(() => { if (token === run) advance(); });
 }
 
 async function onPlay(card) {
@@ -277,9 +308,12 @@ function showRoundOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const won = state.matchWinnerTeam === 1;
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: "You win!", sub: `${state.teamScores[1]} to ${state.teamScores[2]}` });
+  if (token !== run) return;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">Match complete</p>
@@ -299,6 +333,7 @@ function resetHints() {
 function newMatch(event) {
   window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   notice = "";
   el.overlay.hidden = true;
   resetHints();

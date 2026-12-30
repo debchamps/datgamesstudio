@@ -1,5 +1,6 @@
 // Browser Gin Rummy: you against Nadia, the computer. Rules and the computer player are in engine.js.
 import * as E from "./engine.js";
+import { createMoments } from "../moments.js";
 
 const ME = 0;
 const BOT = 1;
@@ -38,6 +39,7 @@ const keep = window.DATPlayer?.table({
   render: () => render(),
   label: () => `Hand ${state.handNumber} · You ${state.scores[ME]}, Nadia ${state.scores[BOT]}`,
 });
+const moments = createMoments({ seats: { NORTH: { root: el.opp, face: el.opp.querySelector("svg"), line: el.oppLine.parentElement } } });
 let run = 0;          // bumps on every new match so stale async turns stop
 let busy = false;     // a move is animating
 let selected = null;  // id of the card you picked to discard
@@ -379,6 +381,8 @@ async function advance() {
     if (state.phase === "HAND_OVER" || state.phase === "MATCH_OVER") {
       render();
       await sleep(FAST ? 5 : 900);
+      if (token !== run) return;
+      await handMoment();
       if (token === run) showHandOver();
       return;
     }
@@ -388,6 +392,16 @@ async function advance() {
     if (token !== run) return;
     await perform(BOT, E.botMove(state, BOT), token);
   }
+}
+
+/** Gin, Big Gin or an undercut of yours. */
+function handMoment() {
+  const r = state.last;
+  if (r.winner !== ME) return;
+  const plain = (cards) => cards.map((c) => ({ rank: E.rankName(c), suit: c.s }));
+  const sub = `+${r.points} points`;
+  if (r.end === "GIN" || r.end === "BIG_GIN") return moments.play("gin", { melds: r.knockerMelds.map(plain), rest: plain(r.knockerDeadwood), big: r.end === "BIG_GIN", words: r.end === "GIN" ? "Gin!" : "Big Gin!", sub });
+  if (r.end === "UNDERCUT") return moments.play("undercut", { mine: r.defenderCount, theirs: r.knockerCount, me: "You", them: NAMES[BOT], words: "Undercut!", sub });
 }
 
 async function humanMove(move) {
@@ -557,10 +571,16 @@ function nextHand() {
   advance();
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const m = state.match;
   const won = m.winner === ME;
   window.DATAnalytics?.finishMatch({ result: won ? "won" : "lost" });
+  if (won) {
+    el.overlay.hidden = true;
+    await moments.play("win", { words: "You win!", sub: `${m.final[ME]} to ${m.final[BOT]}` });
+    if (token !== run) return;
+  }
   const rows = [
     ["Hand points", state.scores[ME], state.scores[BOT]],
     [`Game bonus${m.shutout ? " (shutout ×2)" : ""}`, m.winner === ME ? m.gameBonus : 0, m.winner === BOT ? m.gameBonus : 0],
@@ -573,7 +593,6 @@ function showMatchOver() {
       <tbody>${rows.map(([k, a, b]) => `<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody>
       <tfoot><tr class="me"><th>Final</th><td class="${won ? "good" : ""}">${m.final[ME]}</td><td class="${won ? "" : "good"}">${m.final[BOT]}</td></tr></tfoot></table>
     <button class="dlg-btn" type="button" data-again autofocus>Play again</button>`);
-  if (won && !FAST && !REDUCED) confetti();
   ov.querySelector("[data-again]").addEventListener("click", newMatch);
 }
 
@@ -594,23 +613,10 @@ function showModePicker() {
   ov.querySelector("[data-close]").addEventListener("click", closeDialog);
 }
 
-function confetti() {
-  const box = document.createElement("div");
-  box.className = "confetti";
-  box.setAttribute("aria-hidden", "true");
-  const colors = ["#D4AF37", "#f1d27a", "#3fb8b0", "#e2566a", "#fff"];
-  for (let i = 0; i < 70; i++) {
-    const p = document.createElement("i");
-    p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2.2 + Math.random() * 1.6}s`;
-    box.appendChild(p);
-  }
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 4500);
-}
-
 function newMatch(event) {
   window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   busy = false;
   closeDialog();
   selected = null; fresh = null; hint = null; message = ""; said = "";

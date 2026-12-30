@@ -50,6 +50,21 @@ Trump is {suit}. | তুরুপ {suit}।
 You must play a trump. | আপনাকে তুরুপ দিতে হবে।
 You hold no trump, so play any card. | আপনার তুরুপ নেই, তাই যেকোনো তাস খেলুন।
 K+Q pair, {name}: the target moved to {n}. | K+Q জোড়া, {name}: লক্ষ্য এখন {n}।
+Trump: {suit} | তুরুপ: {suit}
+You showed the trump | আপনি তুরুপ দেখিয়েছেন
+{name} showed the trump | {name} তুরুপ দেখিয়েছে
+Your pair! | আপনার জোড়া!
+{name}'s pair! | {name}-এর জোড়া!
+Target {from} → {to} | লক্ষ্য {from} → {to}
+Bid {n}, took {points} | ডাক {n}, পেয়েছে {points}
+All 8 tricks, alone | একাই 8টি হাত
+Stopped! | আটকে দিয়েছেন!
+No Single Hand today | সিঙ্গেল হ্যান্ড হলো না
+Doubled and made! | ডাবলেও ডাক সফল!
+Doubled and set! | ডাবল দিয়ে ডাক ভাঙা!
+Every trick! | সব হাত!
+Set! | ডাক ভাঙা!
+Big bid made! | বড় ডাক সফল!
 Single Hand made! | সিঙ্গেল হ্যান্ড সফল!
 Single Hand lost | সিঙ্গেল হ্যান্ড ব্যর্থ
 Opponents made a Single Hand | প্রতিপক্ষের সিঙ্গেল হ্যান্ড সফল

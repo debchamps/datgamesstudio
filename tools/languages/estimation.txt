@@ -96,6 +96,10 @@ You lead. | إنت اللي هتبدأ.
 Exactly on target. | مظبوط بالظبط.
 One too many! | لمّة زيادة!
 Round skipped | الدور اتلغى
+Trump: {suit} | القطوع: {suit}
+Big call made! | كول كبير ونجح!
+Dash Call made! | الداش كول نجح!
+Only winner! | الكسبان الوحيد!
 Dash Call made! 🎯 | الداش كول نجح! 🎯
 Only winner! 🎯 | الكسبان الوحيد! 🎯
 Exactly right! 🎯 | مظبوط! 🎯

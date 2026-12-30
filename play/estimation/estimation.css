@@ -284,9 +284,6 @@ body[data-game="estimation"] .deal-pill { color: #2a1a06; background: linear-gra
 .mode-btn.is-on { border-color: var(--gold); background: #fff8e6; }
 .dlg-ghost { color: var(--ink) !important; background: transparent !important; border: 1px solid var(--line) !important; box-shadow: none !important; min-height: 44px !important; font-size: 14px !important; }
 
-.confetti { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
-.confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; animation: confetti-fall linear forwards; }
-@keyframes confetti-fall { to { top: 105vh; transform: translateX(40px) rotate(720deg); } }
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
@@ -357,5 +354,4 @@ body[data-game="estimation"] .deal-pill { color: #2a1a06; background: linear-gra
 }
 @media (prefers-reduced-motion: reduce) {
   .plaque.stamp, .seg, .bdg, .say, .hand-card.deal-in, .rr, .es-panel.bid-panel, .tally.t-close { animation: none; }
-  .confetti { display: none; }
 }

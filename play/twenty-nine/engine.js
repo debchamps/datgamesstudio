@@ -304,7 +304,7 @@ function canDeclarePairWithCard(state, seat, card) {
   return state.hands[seat].some((c) => c.suit === t && c.rank === other);
 }
 
-function adjustedTarget(state, bidder, base) {
+export function adjustedTarget(state, bidder, base) {
   const d = state.pairDeclaredBy;
   const delta = !d ? 0 : sameTeam(d, bidder) ? -4 : 4;
   return Math.min(MAX_BID, Math.max(MIN_BID, base + delta));

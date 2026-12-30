@@ -1,5 +1,6 @@
 import * as E from "./engine.js";
 import { createTrick, leader } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 const NAMES = { SOUTH: "You", WEST: "William", NORTH: "Arthur", EAST: "Emma" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -34,6 +35,7 @@ let run = 0;
 let hintCard = null;
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
@@ -103,7 +105,8 @@ async function advance() {
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
-      showRoundOver();
+      await handMoment();
+      if (token === run) showRoundOver();
       return;
     }
   }
@@ -121,8 +124,21 @@ async function playCard(seat, card, token) {
     await sleep(SPEED.trickHold);
     if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
+    const us = US.includes(shownTrick.winner);
     shownTrick = null;
+    if (us && state.phase === "PLAYING" && ourCards().length === 7) moments.play("flourish");
   }
+}
+
+const US = ["SOUTH", "NORTH"];
+const ourCards = () => trickWinners(state.completedTricks, state.trump).filter((x) => US.includes(x.seat)).map((x) => x.card);
+
+/** The best thing your team did in this hand, if there is one. */
+function handMoment() {
+  const cards = ourCards(), n = cards.length;
+  if (n === 13) return moments.play("sweep", { cards, words: "Grand slam!", sub: "All 13 tricks", dark: ["EAST", "WEST"] });
+  if (n >= 10) return moments.play("big", { cards, words: `${n} tricks!`, sub: `+${n - 6} points` });
+  if (n === 7 && US.includes(state.lastTrickWinner)) return moments.play("clutch", { words: "Made it!", sub: "7–6, on the last trick" });
 }
 
 async function onPlay(card) {
@@ -142,7 +158,7 @@ async function announceTrump(token) {
   render();
   const t = state.trumpCard;
   setStatus(`${NAMES[state.dealer] === "You" ? "You turn" : NAMES[state.dealer] + " turns"} up the ${t.rank}${GLYPH[t.suit]}: ${SUIT_NAME[t.suit]} are trump.`);
-  await sleep(SPEED.reveal);
+  await Promise.all([sleep(SPEED.reveal), moments.trump({ card: t, cardEl, words: `${SUIT_NAME[t.suit]} are trump`, sub: `${NAMES[state.dealer]} dealt`, hold: 1100 })]);
   if (token === run) advance();
 }
 
@@ -175,9 +191,12 @@ function showRoundOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const won = state.matchWinnerTeam === 1;
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: "You win!", sub: `${state.teamScores[1]} to ${state.teamScores[2]}` });
+  if (token !== run) return;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">Match complete</p>
@@ -191,6 +210,7 @@ function showMatchOver() {
 function newMatch(event) {
   window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   el.overlay.hidden = true;
   hintCard = null;
   shownTrick = null;

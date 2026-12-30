@@ -1,5 +1,6 @@
 import * as E from "./engine.js";
 import { createTrick, leader } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
 import { t } from "../text.js";
@@ -45,6 +46,7 @@ let hintCard = null;
 let hintTrump = null;
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
@@ -145,6 +147,8 @@ async function advance() {
       await sleep(SPEED.play * 1.3);
       if (token !== run) return;
       state = E.selectTrump(state, state.hakem, E.chooseTrump(state, state.hakem));
+      await showTrump();
+      if (token !== run) return;
     } else if (state.phase === "PLAYING") {
       if (state.turn === "SOUTH") {
         setStatus(t(state.currentTrick.length === 0 ? "Your lead. Play any card." : "Your turn. Glowing cards are legal plays."));
@@ -156,6 +160,8 @@ async function advance() {
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
+      await handMoment();
+      if (token !== run) return;
       if (deal) deal.finish(state);
       else showRoundOver();
       return;
@@ -179,11 +185,30 @@ async function playCard(seat, card, token) {
   }
 }
 
+const US = ["SOUTH", "NORTH"];
+/** The Hâkem names the trump: everyone sees it. */
+function showTrump() {
+  render();
+  setStatus(t("Trump: {suit}", { suit: SUIT_NAME[state.trump] }));
+  return moments.trump({ suit: state.trump, cardEl, words: t("Trump: {suit}", { suit: SUIT_NAME[state.trump] }), sub: say(state.hakem, "You are the Hâkem", "{name} is the Hâkem") });
+}
+
+/** The best thing your team did in this hand, if there is one. */
+function handMoment() {
+  const r = state.roundResult;
+  if (r.winningTeam !== 1) return;
+  const cards = trickWinners(state.completedTricks, r.trump).filter((x) => US.includes(x.seat)).map((x) => x.card);
+  if (r.kot) return moments.play("kot", { cards, from: r.hakemTeam === 2 ? state.hakem : null, words: t("Kot!"), sub: t("{n} of {total}", { n: 7, total: 7 }) });
+  if (r.teamTricks[2] === 6) return moments.play("clutch", { words: t("Made it!"), sub: t("On the last trick") });
+  return moments.play("flourish", { strong: true });
+}
+
 function onTrump(suit) {
   if (state.phase !== "TRUMP_SELECT" || state.hakem !== "SOUTH") return;
   hintTrump = null;
   state = E.selectTrump(state, "SOUTH", suit);
-  advance();
+  const token = run;
+  showTrump().then(() => { if (token === run) advance(); });
 }
 
 async function onPlay(card) {
@@ -242,9 +267,12 @@ function showRoundOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const won = state.matchWinnerTeam === 1;
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: t("You win!"), sub: `${state.teamScores[1]} – ${state.teamScores[2]}` });
+  if (token !== run) return;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <p class="dlg-eyebrow">${t("Match complete")}</p>
@@ -258,6 +286,7 @@ function showMatchOver() {
 async function newMatch(event) {
   if (!deal) window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   const token = run;
   el.overlay.hidden = true;
   hintCard = hintTrump = null;

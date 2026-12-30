@@ -287,9 +287,6 @@
 .mode-btn.is-on { border-color: var(--gold); background: #fff8e6; }
 .dlg-ghost { margin-top: 0; color: var(--ink); background: #fff; border: 1px solid var(--line); box-shadow: none; }
 
-.confetti { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
-.confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: confetti-fall linear forwards; }
-@keyframes confetti-fall { to { top: 105%; rotate: 540deg; } }
 
 /* ---------- Rules section ---------- */
 .gr-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 6px 0 16px; padding: 0; list-style: none; }

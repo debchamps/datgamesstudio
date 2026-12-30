@@ -620,3 +620,93 @@
 html:not([data-platform="ios"]) .bar-btn.bar-store-ios { display: none; }
 html[data-platform="ios"] .bar-btn.bar-store-play { display: none; }
 @media (max-width: 760px) { .bar-btn.bar-store { padding: 6px 9px; gap: 5px; } }
+
+/* ---------- Moments (play/moments.js) ----------
+   Small signs on the table, and the canvas the big celebrations are drawn on. */
+.moment-canvas { position: absolute; z-index: 35; pointer-events: none; }
+.table .status, .trick::before, .gr-centre, .gr-said, .gr-dw { transition: opacity 220ms ease-out; }
+.table.is-celebrating :is(.status, .gr-centre, .gr-said, .gr-dw), .table.is-celebrating .trick::before { opacity: 0; }
+.moment-sign { position: absolute; left: 50%; top: 50%; z-index: 12; width: max-content; max-width: calc(100% - 24px); pointer-events: none; transform: translate(-50%, -50%); }
+.ms-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(180deg, #1b1f2a, #0b0e16);
+  border: 2px solid #f3d27a;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+.ms-words { min-width: 0; text-align: center; }
+.ms-words b { display: block; font: 800 18px/1.2 var(--display); }
+.ms-words small { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.82); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.ms-shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%); transform: translateX(-110%); animation: ms-shine 600ms 330ms ease-in-out forwards; }
+[dir="rtl"] .ms-shine { animation-direction: reverse; animation-fill-mode: both; }
+@keyframes ms-shine { to { transform: translateX(110%); } }
+
+.look-heart .ms-card { background: linear-gradient(180deg, #7a1020, #3a0710); border-color: #ff5a6e; }
+.look-heart .ms-words b { color: #ffe0e5; }
+.ms-broken { flex: none; width: 46px; height: 42px; }
+.ms-broken svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ms-half { transform-origin: 50px 100px; animation: 520ms 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.ms-half-left { animation-name: ms-split-left; }
+.ms-half-right { animation-name: ms-split-right; }
+@keyframes ms-split-left { to { transform: translateX(-9px) rotate(-12deg); } }
+@keyframes ms-split-right { to { transform: translateX(9px) rotate(12deg); } }
+.ms-crack { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 130; animation: ms-crack 520ms 250ms ease-out both; }
+@keyframes ms-crack { 0% { stroke-dashoffset: 130; opacity: 1; } 45% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+.look-trump .ms-card { padding: 12px 20px 12px 14px; }
+.ms-flip { --cw: 46px; position: relative; flex: none; width: var(--cw); aspect-ratio: 54 / 77; }
+/* The back turns edge-on, then the face turns out: no hidden back faces, which Safari gets wrong in a clipped box */
+.ms-flip .pcard { position: absolute; inset: 0; animation: ms-face 230ms 430ms ease-out both; }
+.ms-flip .pcard-back { animation: ms-back 230ms 200ms ease-in both; }
+@keyframes ms-back { 99% { opacity: 1; } to { opacity: 0; transform: perspective(500px) rotateY(-90deg); } }
+@keyframes ms-face { from { transform: perspective(500px) rotateY(90deg); } }
+.ms-suit-card > :not(.pc-pip) { display: none; }
+.pcard.ms-suit-card .pc-pip[data-rank] { inset: 0; display: grid; place-items: center; width: auto; height: auto; padding: 0; background: none; border: 0; box-shadow: none; font-size: calc(var(--cw) * 0.72); }
+.ms-sun { flex: none; color: #ffd563; font-size: 38px; line-height: 1; }
+
+.ms-stake { flex: none; display: grid; place-items: center; width: 50px; height: 50px; color: #ffe9e2; background: #a3202a; border: 2px dashed rgba(255, 210, 190, 0.75); border-radius: 50%; font: 800 19px/1 var(--display); transform: rotate(-10deg); }
+
+.look-pair .ms-card, .look-yours .ms-card { flex-direction: column; gap: 8px; min-width: 200px; padding: 14px 20px; border-radius: 20px; }
+.look-pair .ms-card { background: linear-gradient(180deg, #26a69a, #00695c); border-color: #ffd54f; }
+.look-pair .ms-words b { color: #ffe27a; }
+.look-yours .ms-card { background: linear-gradient(160deg, #ffe9a3, #e2b23f 52%, #b07a1c); border-color: #fff; box-shadow: 0 0 70px 26px rgba(255, 224, 130, 0.45), 0 14px 34px rgba(0, 0, 0, 0.5); }
+.look-yours .ms-words b { color: #4a2f00; font-size: 21px; }
+.look-yours .ms-words small { color: #5a3c06; }
+.ms-fan { --cw: 50px; display: flex; justify-content: center; padding: 3px 0 4px; }
+.ms-fan .pcard { flex: none; margin: 0 -8px; transform-origin: 50% 100%; animation: 420ms 180ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.ms-fan .pcard:first-child { animation-name: ms-fan-left; }
+.ms-fan .pcard:last-child { animation-name: ms-fan-right; }
+@keyframes ms-fan-left { from { transform: translateX(17px); } to { transform: translateY(3px) rotate(-9deg); } }
+@keyframes ms-fan-right { from { transform: translateX(-17px); } to { transform: translateY(3px) rotate(9deg); } }
+
+.moment-badge { position: absolute; z-index: 12; width: max-content; padding: 6px 12px; pointer-events: none; color: #ffe08a; background: linear-gradient(180deg, #1b1f2a, #0b0e16); border: 1.5px solid #f3d27a; border-radius: 10px; font: 800 13px/1.2 var(--display); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+.moment-badge.is-bad { color: #fff; background: #c62828; border-color: #ffd54f; }
+
+/* The Queen of Spades in a trick (Hearts, Bray): the table dims and she glows like a heartbeat */
+.trick::after { content: ""; position: absolute; inset: calc(var(--rim) * -1); z-index: 0; border-radius: 26px; opacity: 0; background: rgba(10, 0, 4, 0.42); transition: opacity 300ms ease-out; }
+.table.has-queen .trick::after { opacity: 1; }
+.trick-slot.is-queen::before { content: ""; position: absolute; left: 50%; top: 50%; width: 300%; aspect-ratio: 1; margin: -150% 0 0 -150%; border-radius: 50%; background: radial-gradient(closest-side, rgba(238, 20, 32, 0.75), rgba(238, 20, 32, 0.28) 48%, rgba(238, 20, 32, 0)); animation: queen-in 250ms ease-out both, queen-heart 1700ms 250ms infinite; }
+.trick-slot.is-queen .pcard:not(.pcard-back) { box-shadow: inset 0 0 0 1px #111, 0 0 0 2px #7a0c16, 0 0 20px 4px rgba(200, 10, 24, 0.75); }
+.table.is-gold .trick-slot.is-queen::before { background: radial-gradient(closest-side, rgba(255, 196, 64, 0.7), rgba(255, 196, 64, 0.26) 48%, rgba(255, 196, 64, 0)); animation: queen-in 250ms ease-out both; }
+.table.is-gold .trick-slot.is-queen .pcard:not(.pcard-back) { box-shadow: inset 0 0 0 1px #111, 0 0 0 2px #ffc440, 0 0 20px 4px rgba(255, 196, 64, 0.7); }
+@keyframes queen-in { from { opacity: 0; } to { opacity: 0.72; } }
+@keyframes queen-heart { 0%, 14%, 24%, 46%, 100% { opacity: 0.6; transform: scale(0.94); } 7% { opacity: 1; transform: scale(1.08); } 19%, 30% { opacity: 0.84; transform: scale(1.03); } }
+
+@media (max-width: 480px), (max-height: 480px) {
+  .ms-card { gap: 10px; padding: 8px 14px; }
+  .ms-words b { font-size: 16px; }
+  .ms-broken { width: 38px; height: 35px; }
+  .ms-flip { --cw: 38px; }
+  .look-pair .ms-card, .look-yours .ms-card { min-width: 176px; padding: 11px 16px; }
+  .ms-fan { --cw: 42px; }
+}
+/* A narrow table has names on both sides of its middle: signs go below them */
+@media (max-width: 480px) and (orientation: portrait) { .moment-sign { top: 62%; } .ms-words { max-width: 220px; } }
+@media (prefers-reduced-motion: reduce) { .trick-slot.is-queen::before { animation: none; opacity: 0.6; } .trick::after { transition: none; } }

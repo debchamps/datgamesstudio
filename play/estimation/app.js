@@ -4,6 +4,7 @@ import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
 import { t } from "../text.js";
 import { createTrick } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 const NAMES = { SOUTH: t("You"), EAST: t("Nadia"), NORTH: t("Faisal"), WEST: t("Omar") };
 /** What happened at a seat, said to you or about someone else. */
@@ -58,6 +59,7 @@ let sel = { n: null, strain: null };
 let dealtRound = 0;
 let lastPlaque = "";
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 
 const inDecision = () => state && ["DASH_CALL", "AUCTION", "ANSWER_RAISE", "WITH_CHOOSE", "ESTIMATE", "FIXED_ESTIMATE"].includes(state.phase);
 const myTurn = () => inDecision() && state.turn === "SOUTH";
@@ -402,7 +404,7 @@ async function advance() {
   while (state && token === run) {
     render();
     keep?.save();
-    if (state.phase === "ROUND_OVER" || state.phase === "GAME_OVER") { if (deal) deal.finish(state); else showRoundOver(); return; }
+    if (state.phase === "ROUND_OVER" || state.phase === "GAME_OVER") { await roundMoment(); if (token !== run) return; if (deal) deal.finish(state); else showRoundOver(); return; }
     if (inDecision()) {
       if (state.turn === "SOUTH") { setStatus(promptFor()); render(); return; }
       el.seats[state.turn].classList.add("is-turn");
@@ -447,7 +449,8 @@ async function announcePlay(token) {
   setStatus(`<b>${overUnder(est)}</b>.${risk} ${say(state.caller, "You lead.", "{name} leads.")}`);
   said = {};
   el.table.classList.add("verdict-" + (est > 13 ? "over" : "under"));
-  await sleep(SPEED.note);
+  const { strain, tricks } = state.contract;
+  await Promise.all([sleep(SPEED.note), moments.trump({ suit: strain === "N" ? null : strain, cardEl, words: strain === "N" ? t("No trump") : t("Trump: {suit}", { suit: STRAIN_NAME[strain] }), sub: `${NAMES[state.caller]} ${tricks} · ${overUnder(est)}` })]);
   el.table.classList.remove("verdict-over", "verdict-under");
 }
 
@@ -469,6 +472,21 @@ async function playCard(seat, card, token) {
     if (token !== run) return;
     shownTrick = null;
   } else render();
+}
+
+/** What you did in this round, if you made your estimate. */
+function roundMoment() {
+  const r = state.results.at(-1), me = r.players.SOUTH;
+  if (r.skipped || !me.won) return;
+  const wins = trickWinners(state.tricks);
+  const cards = wins.filter((x) => x.seat === "SOUTH").map((x) => x.card);
+  const dealt = () => state.tricks.map((x) => x.cards.find((p) => p.seat === "SOUTH").card).sort((a, b) => "SHCD".indexOf(a.suit) - "SHCD".indexOf(b.suit) || E.RANKS.indexOf(b.rank) - E.RANKS.indexOf(a.rank));
+  const points = `+${me.total}`;
+  if (me.dash) return moments.play("nil", { cards: dealt(), words: t("Dash Call made!"), sub: points });
+  if (me.lines.some((x) => x.kind === "ONLY_WINNER") && cards.length) return moments.play("alone", { cards, words: t("Only winner!"), sub: points, dark: ["NORTH", "EAST", "WEST"] });
+  if (me.estimate >= 8) return moments.play("big", { cards, words: t("Big call made!"), sub: points });
+  if (cards.length && wins[12].seat === "SOUTH") return moments.play("clutch", { words: t("Made it!"), sub: t("On the last trick") });
+  return moments.play("flourish", { strong: true });
 }
 
 function onAction(a) {
@@ -564,10 +582,13 @@ function showRoundOver() {
   });
 }
 
-function showGameOver() {
+async function showGameOver() {
+  const token = run;
   const ranks = E.finalRanks(state);
   const order = E.SEATS.slice().sort((a, b) => state.scores[b] - state.scores[a]);
   const mine = ranks.SOUTH;
+  if (mine === 0) await moments.play("win", { words: t("You win!"), sub: t("You're the King! 👑") });
+  if (token !== run) return;
   const head = mine === 0 ? t("You're the King! 👑") : mine === 3 ? t("You hold the Kooz ☕") : t("You finished {place}", { place: t(E.RANK_NAMES[mine]) });
   const items = order.map((s) => `<li class="${s === "SOUTH" ? "me" : ""} rank-${ranks[s]}"><span>${ranks[s] === 0 ? "👑" : ranks[s] === 3 ? "☕" : ranks[s] + 1}</span><b>${NAMES[s]}</b><small>${t(E.RANK_NAMES[ranks[s]])}</small><em>${num(state.scores[s])}</em></li>`).join("");
   const ov = openDialog(`
@@ -575,7 +596,6 @@ function showGameOver() {
     <h2 id="dlg-title" class="${mine === 0 ? "good" : mine === 3 ? "bad" : ""}">${head}</h2>
     <ol class="final-list es-final">${items}</ol>
     <button class="dlg-btn" type="button" data-again autofocus>${t("Play again")}</button>`);
-  if (mine === 0 && !FAST) confetti();
   ov.querySelector("[data-again]").addEventListener("click", newGame);
 }
 
@@ -619,23 +639,10 @@ function showModePicker() {
   ov.querySelector("[data-close]").addEventListener("click", closeDialog);
 }
 
-function confetti() {
-  const box = document.createElement("div");
-  box.className = "confetti";
-  box.setAttribute("aria-hidden", "true");
-  const colors = ["#D4AF37", "#f1d27a", "#3fb8b0", "#e2566a", "#fff"];
-  for (let i = 0; i < 70; i++) {
-    const p = document.createElement("i");
-    p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2.2 + Math.random() * 1.6}s;transform:rotate(${Math.random() * 360}deg)`;
-    box.appendChild(p);
-  }
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 4500);
-}
-
 function newGame(event) {
   if (!deal) window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   closeDialog();
   said = {};
   hintAction = null;

@@ -143,6 +143,7 @@ export function createTrick(box, cardEl) {
   // ---------- 3. Cards in, marked, and out ----------
   function deal({ seat, card }) {
     const slot = make(`trick-slot slot-${seat.toLowerCase()}`);
+    slot.dataset.card = idOf(card); // for play/moments.js
     const move = make("tc-move");
     const turn = make("tc-turn");
     const tilt = LEAN[seat] + ((ORDER.indexOf(card.rank) * 3 + card.suit.charCodeAt(0)) % 5 - 2) * 0.8;

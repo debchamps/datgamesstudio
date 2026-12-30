@@ -1,5 +1,6 @@
 import * as E from "./engine.js";
 import { createTrick, leader } from "../trick.js";
+import { createMoments, trickWinners } from "../moments.js";
 
 const NAMES = { SOUTH: "You", WEST: "William", NORTH: "Arthur", EAST: "Emma" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
@@ -38,6 +39,7 @@ let hintCard = null;
 let hintBid = undefined;
 let shownTrick = null;
 const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
+const moments = createMoments(); // hearts broken, trump shown, bids made, the win
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
@@ -152,7 +154,8 @@ async function advance() {
       await playCard(state.turn, E.chooseCard(state, state.turn), token);
       if (token !== run) return;
     } else {
-      showRoundOver();
+      await roundMoment();
+      if (token === run) showRoundOver();
       return;
     }
   }
@@ -164,19 +167,46 @@ async function playCard(seat, card, token) {
   state = E.play(state, seat, card);
   if (seat === "SOUTH") window.DATAnalytics?.cardPlayed();
   hintCard = null;
-  if (!wasBroken && state.spadesBroken) setStatus("Spades are broken.");
+  let sign;
+  if (!wasBroken && state.spadesBroken) {
+    render();
+    setStatus("Spades are broken.");
+    sign = moments.sign({ look: "spade", words: "Spades broken", place: "under", delay: 330, hold: 1000 });
+  }
   if (state.completedTricks.length > before) {
     shownTrick = { plays: state.lastCompletedTrick, winner: state.lastTrickWinner };
     render();
     const w = state.lastTrickWinner;
     const bust = state.bids[w] === 0 && state.tricksWon[w] === 1;
     setStatus(bust ? `${NAMES[w]} takes a trick and busts the Nil!` : `${NAMES[w]} takes the trick.`);
-    await sleep(SPEED.trickHold);
+    if (bust) moments.badge(w, "Nil busted", "bad");
+    await Promise.all([sleep(SPEED.trickHold), sign]);
     if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
     shownTrick = null;
-  }
+    const us = teamLine(1);
+    if (state.phase === "PLAYING" && us.bid && us.won === us.bid && US.includes(w) && state.bids[w]) moments.play("flourish");
+  } else if (state.turn !== "SOUTH") await sign;
 }
+
+/** The best thing your team did in this round, if there is one. */
+const US = ["SOUTH", "NORTH"];
+function roundMoment() {
+  const r = state.roundResult;
+  const tricks = trickWinners(state.completedTricks, "S");
+  const cards = tricks.filter((x) => US.includes(x.seat)).map((x) => x.card);
+  const made = r.nilStatus, [bid, theirs] = [r.teamBids[1], r.teamBids[2]];
+  for (const p of E.POSITIONS) if (p !== "SOUTH" && r.bids[p] === 0 && made[p] === "MADE") moments.badge(p, `Nil made · +${E.NIL_BONUS}`);
+  if (cards.length === 13) return moments.play("sweep", { cards, words: "Boston!", sub: "All 13 tricks", dark: ["EAST", "WEST"] });
+  if (r.bids.SOUTH === 0 && made.SOUTH === "MADE") return moments.play("nil", { cards: dealt(), words: "Nil made!", sub: `Not a single trick · +${E.NIL_BONUS}` });
+  if (theirs >= 10 && r.effective[2] < theirs) return moments.play("set", { bid: theirs, seat: r.bids.WEST > r.bids.EAST ? "WEST" : "EAST", card: cards.at(-1), words: "Set!", sub: `They bid ${theirs} and took ${r.effective[2]}` });
+  if (!bid || r.effective[1] < bid) return;
+  if (bid >= 10) return moments.play("big", { cards, words: "Big bid made!", sub: `Bid ${bid}, won ${r.effective[1]}` });
+  const last = tricks[12].seat;
+  if (r.effective[1] === bid && US.includes(last) && r.bids[last]) return moments.play("clutch", { words: "Made it!", sub: "On the last trick" });
+}
+/** The 13 cards you were dealt, by suit. */
+const dealt = () => state.completedTricks.map((x) => x.find((p) => p.player === "SOUTH").card).sort((a, b) => "SHCD".indexOf(a.suit) - "SHCD".indexOf(b.suit) || E.RANKS.indexOf(b.rank) - E.RANKS.indexOf(a.rank));
 
 function onBid(n) {
   if (state.phase !== "BIDDING" || state.turn !== "SOUTH") return;
@@ -235,9 +265,12 @@ function showRoundOver() {
   });
 }
 
-function showMatchOver() {
+async function showMatchOver() {
+  const token = run;
   const won = state.matchWinnerTeam === 1;
   window.DATAnalytics?.finishMatch({ result: won ? 'won' : 'lost' });
+  if (won) await moments.play("win", { words: "You win!", sub: `${state.teamScores[1]} to ${state.teamScores[2]}` });
+  if (token !== run) return;
   const mercy = Math.min(state.teamScores[1], state.teamScores[2]) <= E.MERCY;
   el.overlay.hidden = false;
   el.overlay.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
@@ -252,6 +285,7 @@ function showMatchOver() {
 function newMatch(event) {
   window.DATAnalytics?.startMatch(event);
   run++;
+  moments.clear();
   el.overlay.hidden = true;
   hintCard = null;
   hintBid = undefined;

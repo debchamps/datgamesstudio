@@ -48,6 +48,13 @@ place or size. Its animations copy the apps' times and curves: a card flies from
 over, the winning card is raised in the light, and the trick slides together and goes to the winner.
 Add `?fast` to a game's address to skip them.
 
+`play/moments.js` plays the apps' special moments: signs (hearts or spades broken, the trump, a pair,
+double), badges at a seat, the Queen of Spades, coins for a trick's points, and the big celebrations.
+The big ones are drawn on a canvas by `play/scenes.js`, which loads at the visitor's first touch.
+`await moments.play("sweep", …)` ends when the scene is over; a tap or key ends it sooner. Nothing plays
+with `?fast`, with reduced motion, or before the first touch. The words on them are translated like any
+others, so new ones need lines in `tools/languages/`.
+
 ## Homepage hand
 
 `assets/home-hand.js` deals today's hand on the homepage. The call made there goes to the table as
