@@ -90,7 +90,7 @@
   display: flex;
   align-items: flex-end;
   gap: clamp(26px, 5vw, 64px);
-  padding: 16px clamp(18px, 3vw, 34px) 12px;
+  padding: 30px clamp(18px, 3vw, 34px) 12px;
   background: rgba(0, 0, 0, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 22px;
@@ -100,7 +100,7 @@
 .gr-label {
   position: absolute;
   z-index: 3;
-  top: -11px;
+  bottom: calc(100% - 3px); /* above the card, never over its number */
   left: 50%;
   transform: translateX(-50%);
   padding: 3px 10px;

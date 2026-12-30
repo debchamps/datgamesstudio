@@ -109,11 +109,11 @@
 }
 
 /* Faint suit emblem in the middle of the felt */
-.trick { position: absolute; inset: var(--rim); pointer-events: none; }
+.trick { position: absolute; inset: var(--rim); z-index: 2; pointer-events: none; } /* under the seats, above the felt */
 .trick::before {
   content: "♠ ♥ ♣ ♦";
   position: absolute;
-  left: 50%; top: 47%;
+  left: 50%; top: var(--tcy, 47%);
   transform: translate(-50%, -50%);
   color: rgba(255, 255, 255, 0.06);
   font-size: clamp(34px, 5vw, 56px);
@@ -245,29 +245,41 @@
   line-height: 1;
 }
 
-/* ---------- Trick area ---------- */
+/* ---------- Trick area ----------
+   /play/trick.js measures the seats and sets --tw (card width), --tx and --ty (how far a card sits
+   from the middle) and --tcy (where the middle is). The values here only cover the moment before. */
 .trick-slot {
   --cw: var(--tw);
   position: absolute;
-  left: 50%; top: 47%;
-  z-index: 2;
-  transform: translate(-50%, -50%) translate(var(--ox, 0), var(--oy, 0)) rotate(var(--r, 0deg));
+  left: 50%; top: var(--tcy, 47%);
+  transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px));
 }
-.trick-slot.fresh { animation: fly-in 260ms cubic-bezier(0.2, 0.8, 0.3, 1); }
-.trick-slot .pcard { box-shadow: inset 0 0 0 1px #111, 0 8px 18px rgba(0, 0, 0, 0.4); transition: transform 200ms ease, box-shadow 200ms ease; }
-.slot-north { --oy: -56%; --fx: 0; --fy: -140px; z-index: 1; }
-.slot-south { --oy: 56%; --fx: 0; --fy: 160px; z-index: 4; }
-.slot-west { --ox: -70%; --r: -7deg; --fx: -200px; --fy: 0; z-index: 2; }
-.slot-east { --ox: 70%; --r: 7deg; --fx: 200px; --fy: 0; z-index: 3; }
-.trick-slot.is-winner { z-index: 6; }
-.trick-slot.is-winner .pcard {
-  transform: scale(1.08);
-  box-shadow: inset 0 0 0 1px #111, 0 0 0 3px var(--gold), 0 0 26px rgba(242, 193, 78, 0.55), 0 12px 26px rgba(0, 0, 0, 0.5);
+.slot-north { --dy: calc(var(--ty, 44px) * -1); z-index: 1; }
+.slot-west { --dx: calc(var(--tx, 56px) * -1); z-index: 2; }
+.slot-east { --dx: var(--tx, 56px); z-index: 3; }
+.slot-south { --dy: var(--ty, 44px); z-index: 4; }
+.table:not(.is-close-trick) .trick-slot.is-winner { z-index: 6; } /* when the cards overlap it would cover a neighbour's rank */
+.trick-slot.is-on-top { z-index: 9 !important; }
+.tc-turn { transform: rotate(var(--tilt, 0deg)); }
+.tc-turn .pcard-back { position: absolute; inset: 0; width: auto; transform: scaleX(-1); }
+.trick-slot .pcard:not(.pcard-back) { box-shadow: inset 0 0 0 1px #111, 0 5px 12px rgba(0, 0, 0, 0.38); transition: transform 240ms ease-out, box-shadow 240ms ease-out; }
+.trick-slot.is-winner .pcard:not(.pcard-back) { transform: translateY(-3px) scale(1.075); box-shadow: inset 0 0 0 1px #111, 0 12px 24px rgba(0, 0, 0, 0.5); }
+.trick-slot.is-beaten .pcard:not(.pcard-back) { transform: scale(0.975); }
+/* Lamplight under the card that is winning */
+.trick-light {
+  position: absolute;
+  left: 50%; top: var(--tcy, 47%);
+  width: calc(var(--tw) * 3.17);
+  height: calc(var(--tw) * 3.65);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 232, 170, 0.62), rgba(255, 230, 165, 0.5) 36%, rgba(255, 228, 160, 0.28) 56%, rgba(255, 226, 155, 0.08) 78%, rgba(255, 226, 155, 0));
+  transition: opacity 240ms ease-out;
 }
-@keyframes fly-in {
-  from { translate: var(--fx, 0) var(--fy, 0); }
-  to { translate: 0 0; }
-}
+.trick-light.is-on { opacity: 1; transition: opacity 260ms ease-out, transform 300ms ease-in-out; }
+/* Your card passes over the hand and your name on its way in */
+.table.is-throwing { z-index: 30; }
+.table.is-throwing .trick { z-index: 7; }
 
 /* ---------- Status line (sits on the bottom rail) ---------- */
 .status {
@@ -479,12 +491,8 @@
   .table-chips span { padding: 4px 9px; font-size: 11px; }
   .table-chips .sub { display: none; }
   .trick::before { font-size: 28px; }
-  .slot-north { --oy: -52%; }
-  .slot-south { --oy: 52%; }
-  .slot-west { --ox: -64%; }
-  .slot-east { --ox: 64%; }
   .status { bottom: 26px; max-width: calc(100% - 20px); padding: 5px 12px; font-size: 12px; }
-  .bid-panel { width: calc(100% - 20px); padding: 14px 12px; }
+  .bid-panel { top: 54%; width: calc(100% - 20px); padding: 14px 12px; }
   .bid-buttons { grid-template-columns: repeat(4, 1fr); }
   .bid-buttons-29 { grid-template-columns: repeat(5, 1fr); }
   .bid-btn { min-height: 44px; }
@@ -499,25 +507,30 @@
   .play-info-inner { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) { .play-page { --cw: 46px; --tw: 48px; } }
-@media (min-width: 761px) and (max-height: 760px) {
-  .play-page { --tw: clamp(44px, 8.2vh, 80px); }
-  .trick-slot { top: 45%; }
-  .slot-north { --oy: -50%; }
-  .slot-south { --oy: 50%; }
-  .slot-west { --ox: -66%; }
-  .slot-east { --ox: 66%; }
-  .seat { flex-direction: row; gap: 6px; }
-  .seat img { width: 40px; height: 40px; border-width: 2px; }
-  .seat > div { min-width: 0; padding: 4px 9px; text-align: left; }
-  .seat-north { top: 12px; }
-  .seat-west { left: 14px; top: 40%; }
-  .seat-east { right: 14px; top: 40%; flex-direction: row-reverse; }
-  .seat-east > div { text-align: right; }
-  .table-chips { top: 10px; }
-  .status { bottom: 30px; padding: 6px 14px; font-size: 13px; }
-}
+/* Low tables (classes set by fit() in table.js): name beside the face, so the cards keep the middle */
+.table.is-row .seat { flex-direction: row; gap: 6px; }
+.table.is-row .seat img { width: 40px; height: 40px; border-width: 2px; }
+.table.is-row .seat > div { min-width: 0; padding: 4px 9px; text-align: left; }
+.table.is-row .seat-south { gap: 10px; }
+.table.is-row .seat-south > div { padding: 0; }
+.table.is-row .seat-north { top: 12px; }
+.table.is-row .seat-west { left: 14px; top: 40%; }
+.table.is-row .seat-east { right: 14px; top: 40%; flex-direction: row-reverse; }
+.table.is-row .seat-east > div { text-align: right; }
+.table.is-row .table-chips { top: 10px; }
+.table.is-row .status { bottom: 30px; padding: 6px 14px; font-size: 13px; }
+.table.is-row-north .seat-north { flex-direction: row; gap: 6px; }
+.table.is-low .bid-panel { padding: 10px 14px 12px; }
+:where(.table.is-low) .bid-panel { top: 54%; } /* Baloot and Estimation pin theirs to the bottom */
+.table.is-low .bid-panel > p:first-child { margin-bottom: 9px; padding-bottom: 8px; }
+.table.is-low .bid-btn { min-height: 38px; }
+.table.is-low .bid-buttons-29 { grid-template-columns: repeat(8, 1fr); }
+.table.is-low:has(.bid-panel:not([hidden])) .status { visibility: hidden; } /* the panel says the same */
+.table.is-low .seat-north { top: 7px; }
+.table.is-low .status { left: 14px; bottom: 12px; max-width: 33%; padding: 5px 12px; border-radius: 14px; text-align: left; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .trick-slot, .dialog, .bid-panel { animation: none; }
+  .dialog, .bid-panel { animation: none; }
+  .trick-light, .trick-slot .pcard:not(.pcard-back) { transition: none; }
   .seat.is-turn img { animation: none; box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.6); }
 }
 
@@ -540,11 +553,12 @@
     width: min(1440px, 100%);
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-rows: repeat(6, auto) 1fr; /* the last row takes the side panel's extra height, or it would push the hand down */
     column-gap: 22px;
     align-items: start;
   }
   .game-wrap > .game-bar, .game-wrap > .table, .game-wrap > .hand, .game-wrap > .legend { grid-column: 1; }
-  .side-promo { display: block; grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 84px; padding: 22px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 18px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
+  .side-promo { display: block; grid-column: 2; grid-row: 1 / span 7; position: sticky; top: 84px; padding: 22px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 18px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
   .sp-qr { display: block; width: 168px; height: 168px; margin: 0 auto 14px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
   .side-promo h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; text-align: center; }
   .sp-lead { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }

@@ -1,10 +1,11 @@
 import * as E from "./engine.js";
+import { createTrick, leader } from "../trick.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
 const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
-const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5 } : { bid: 750, play: 700, trickHold: 1100 };
+const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5 } : { bid: 750, play: 700, trickHold: 800 };
 
 const $ = (sel) => document.querySelector(sel);
 const el = {
@@ -40,7 +41,7 @@ let hintCard = null;
 let hintBid = undefined; // number = bid this, null = pass, undefined = none
 let hintTrump = null;
 let shownTrick = null;
-const seenTrick = new Set(); // cards already on the table, so only a new card animates in
+const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
 let notice = ""; // one-off banner, e.g. after an all-pass redeal
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
@@ -100,16 +101,8 @@ function render() {
   });
 
   // Trick
-  el.trick.replaceChildren();
-  const plays = shownTrick ? shownTrick.plays : state.currentTrick;
-  if (!plays.length) seenTrick.clear();
-  for (const p of plays) {
-    const slot = document.createElement("div");
-    slot.className = `trick-slot slot-${p.player.toLowerCase()}` + (seenTrick.has(E.cardId(p.card)) ? "" : " fresh") + (shownTrick && shownTrick.winner === p.player ? " is-winner" : "");
-    seenTrick.add(E.cardId(p.card));
-    slot.appendChild(cardEl(p.card));
-    el.trick.appendChild(slot);
-  }
+  const plays = (shownTrick ? shownTrick.plays : state.currentTrick).map((p) => ({ seat: p.player, card: p.card }));
+  trick.show(plays, shownTrick ? shownTrick.winner : leader(plays, state.trump));
 
   // Bidding panel
   const bidding = state.phase === "BIDDING" && state.turn === "SOUTH";
@@ -211,6 +204,7 @@ async function playCard(seat, card, token) {
     render();
     setStatus(`${NAMES[state.lastTrickWinner]} takes the trick.`);
     await sleep(SPEED.trickHold);
+    if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
     shownTrick = null;
   }

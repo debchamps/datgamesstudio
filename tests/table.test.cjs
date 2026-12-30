@@ -194,3 +194,30 @@ test('the result card gets faces, and at match over a way to other games', async
   assert.equal(plain.d.querySelector('.res-other').getAttribute('href'), '/play/');
   plain.dom.window.close();
 });
+
+test('the trick cards fit their space, keep every rank in view and show who leads', async () => {
+  const { arrange, leader } = await import('../play/trick.js');
+  for (let width = 160; width <= 1000; width += 40) {
+    for (let height = 90; height <= 500; height += 10) {
+      const { w, x, y } = arrange(width, height, 84);
+      const h = w * 77 / 54;
+      assert.ok(w > 20 && w <= 84, `${width}x${height}: card ${w}`);
+      assert.ok(2 * y + h <= height, `${width}x${height}: too tall`);
+      assert.ok(2 * x + w <= width, `${width}x${height}: too wide`);
+      assert.ok(x > w * 0.6 && y > h * 0.2, `${width}x${height}: cards on top of each other`);
+    }
+  }
+  const play = (seat, suit, rank) => ({ seat, card: { suit, rank } });
+  const trick = [play('WEST', 'H', '10'), play('NORTH', 'H', 'K'), play('EAST', 'S', '2'), play('SOUTH', 'C', 'A')];
+  assert.equal(leader([]), null);
+  assert.equal(leader(trick), 'NORTH');
+  assert.equal(leader(trick, 'S'), 'EAST');
+});
+
+test('every trick game draws its trick with play/trick.js', () => {
+  for (const game of ['callbreak', 'twenty-nine', 'hearts', 'spades', 'tarneeb', 'hokm', 'whist', 'baloot-core', 'estimation']) {
+    const app = read(`play/${game}/app.js`);
+    assert.match(app, /createTrick\(el\.trick, cardEl\)/, game);
+    assert.match(app, /await trick\.collect\(shownTrick\.winner\)/, game);
+  }
+});

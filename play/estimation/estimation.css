@@ -78,7 +78,7 @@ body[data-game="estimation"] .deal-pill { color: #2a1a06; background: linear-gra
 
 .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 160px; }
 .badges:empty { display: none; }
-.seat-south .badges { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); flex-wrap: nowrap; max-width: none; }
+.seat-south .badges { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); flex-wrap: nowrap; max-width: none; } /* beside your name: above it is the message line */
 .bdg {
   padding: 2px 7px;
   border-radius: 99px;
@@ -194,6 +194,8 @@ body[data-game="estimation"] .deal-pill { color: #2a1a06; background: linear-gra
 }
 @keyframes panel-up { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 .table.my-call .status { display: none; }
+.table.is-row-north .seat-west, .table.is-row-north .seat-east { transition: top 220ms ease; }
+.table.is-row-north.my-call .seat-west, .table.is-row-north.my-call .seat-east { top: 26%; } /* clear of the panel */
 .panel-info { margin: 0 0 10px !important; color: #f7efe4 !important; font: 500 13.5px/1.45 Inter, sans-serif !important; }
 .panel-info b { color: var(--gold2); }
 .panel-info b .st-red { color: #ff8b8b; }
@@ -345,11 +347,10 @@ body[data-game="estimation"] .deal-pill { color: #2a1a06; background: linear-gra
   .mode-grid { grid-template-columns: 1fr; }
   .es-table th, .es-table td { padding: 8px 5px; }
 }
+.table.is-row .seat .av { width: 40px; height: 40px; border-width: 2px; }
+.table.is-row .seat-west, .table.is-row .seat-east { flex-wrap: wrap; justify-content: flex-start; max-width: 190px; }
+.table.is-row .seat:not(.seat-north, .seat-south) .badges { flex-basis: 100%; justify-content: inherit; }
 @media (min-width: 761px) and (max-height: 760px) {
-  .seat .av { width: 40px; height: 40px; border-width: 2px; }
-  .seat-west { flex-wrap: wrap; justify-content: flex-start; }
-  .seat-east { flex-wrap: wrap; justify-content: flex-end; }
-  .badges { flex-basis: 100%; justify-content: inherit; }
   .es-panel.bid-panel { bottom: 30px; padding: 10px 14px 12px; }
   .es-panel .bid-btn { min-height: 44px; }
   .strain-chip { min-height: 44px; }

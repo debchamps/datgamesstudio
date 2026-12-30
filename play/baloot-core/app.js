@@ -1,11 +1,12 @@
 // Shared table UI for the browser Baloot and Belote games. boot("BALOOT" | "BELOTE").
 import * as E from "./engine.js";
+import { createTrick } from "../trick.js";
 
 const NAMES = { SOUTH: "You", EAST: "Emma", NORTH: "Arthur", WEST: "William" };
 const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
 const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
-const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5, note: 5 } : { bid: 800, play: 700, trickHold: 1100, note: 1200 };
+const SPEED = FAST ? { bid: 5, play: 5, trickHold: 5, note: 5 } : { bid: 800, play: 700, trickHold: 800, note: 1200 };
 const STORE = { BALOOT: "com.datgames.baloot", BELOTE: "com.datgames.belote" };
 const APPLE = { BALOOT: "6841274523", BELOTE: "6841275008" };
 
@@ -41,7 +42,7 @@ export function boot(variant) {
   let hintCall = null;
   let shownTrick = null;
   let handsPlayed = 0; // thrown-in deals don't count as rounds
-  const seenTrick = new Set();
+  const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
   const tricksOf = (seat) => state.completedTricks.filter((t) => t.winner === seat).length;
   const teamTricks = (team) => state.completedTricks.filter((t) => E.teamOf(t.winner) === team).length;
   const bidding = () => ["BID_ROUND_1", "BID_ROUND_2", "CHOOSE_TRUMP"].includes(state.phase);
@@ -115,7 +116,7 @@ export function boot(variant) {
     });
 
     // Centre of the table: the turned-up card while bidding, the trick while playing
-    el.trick.replaceChildren();
+    el.trick.querySelector(".turned-up")?.remove();
     if (bidding() && state.exposed) {
       const round2 = state.phase === "BID_ROUND_2" || state.phase === "CHOOSE_TRUMP";
       const wrap = document.createElement("div");
@@ -135,15 +136,8 @@ export function boot(variant) {
       wrap.append(pile, face, cap);
       el.trick.appendChild(wrap);
     }
-    const plays = shownTrick ? shownTrick.plays : state.currentTrick;
-    if (!plays.length) seenTrick.clear();
-    for (const p of plays) {
-      const slot = document.createElement("div");
-      slot.className = `trick-slot slot-${p.player.toLowerCase()}` + (seenTrick.has(E.cardId(p.card)) ? "" : " fresh") + (shownTrick && shownTrick.winner === p.player ? " is-winner" : "");
-      seenTrick.add(E.cardId(p.card));
-      slot.appendChild(cardEl(p.card));
-      el.trick.appendChild(slot);
-    }
+    const plays = (shownTrick ? shownTrick.plays : state.currentTrick).map((p) => ({ seat: p.player, card: p.card }));
+    trick.show(plays, shownTrick ? shownTrick.winner : E.currentWinner(state.currentTrick, state.trump)?.player);
 
     renderBidPanel();
     el.hint.disabled = !((bidding() && state.turn === "SOUTH") || legal.length);
@@ -275,6 +269,7 @@ export function boot(variant) {
       const lines = state.completedTricks.length === 1 ? projectLines() : "";
       setStatus(`${NAMES[state.lastTrickWinner]} takes the trick.` + (lines ? ` Projects: ${lines}` : ""));
       await sleep(lines ? SPEED.trickHold + SPEED.note : SPEED.trickHold);
+      if (token === run) await trick.collect(shownTrick.winner);
       if (token !== run) return;
       shownTrick = null;
     }

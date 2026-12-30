@@ -1,4 +1,5 @@
 import * as E from "./engine.js";
+import { createTrick, leader } from "../trick.js";
 
 // The same page script runs Hearts and Bray; <html data-game="bray"> picks the Bray rules.
 const GAME = document.documentElement.dataset.game === "bray"
@@ -19,7 +20,7 @@ const GLYPH = { S: "♠", H: "♥", C: "♣", D: "♦" };
 const SUIT_NAME = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
 const DIR_TEXT = { LEFT: "to the left", RIGHT: "to the right", ACROSS: "across to your partner seat", HOLD: "" };
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
-const SPEED = FAST ? { play: 5, trickHold: 5 } : { play: 700, trickHold: 1100 };
+const SPEED = FAST ? { play: 5, trickHold: 5 } : { play: 700, trickHold: 800 };
 
 const $ = (sel) => document.querySelector(sel);
 const el = {
@@ -52,7 +53,7 @@ let run = 0;
 let selected = []; // cards chosen to pass
 let hintCards = []; // highlighted by the Hint button
 let shownTrick = null;
-const seenTrick = new Set(); // cards already on the table, so only a new card animates in
+const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
 const sleep = (ms) => new Promise((r) => setTimeout(r, window.DATTable?.wait(ms) ?? ms));
 const isRed = (c) => c.suit === "H" || c.suit === "D";
 const FACE = new Set(["J", "Q", "K"]);
@@ -123,16 +124,8 @@ function render() {
   });
 
   // Trick
-  el.trick.replaceChildren();
-  const plays = shownTrick ? shownTrick.plays : state.currentTrick;
-  if (!plays.length) seenTrick.clear();
-  for (const p of plays) {
-    const slot = document.createElement("div");
-    slot.className = `trick-slot slot-${p.position.toLowerCase()}` + (seenTrick.has(E.cardId(p.card)) ? "" : " fresh") + (shownTrick && shownTrick.winner === p.position ? " is-winner" : "");
-    seenTrick.add(E.cardId(p.card));
-    slot.appendChild(cardEl(p.card));
-    el.trick.appendChild(slot);
-  }
+  const plays = (shownTrick ? shownTrick.plays : state.currentTrick).map((p) => ({ seat: p.position, card: p.card }));
+  trick.show(plays, shownTrick ? shownTrick.winner : leader(plays));
 
   // Pass panel
   el.passPanel.hidden = !passing;
@@ -214,6 +207,7 @@ async function playCard(seat, c, token) {
     const pts = state.lastCompletedTrick.reduce((n, p) => n + E.penalty(p.card, state.rules), 0);
     setStatus(`${NAMES[state.lastTrickWinner]} takes the trick${pts ? ` and ${pts} point${pts > 1 ? "s" : ""}` : ""}.`);
     await sleep(SPEED.trickHold);
+    if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
     shownTrick = null;
   }

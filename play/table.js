@@ -201,8 +201,14 @@
     const top = table.getBoundingClientRect().top + window.scrollY;
     const below = hand.offsetHeight + parseFloat(getComputedStyle(hand).marginTop || "0");
     const legend = phone.matches || lying.matches ? 0 : document.querySelector(".play-page .legend")?.offsetHeight || 0;
-    const [low, high] = lying.matches ? [190, 400] : phone.matches ? [300, 620] : [260, 660];
-    table.style.height = `${Math.max(low, Math.min(high, Math.floor(view - top - below - legend - 8)))}px`;
+    const [low, high] = lying.matches ? [180, 400] : phone.matches ? [270, 620] : [220, 660];
+    const height = Math.max(low, Math.min(high, Math.floor(view - top - below - legend - 8)));
+    const narrow = phone.matches && !lying.matches;
+    table.style.height = `${height}px`;
+    // A low table puts the names beside the faces (play.css); trick.js then sizes the cards to the room left.
+    table.classList.toggle("is-row", !narrow && height < 470);
+    table.classList.toggle("is-row-north", narrow && height < 400);
+    table.classList.toggle("is-low", !narrow && height < 300);
   }
   let frame = 0;
   const refit = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; layHand(); fit(); }); };

@@ -160,6 +160,10 @@ body[data-game="belote"] .pcard-back {
   .table.my-call .turned-up { top: 40%; }
   .bb-call { min-height: 48px; }
 }
+/* A low table has no room above the panel: the turned-up card goes beside it. */
+.table.is-low.my-call .turned-up { left: 25%; top: 50%; grid-template-columns: auto; }
+.table.is-low.my-call .stock-pile { display: none; }
+.table.is-low.is-bidding .bid-panel { left: 57%; bottom: 34px; width: min(430px, 50%); }
 @media (prefers-reduced-motion: reduce) {
   .turned-up, .table.is-bidding .bid-panel { animation: none; }
 }

@@ -42,6 +42,12 @@ A new game needs the same markup (`.game-bar`, `.table`, `.hand`, `[data-overlay
 `data-reason` on `.side-promo`, and a QR code from `swift tools/build_qr.swift`.
 `tests/table.test.cjs` checks every game page.
 
+`play/trick.js` draws the cards in the middle for every trick game. It measures the seats and the
+status line and sizes the four cards to fit between them, so never give `.trick-slot` a fixed
+place or size. Its animations copy the apps' times and curves: a card flies from its seat and turns
+over, the winning card is raised in the light, and the trick slides together and goes to the winner.
+Add `?fast` to a game's address to skip them.
+
 ## Homepage hand
 
 `assets/home-hand.js` deals today's hand on the homepage. The call made there goes to the table as

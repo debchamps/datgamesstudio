@@ -3,6 +3,7 @@ import * as E from "./engine.js";
 import * as Rules from "./deal.js";
 import { openDeal } from "../deal.js";
 import { t } from "../text.js";
+import { createTrick } from "../trick.js";
 
 const NAMES = { SOUTH: t("You"), EAST: t("Nadia"), NORTH: t("Faisal"), WEST: t("Omar") };
 /** What happened at a seat, said to you or about someone else. */
@@ -14,7 +15,7 @@ const trumpWords = (st) => (st === "N" ? t("no trump") : t("{suit} trump", { sui
 const RED = (s) => s === "H" || s === "D";
 const FACE = new Set(["J", "Q", "K"]);
 const FAST = new URLSearchParams(location.search).has("fast"); // test mode: skip the pacing delays
-const SPEED = FAST ? { act: 5, play: 5, trickHold: 5, note: 5 } : { act: 750, play: 650, trickHold: 1050, note: 1300 };
+const SPEED = FAST ? { act: 5, play: 5, trickHold: 5, note: 5 } : { act: 750, play: 650, trickHold: 800, note: 1300 };
 const STORE = "https://play.google.com/store/apps/details?id=com.datgames.estimation&amp;utm_source=website&amp;utm_medium=web_game&amp;utm_campaign=play_estimation";
 const MODE_KEY = "dat_estimation_mode";
 
@@ -56,7 +57,7 @@ let shownTrick = null;
 let sel = { n: null, strain: null };
 let dealtRound = 0;
 let lastPlaque = "";
-const seenTrick = new Set();
+const trick = createTrick(el.trick, cardEl); // the cards on the table and how they move
 
 const inDecision = () => state && ["DASH_CALL", "AUCTION", "ANSWER_RAISE", "WITH_CHOOSE", "ESTIMATE", "FIXED_ESTIMATE"].includes(state.phase);
 const myTurn = () => inDecision() && state.turn === "SOUTH";
@@ -186,7 +187,6 @@ function meterHtml(preview = null) {
 
 function renderCentre() {
   el.centre.replaceChildren();
-  el.trick.replaceChildren();
   const deciding = inDecision();
   if (state.phase === "DASH_CALL" || state.phase === "AUCTION" || state.phase === "ANSWER_RAISE") {
     const html = plaqueHtml();
@@ -198,17 +198,8 @@ function renderCentre() {
     el.centre.innerHTML = meterHtml(null);
     lastPlaque = "";
   }
-  if (state.phase === "PLAY" || shownTrick) {
-    const plays = shownTrick ? shownTrick.cards : state.currentTrick;
-    if (!plays.length) seenTrick.clear();
-    for (const p of plays) {
-      const slot = document.createElement("div");
-      slot.className = `trick-slot slot-${p.seat.toLowerCase()}` + (seenTrick.has(E.cardId(p.card)) ? "" : " fresh") + (shownTrick && shownTrick.winner === p.seat ? " is-winner" : "");
-      seenTrick.add(E.cardId(p.card));
-      slot.appendChild(cardEl(p.card));
-      el.trick.appendChild(slot);
-    }
-  }
+  const plays = shownTrick ? shownTrick.cards : state.phase === "PLAY" ? state.currentTrick : [];
+  trick.show(plays, shownTrick ? shownTrick.winner : plays.length ? E.trickWinner(plays, state.contract.strain) : null);
 }
 
 function renderHand() {
@@ -474,6 +465,7 @@ async function playCard(seat, card, token) {
     const note = tk === est ? ` ${t("Exactly on target.")}` : tk === est + 1 ? ` ${t("One too many!")}` : "";
     setStatus(`${say(w, "You take the trick.", "{name} takes the trick.")} <bdi>${tk}/${est}</bdi>.${note}`);
     await sleep(SPEED.trickHold);
+    if (token === run) await trick.collect(shownTrick.winner);
     if (token !== run) return;
     shownTrick = null;
   } else render();
